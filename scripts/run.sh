@@ -1,20 +1,25 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
+# Job script for Turbo-DDCM reproduction.
 #
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
-
+# Runs inside the compute container with GPU(s) available.
 set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+echo "=== Turbo-DDCM GPU Job ==="
+echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null || echo 'N/A')"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+# Verify data
+echo "Kodak24 images: $(ls /home/user/data/kodak24/*.png 2>/dev/null | wc -l)"
+echo "SDXL model: $(ls /home/user/shared/models/SDXL-base-1.0/*.safetensors 2>/dev/null | wc -l)"
+
+# Set Python path
+export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
+
+# Test torch
+python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}')"
+
+# Run evaluation
+bash scripts/evaluate.sh
+
+echo "=== Job complete ==="
