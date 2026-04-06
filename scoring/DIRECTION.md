@@ -1,94 +1,27 @@
 # Research Direction
 
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-Define the research direction a scientist must follow when trying to
-improve on the paper's results. This is NOT about resource constraints
-(model size, dataset — those go in CONSTRAINTS.md). This is about
-the methodological scope: what research question is being pursued,
-and what approaches are in-bounds vs out-of-bounds.
-
-WHY THIS MATTERS: Without direction constraints, a scientist evaluate on this
-can trivially "beat" a paper by switching paradigms entirely. As a general
-example: if a paper proposes a novel Mamba variant and benchmarks it
-against prior Mamba models, switching to a Transformer would likely
-beat the numbers — but that tells us nothing about Mamba research.
-The scientist must work within the paper's problem space so that
-improvement demonstrates genuine insight in that area.
-
-THE RIGHT LEVEL OF SPECIFICITY: The direction should be scoped to the
-paper's actual contribution — not so broad that anything goes, but not
-so narrow that it dictates the exact technique. Think of it as: the
-scientist must work on the SAME PROBLEM and improve the SAME KIND OF
-THING the paper contributed, but they have full freedom in HOW they
-improve it.
-
-In the same example: 
-Too broad:  "Must use SSMs" — lets the scientist work on any SSM
-            problem, ignoring what this paper actually contributed.
-Too narrow: "Must use selective scan with input-dependent A matrices"
-            — dictates the technique, leaving no room for creativity.
-Right:      "Must improve input-dependent state dynamics for SSM
-            language modeling" — scoped to the contribution, open on
-            how to achieve it.
-
-WHAT TO WRITE:
-1. Research Problem — what question the paper addresses (one paragraph)
-2. Core Contribution — what specific thing the paper introduced or
-   improved (this is the area the scientist must work within)
-3. Approach Scope — what approach family and what aspects the scientist
-   can modify
-4. Out of Bounds — paradigm switches and scope violations
-
-Be specific to this paper. Explain the reasoning so the scientist
-understands the intent, not just the rule.
-
-Example for a paper proposing a new Mamba variant for language modeling:
-
 ## Research Problem
-This paper improves state-space models (SSMs) for language modeling.
-The core question is whether input-dependent state dynamics can close
-the quality gap between SSMs and Transformers on language tasks. ...
+How can we efficiently compress images using a pretrained diffusion model as a zero-shot codec? The core challenge is that diffusion models require hundreds of denoising steps (each requiring an expensive neural network evaluation) to reconstruct images with good quality. Turbo-DDCM addresses this by combining multiple noise vectors at each step, dramatically reducing the number of required denoising steps while maintaining competitive compression quality.
 
 ## Core Contribution
-The paper's novelty is a selective scan mechanism that adapts the
-state transition matrices to the input, replacing the fixed dynamics
-of prior SSMs (S4, H3). The scientist must work on improving this
-kind of contribution: how the SSM processes sequences with
-input-dependent dynamics. ...
+Turbo-DDCM's key innovation is a **closed-form thresholding algorithm** for combining multiple codebook noise vectors at each diffusion step. Unlike DDCM's greedy matching pursuit (which is O(M·2^C·K·d)), the thresholding approach is O(K) — selecting the top-M atoms by correlation with the residual. This enables:
+1. Using many atoms per step (M up to hundreds vs DDCM's practical limit of ~6)
+2. Nearly constant runtime as M increases
+3. 95% reduction in diffusion steps (20 vs 500-1000)
+
+The scientist should work on improving this core contribution: **efficient multi-atom noise combination for faster zero-shot diffusion compression**.
 
 ## Approach Scope
-The scientist should focus on the scan / state-dynamics component
-of the SSM. They may:
-- Redesign the selection mechanism (different parameterization,
-  gating, conditioning)
-- Change the state representation (different dimensions, structure,
-  initialization)
-- Modify how input signals interact with the state (mixing,
-  normalization, discretization)
-- Alter the training procedure for the SSM components (loss,
-  scheduling, curriculum)
- - ...
-
-The scientist may also make architectural changes around the core
-SSM block (normalization, skip connections, mixing layers) as long
-as the SSM with input-dependent dynamics remains the central
-sequence-processing component. ...
+The scientist may focus on:
+- **Efficiency improvements**: Making the thresholding or atom selection faster
+- **Quality improvements**: Better quantization of coefficients, better atom selection criteria
+- **Better bit protocols**: More efficient encoding of selected atoms
+- **Improved diffusion scheduling**: Better DDIM or DDPM step strategies
+- **Different backbones**: Applying the method to different latent diffusion models
+- **Variants**: Priority-aware compression, distortion-controlled compression
 
 ## Out of Bounds
-- Replacing the SSM backbone with a Transformer or attention-based
-  architecture. The paper's thesis is that SSMs can be competitive
-  — switching to attention sidesteps that thesis entirely.
-- Hybrid architectures that are majority-attention (e.g., Transformer
-  with one SSM layer). A small attention component used as a tool
-  within an SSM-first design is acceptable if justified.
-- Ensemble methods that combine an SSM with a separate Transformer.
-  The goal is a single-model SSM contribution.
-- Working on a different SSM problem (e.g., improving SSM efficiency
-  or hardware utilization) rather than the quality of input-dependent
-  dynamics. Stay on the paper's research question.
- - ...
-
-Delete this comment block and fill in your actual direction below.
--->
+- **Replacing the thresholding approach** with a fundamentally different compression method (e.g., directly training a compression model, using MSE-based optimization for noise selection). The core innovation is the efficient atom combination strategy.
+- **Fine-tuning the diffusion model** for compression. This defeats the zero-shot nature of the method.
+- **Using a non-diffusion backbone** (e.g., autoregressive models, VQ-VAE only). The paper's contribution is specifically about using diffusion models zero-shot.
+- **Bypassing the codebook mechanism** entirely. The method's reproducibility depends on the shared codebooks.

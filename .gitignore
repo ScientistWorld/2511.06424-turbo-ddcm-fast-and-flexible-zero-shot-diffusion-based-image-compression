@@ -22,3 +22,21 @@ pkgs/
 *.whl
 .wget-hsts
 .claude.json
+.git-credentials
+
+# Auto-added by swarm
+environment/container.sif
+environment/overlay.img
+data/
+trajectory/
+jobs/
+tmp/
+.local/
+.python_packages/
+.cache/
+.codex/
+codex/
+claude_code/
+protocol.md
+AGENTS.md
+CLAUDE.md
