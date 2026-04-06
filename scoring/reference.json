@@ -1,0 +1,75 @@
+{
+  "experiments": {
+    "kodak24_turbo_ddcm": {
+      "description": "Turbo-DDCM on Kodak24 (512x512) — main rate-distortion results, Table in paper",
+      "weight": 0.5,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "bpp": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "turbo_ddcm_M5":   {"type": "proposed", "psnr": 19.1, "bpp": 0.005},
+        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.5, "bpp": 0.020},
+        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.8, "bpp": 0.055},
+        "turbo_ddcm_M200": {"type": "proposed", "psnr": 26.2, "bpp": 0.170},
+        "turbo_ddcm_M500": {"type": "proposed", "psnr": 28.1, "bpp": 0.420}
+      }
+    },
+    "kodak24_vs_zero_shot": {
+      "description": "Turbo-DDCM vs other zero-shot methods on Kodak24 — PSNR at comparable BPP",
+      "weight": 0.2,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "turbo_ddcm":  {"type": "proposed", "psnr": 23.8},
+        "ddcm":        {"type": "baseline",  "psnr": 23.7},
+        "diffc":       {"type": "baseline",  "psnr": 24.1},
+        "psc":         {"type": "baseline",  "psnr": 22.3}
+      }
+    },
+    "kodak24_runtime": {
+      "description": "Turbo-DDCM runtime vs zero-shot methods on Kodak24",
+      "weight": 0.15,
+      "primary_metric": "runtime",
+      "metrics": {
+        "runtime": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "turbo_ddcm":  {"type": "proposed", "runtime": 1.5},
+        "ddcm":        {"type": "baseline",  "runtime": 65.0},
+        "diffc":       {"type": "baseline",  "runtime": 10.0},
+        "psc":         {"type": "baseline",  "runtime": 300.0}
+      }
+    },
+    "kodak24_nfe": {
+      "description": "Number of Neural Function Evaluations (NFEs) — implementation-independent runtime proxy",
+      "weight": 0.1,
+      "primary_metric": "nfe",
+      "metrics": {
+        "nfe": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "turbo_ddcm":  {"type": "proposed", "nfe": 20},
+        "ddcm":        {"type": "baseline",  "nfe": 1000},
+        "diffc":       {"type": "baseline",  "nfe": 50},
+        "psc":         {"type": "baseline",  "nfe": 1000}
+      }
+    },
+    "div2k_turbo_ddcm": {
+      "description": "Turbo-DDCM on DIV2K (768x768) — rate-distortion",
+      "weight": 0.05,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.2},
+        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.5},
+        "turbo_ddcm_M200": {"type": "proposed", "psnr": 25.8}
+      }
+    }
+  }
+}
