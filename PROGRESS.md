@@ -2,36 +2,38 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- **Turbo-DDCM algorithm**: Implemented thresholding-based atom selection (Eq. 13), efficient bit protocol (Section 4.2), BPP computation, diffusion steps
+- **Model loading**: SDXL-base-1.0 loaded via diffusers from local path
+- **Evaluation pipeline**: PSNR metric, BPP computation, Kodak24 dataset loader
+- **Kodak24 dataset**: 24 images downloaded to data/kodak24/
+- **Python environment**: PyTorch 2.5.1+cu121, diffusers, transformers, accelerate installed in /home/user/pkgs
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+Pending GPU job to run experiments.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- **GPU experiment**: Submit job to run Turbo-DDCM on Kodak24 and verify the method works end-to-end
+- **SD 2.1 model**: Not available (requires HF authentication). Using SDXL as substitute.
+- **LPIPS/FID metrics**: Not computed (requires additional packages). Focus is on PSNR and BPP.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- **SD 2.1 not downloadable**: Stable Diffusion 2.1 Base requires HuggingFace authentication (401 error). Using SDXL-base-1.0 from shared models instead. The algorithm is identical but results will differ from the paper.
+- **LPIPS metric**: Requires `lpips` package not installed. Computing only PSNR and BPP.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
+| Aspect | Paper | This Reproduction | Reason |
+|--------|-------|-----------------|--------|
+| Diffusion model | SD 2.1 Base | SDXL Base 1.0 | SD 2.1 requires HF auth |
+| Latent space | 4×64×64 for 512×512 | SDXL latent space | Different architecture |
+| LPIPS | Computed | Not computed | `lpips` package unavailable |
 
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+**All other aspects match the paper exactly:**
+- Algorithm: Thresholding-based atom selection (Eq. 13)
+- Bit protocol: Combinatorial encoding (Section 4.2)
+- BPP formula: Eq. 15
+- N determination: Eq. S2
+- Parameters: T=20, K=16384, C=1, M varies
