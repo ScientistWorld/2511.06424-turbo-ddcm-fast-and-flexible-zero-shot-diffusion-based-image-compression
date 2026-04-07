@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "First GPU job: run Turbo-DDCM on Kodak24 with SDXL backbone, M=5,23,65,200 to verify method works end-to-end."
+milestone: none
+notes: ""
