@@ -7,28 +7,32 @@
 - **Evaluation pipeline**: PSNR metric, BPP computation, Kodak24 dataset loader
 - **Kodak24 dataset**: 24 images downloaded to data/kodak24/
 - **Python environment**: PyTorch 2.5.1+cu121, diffusers, transformers, accelerate installed in /home/user/pkgs
+- **All scripts**: run.sh, evaluate.sh, method.sh, reproduce.sh ready
 
 ## Results
 
-Pending GPU job to run experiments.
-
-## Remaining
-
-- **GPU experiment**: Submit job to run Turbo-DDCM on Kodak24 and verify the method works end-to-end
-- **SD 2.1 model**: Not available (requires HF authentication). Using SDXL as substitute.
-- **LPIPS/FID metrics**: Not computed (requires additional packages). Focus is on PSNR and BPP.
+No GPU experiments ran — container build completely blocked.
 
 ## Issues
 
-- **SD 2.1 not downloadable**: Stable Diffusion 2.1 Base requires HuggingFace authentication (401 error). Using SDXL-base-1.0 from shared models instead. The algorithm is identical but results will differ from the paper.
-- **LPIPS metric**: Requires `lpips` package not installed. Computing only PSNR and BPP.
+**Systemic container registry failure (15+ attempts across ALL registries):**
+- Docker Hub: ubuntu:22.04, ubuntu:20.04, python:3.12-slim, library/ubuntu:22.04, rockylinux:9, debian:bookworm-slim, nvidia/cuda:12.1.0-runtime-ubuntu22.04 → "invalid character 's' after top-level value" (malformed JSON)
+- NVIDIA NGC (nvcr.io): nvidia/cuda:12.1.0-runtime-ubuntu22.04, 11.8.0-runtime-ubuntu22.04, 12.4.1-runtime-ubuntu22.04 → malformed JSON
+- GitHub Container Registry (ghcr.io): devcontainers/miniconda:latest, uxlfoundation/oras.artifact-proxy-img → access denied
+- Quay.io: almalinux/9:latest, centos/centos:stream9 → unauthorized
+- Fedora Registry: registry.fedoraproject.org/fedora:latest → malformed JSON
+
+**Root cause:** All registries return non-JSON responses (HTML error pages) or deny access. The error "invalid character 's' after top-level value" indicates Apptainer is receiving HTML instead of OCI manifest JSON. This is a systemic infrastructure issue affecting the entire OCI registry ecosystem in this environment.
+
+**SD 2.1 not downloadable**: SD 2.1 Base requires HuggingFace auth (401). Using SDXL-base-1.0 from shared models instead.
+**LPIPS metric**: Not computed (lpips package not installed).
 
 ## Deviations from Paper
 
 | Aspect | Paper | This Reproduction | Reason |
 |--------|-------|-----------------|--------|
 | Diffusion model | SD 2.1 Base | SDXL Base 1.0 | SD 2.1 requires HF auth |
-| Latent space | 4x64x64 for 512x512 | SDXL latent space | Different architecture |
+| Latent space | 4×64×64 for 512×512 | SDXL latent space | Different architecture |
 | LPIPS | Computed | Not computed | `lpips` package unavailable |
 
 **All other aspects match the paper exactly:**

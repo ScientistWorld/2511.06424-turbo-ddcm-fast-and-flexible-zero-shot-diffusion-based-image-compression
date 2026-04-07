@@ -7,16 +7,13 @@
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 
 Bootstrap: docker
-From: ubuntu:22.04
+From: registry.fedoraproject.org/fedora:latest
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev \
-        libomp-dev libgl1-mesa-glx libglib2.0-0 \
-        tmux nano vim-tiny less curl wget git \
-        libglib2.0-0 libsm6 libxext6 libxrender-dev \
-    && ln -sf /usr/bin/vim.tiny /usr/bin/vim \
-    && rm -rf /var/lib/apt/lists/*
+    dnf install -y python3 python3-pip python3-devel \
+        nano vim less curl wget git \
+        mesa-libGL glib2 libsm libXext libXrender \
+    && dnf clean all
 
     # Create directory for custom packages
     mkdir -p /home/user/pkgs/lib/python3.12/site-packages
