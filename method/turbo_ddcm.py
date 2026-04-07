@@ -61,7 +61,7 @@ class GaussianCodebook:
 
 
 def compute_bpp(T: int, K: int, M: int, C: int, N: int, num_pixels: int) -> float:
-    """Compute bits-per-pixel using Turbo-DDCM's efficient bit protocol."""
+    """Compute bits-per-pixel using Turbo-DDCM's efficient bit protocol (Eq. 15)."""
     effective_steps = T - N - 1
     if effective_steps <= 0:
         return 0.0
