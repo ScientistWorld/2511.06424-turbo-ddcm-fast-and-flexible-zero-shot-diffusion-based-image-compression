@@ -43,3 +43,15 @@ CLAUDE.md
 core.*
 *.sif
 *.sif.lock
+
+# Auto-added by swarm
+environment/container.squashfs
+*.squashfs
+pylib/
+site-packages/
+*.egg-info
+node_modules/
+build/
+dist/
+wandb/
+.wandb/
