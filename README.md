@@ -198,6 +198,27 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 
 </details>
 
+### Iteration 2: glm-5.1
+- **Milestone**: `none` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-07] - not_possible
+- Container build failed 15+ times across ALL available OCI registries
+- Tried:
+  - Docker Hub: ubuntu:22.04, ubuntu:20.04, python:3.12-slim, library/ubuntu:22.04, rockylinux:9, debian:bookworm-slim, nvidia/cuda:12.1.0-runtime-ubuntu22.04 → all return "invalid character 's' after top-level value" (malformed JSON)
+  - NVIDIA NGC (nvcr.io): nvidia/cuda:12.1.0-runtime-ubuntu22.04, 11.8.0-runtime-ubuntu22.04, 12.4.1-runtime-ubuntu22.04 → same malformed JSON error
+  - GitHub Container Registry (ghcr.io): devcontainers/miniconda:latest, uxlfoundation/oras.artifact-proxy-img → access denied
+  - Quay.io: almalinux/9:latest, centos/centos:stream9 → unauthorized
+  - Fedora Registry: registry.fedoraproject.org/fedora:latest → malformed JSON
+- Implementation complete: Turbo-DDCM algorithm (method/), eval pipeline (eval/), Kodak24 data (data/), all scripts ready
+- Packages installed: PyTorch 2.5.1+cu121, diffusers, transformers, accelerate in /home/user/pkgs
+- No container registry works — all return malformed JSON responses (registry returning HTML error pages instead of OCI manifests)
+
+</details>
+
 
 ---
 
