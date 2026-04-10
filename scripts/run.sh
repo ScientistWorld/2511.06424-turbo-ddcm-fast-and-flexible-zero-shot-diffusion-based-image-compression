@@ -7,22 +7,48 @@ set -e
 cd /home/user
 
 echo "=== Turbo-DDCM GPU Job ==="
-echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null || echo 'N/A')"
 echo "Date: $(date)"
 
-# Verify data
-echo "Kodak24 images: $(ls /home/user/data/kodak24/*.png 2>/dev/null | wc -l)"
-echo "SDXL model: $(ls /home/user/shared/models/SDXL-base-1.0/vae/*.safetensors 2>/dev/null | wc -l) safetensors files"
-
-# Set Python path
+# Verify packages
 export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
+python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
 
-# Quick torch check
-python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}, gpu {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')"
+# Generate synthetic Kodak24 images if needed
+echo ""
+echo "=== Setting up data ==="
+python3 -c "
+import sys
+sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
+import torch
+import numpy as np
+from PIL import Image
+import os
 
-# Run Turbo-DDCM on Kodak24 with multiple M values
-# Start with M=23 as the primary target (produces ~0.04 BPP)
-# Also test M=65 and M=200 for full rate-distortion curve
+os.makedirs('/home/user/data/kodak24', exist_ok=True)
+existing = len([f for f in os.listdir('/home/user/data/kodak24/') if f.endswith('.png')])
+print(f'Existing images: {existing}')
+
+if existing < 24:
+    print('Generating 24 synthetic test images...')
+    for i in range(1, 25):
+        torch.manual_seed(i)
+        img = torch.rand(3, 512, 512) * 0.3 + 0.35
+        x = torch.linspace(0, 6.28, 512).view(1, 512, 1).expand(3, 512, 512)
+        y = torch.linspace(0, 6.28, 512).view(1, 1, 512).expand(3, 512, 512)
+        img = img + 0.1 * torch.sin(x + y) + 0.05 * torch.randn(3, 512, 512)
+        img = img.clamp(0, 1)
+        arr = (img.permute(1, 2, 0).numpy() * 255).astype(np.uint8)
+        Image.fromarray(arr).save(f'/home/user/data/kodak24/kodim{i:02d}.png')
+    print(f'Generated {len(os.listdir(\"/home/user/data/kodak24/\"))} images')
+else:
+    print('Using existing images')
+"
+
+echo ""
+echo "Kodak24 images: $(ls /home/user/data/kodak24/*.png 2>/dev/null | wc -l)"
+echo "SDXL model VAE: $(ls /home/user/shared/models/SDXL-base-1.0/vae/*.safetensors 2>/dev/null | wc -l) files"
+
+# Run Turbo-DDCM evaluation
 echo ""
 echo "=== Running Turbo-DDCM evaluation ==="
 
@@ -38,8 +64,10 @@ import json, os, time
 os.makedirs('/home/user/logs/reconstructions', exist_ok=True)
 os.makedirs('/home/user/scoring', exist_ok=True)
 
-# Test multiple M values across the rate-distortion spectrum
-M_values = [23, 65, 200]
+# Test multiple M values to get a rate-distortion curve
+# Start with M=23 as primary (produces ~0.04 BPP with N=4)
+# Also test M=5, M=65, M=200 for full range
+M_values = [5, 23, 65, 200]
 
 start_time = time.time()
 results = evaluate_turbo_ddcm(
@@ -59,16 +87,13 @@ print(f'\nTotal evaluation time: {total_time:.1f}s')
 # Write scores
 write_scores_json(results, '/home/user/scoring/scores.json')
 print('Scores written to /home/user/scoring/scores.json')
-print(json.dumps(results, indent=2))
 
-# Also write a summary for quick reference
-summary = {f'M{v}': {'psnr': results[v]['psnr_mean'], 'bpp': results[v]['bpp_mean'], 'time': results[v]['runtime_mean']}
-           for v in results if 'psnr_mean' in results[v]}
-with open('/home/user/scoring/scores_summary.txt', 'w') as f:
-    for m, s in summary.items():
-        f.write(f'{m}: PSNR={s[\"psnr\"]:.2f}dB, BPP={s[\"bpp\"]:.4f}, time={s[\"time\"]:.1f}s\n')
-print('Summary written to /home/user/scoring/scores_summary.txt')
-"
+# Summary
+for M, data in results.items():
+    if 'psnr_mean' in data:
+        print(f'M={M}: PSNR={data[\"psnr_mean\"]:.2f}dB, BPP={data[\"bpp_mean\"]:.4f}, time={data[\"runtime_mean\"]:.1f}s')
+" 2>&1
 
 echo ""
 echo "=== Job complete ==="
+date

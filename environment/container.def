@@ -5,70 +5,23 @@
 # GPU-enabled container for zero-shot diffusion-based image compression.
 # Uses PyTorch with CUDA support and Stable Diffusion dependencies.
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
+#
+# IMPORTANT: Python packages are pre-installed in /home/user/pkgs via setup.sh
+# which runs on the login node with internet access. Packages in /home/user/pkgs
+# are bind-mounted from the host.
 
 Bootstrap: docker
-From: registry.fedoraproject.org/fedora:latest
+From: python:3.12-slim
 
 %post
-    dnf install -y python3 python3-pip python3-devel \
-        nano vim less curl wget git \
-        mesa-libGL glib2 libsm libXext libXrender \
-    && dnf clean all
+    # Minimal setup - packages are in /home/user/pkgs (bind-mounted from host)
+    apt-get update && apt-get install -y --no-install-recommends \
+        libgl1-mesa-glx libglib2.0-0 libsm6 libxext6 libxrender1 \
+        libgomp1 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-    # Create directory for custom packages
-    mkdir -p /home/user/pkgs/lib/python3.12/site-packages
-    echo '/home/user/pkgs/lib/python3.12/site-packages' > /usr/local/lib/python3.12/dist-packages/turbo_ddcm.pth
-
-    # Set up Python path for custom packages
-    echo 'export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH' >> /root/.bashrc
-    echo 'export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH' >> /etc/profile.d/custom_pythonpath.sh
-    chmod +x /etc/profile.d/custom_pythonpath.sh
-
-    mkdir -p /home/user/data /home/user/checkpoints /home/user/logs
+    mkdir -p /home/user
     chmod 755 /home/user
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Install Python packages into the container overlay.
-    #
-    # This script is run by the system on the login node (which has internet)
-    # inside the container with a persistent overlay. Changes persist across
-    # job submissions without rebuilding the container.
-    #
-    set -e
-    
-    # IMPORTANT: The root filesystem is tiny (64MB FUSE). All package downloads
-    # and installations MUST go to /home/user/pkgs to avoid disk space issues.
-    
-    export UV_CACHE_DIR=/home/user/.uv/cache
-    export UV_TOOL_DIR=/home/user/.uv/tools
-    
-    # Ensure cache directories exist with lots of space
-    mkdir -p "$UV_CACHE_DIR" "$UV_TOOL_DIR"
-    mkdir -p /home/user/pkgs/lib/python3.12/site-packages
-    
-    # Create .pth file so Python finds packages in /home/user/pkgs
-    echo '/home/user/pkgs/lib/python3.12/site-packages' > /usr/local/lib/python3.12/dist-packages/turbo_ddcm.pth
-    
-    echo "Installing PyTorch with CUDA 12.1..."
-    uv pip install --system \
-        --prefix /home/user/pkgs \
-        --index-url https://download.pytorch.org/whl/cu121 \
-        torch==2.5.1+cu121 \
-        torchvision==0.20.1+cu121 \
-        2>&1 | grep -E "Installed|error|Error" || true
-    
-    echo "Installing other dependencies..."
-    uv pip install --system \
-        --prefix /home/user/pkgs \
-        diffusers transformers accelerate scipy pillow \
-        2>&1 | grep -E "Installed|error|Error" || true
-    
-    echo "Setup complete."
-    echo "Packages installed to: /home/user/pkgs"
-    du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null
 
 %environment
     export HOME=/home/user
@@ -76,4 +29,4 @@ From: registry.fedoraproject.org/fedora:latest
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
 
 %files
-    # Placeholder - workspace is bind-mounted at runtime
+    # Workspace is bind-mounted at runtime
