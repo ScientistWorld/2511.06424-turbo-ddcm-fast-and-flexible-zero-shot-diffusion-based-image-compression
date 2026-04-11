@@ -10,16 +10,46 @@
 # which runs on the login node with internet access. Packages in /home/user/pkgs
 # are bind-mounted from the host.
 
-Bootstrap: docker
-From: python:3.12-slim
+Bootstrap: oracle
+Arch: amd64
+OSVersion: 41
+MirrorURL: https://registry.fedoraproject.org/
 
 %post
-    # Minimal setup - packages are in /home/user/pkgs (bind-mounted from host)
-    apt-get update && apt-get install -y --no-install-recommends \
-        libgl1-mesa-glx libglib2.0-0 libsm6 libxext6 libxrender1 \
-        libgomp1 \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    set -e
 
+    # Install system dependencies
+    dnf -y install \
+        python3.12 \
+        python3.12-pip \
+        python3.12-devel \
+        gcc \
+        gcc-c++ \
+        make \
+        git \
+        wget \
+        curl \
+        libglvnd-opengl \
+        mesa-libGL \
+        mesa-libGLU \
+        libglib2.0 \
+        libSM \
+        libXext \
+        libXrender \
+        libgomp \
+        openssl \
+        libbz2 \
+        zlib \
+        libuuid \
+        libnsl2 \
+    && dnf clean all
+
+    # Create Python 3.12 symlink if needed
+    if [ ! -e /usr/bin/python3 ] && [ ! -e /usr/local/bin/python3 ]; then
+        ln -sf /usr/bin/python3.12 /usr/bin/python3
+    fi
+
+    # Ensure /home/user directory exists
     mkdir -p /home/user
     chmod 755 /home/user
 
