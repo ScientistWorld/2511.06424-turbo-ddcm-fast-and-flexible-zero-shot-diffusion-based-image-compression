@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "First GPU run: test Turbo-DDCM on synthetic Kodak24 images with SDXL. Target: verify method executes end-to-end and produces PSNR/BPP results."
+notes: "Retry GPU job with updated container.def using Fedora 41 (oracle bootstrap, amd64, OCI manifest). Previous attempts failed due to OCI registry authentication issues. This uses the public Fedora registry which returned valid JSON."
