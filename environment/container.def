@@ -10,9 +10,8 @@
 # which runs on the login node with internet access. Packages in /home/user/pkgs
 # are bind-mounted from the host.
 
-Bootstrap: oracle
-OSVersion: 41
-MirrorURL: https://registry.fedoraproject.org/
+Bootstrap: docker
+From: registry.fedoraproject.org/fedora:41
 
 %post
     set -e
