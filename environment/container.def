@@ -18,11 +18,10 @@ From: registry.fedoraproject.org/fedora:41
 
 %files
     # Copy getopt stub into the container image BEFORE fakeroot runs.
-    # fakeroot (which wraps %post) searches PATH for getopt. Injecting it here
-    # ensures fakeroot finds it before the fakeroot command-check fails.
-    stubs/getopt:/usr/local/bin/getopt:named
-    stubs/getopt:/bin/getopt:named
-    stubs/getopt:/usr/bin/getopt:named
+    # Injecting it here ensures fakeroot finds it before its command-check fails.
+    stubs/getopt /usr/local/bin/getopt
+    stubs/getopt /bin/getopt
+    stubs/getopt /usr/bin/getopt
 
 %post
     set -e
