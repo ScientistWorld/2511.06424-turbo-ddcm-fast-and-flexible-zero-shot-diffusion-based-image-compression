@@ -27,6 +27,7 @@ From: registry.fedoraproject.org/fedora:41
         git \
         wget \
         curl \
+        util-linux \
         libglvnd-opengl \
         mesa-libGL \
         mesa-libGLU \
