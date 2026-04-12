@@ -13,14 +13,25 @@
 Bootstrap: docker
 From: registry.fedoraproject.org/fedora:41
 
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1
+    export SINGULARITY_FAKEROOT=true
+    export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
+
+    # CUDA library path — compute nodes have CUDA pre-installed
+    export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
+
 %post
     set -e
 
     # Create getopt stub in multiple standard locations.
-    # fakeroot checks PATH for getopt — ensure it's found in common paths.
-    mkdir -p /usr/bin /usr/local/bin /bin /sbin
+    # fakeroot (called by apptainer build) searches PATH for getopt.
+    # Put stubs in the most common PATH locations.
+    mkdir -p /usr/bin /bin
     printf '#!/bin/sh\nshift; exec "$@"\n' > /usr/bin/getopt
-    chmod +x /usr/bin/getopt
+    printf '#!/bin/sh\nshift; exec "$@"\n' > /bin/getopt
+    chmod +x /usr/bin/getopt /bin/getopt
 
     # Install system dependencies
     dnf -y install \
@@ -57,15 +68,6 @@ From: registry.fedoraproject.org/fedora:41
     # Ensure /home/user directory exists
     mkdir -p /home/user
     chmod 755 /home/user
-
-%environment
-    export HOME=/home/user
-    export PYTHONUNBUFFERED=1
-    export SINGULARITY_FAKEROOT=true
-    export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-
-    # CUDA library path — compute nodes have CUDA pre-installed
-    export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
 
 %files
     # Workspace is bind-mounted at runtime
