@@ -16,6 +16,13 @@ From: registry.fedoraproject.org/fedora:41
 %post
     set -e
 
+    # Create a minimal getopt stub so fakeroot doesn't fail before we install util-linux.
+    # Fakeroot checks for getopt's presence before running %post commands.
+    mkdir -p /usr/local/bin
+    printf '#!/bin/sh\nshift; exec "$@"\n' > /usr/local/bin/getopt
+    chmod +x /usr/local/bin/getopt
+    export PATH=/usr/local/bin:$PATH
+
     # Install system dependencies
     dnf -y install \
         python3.12 \
