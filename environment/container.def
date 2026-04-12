@@ -8,7 +8,40 @@
 # are bind-mounted from the host.
 
 Bootstrap: docker
-From: registry.fedoraproject.org/fedora:41
+From: debian:bookworm-slim
+
+%post
+    set -e
+
+    # Install system dependencies (apt-get is available in Debian)
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        python3.12 \
+        python3.12-dev \
+        python3-pip \
+        gcc \
+        g++ \
+        make \
+        git \
+        wget \
+        curl \
+        libgl1-mesa-glx \
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+        libgomp1 \
+        libssl3 \
+        libbz2-1.0 \
+        zlib1g \
+        uuid \
+        libnsl2 \
+    && apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+    # Ensure /home/user directory exists
+    mkdir -p /home/user
+    chmod 755 /home/user
 
 %environment
     export HOME=/home/user
@@ -17,47 +50,4 @@ From: registry.fedoraproject.org/fedora:41
     export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
 
 %files
-    # Copy getopt stub into the container image BEFORE fakeroot runs.
-    # Path is relative to the directory containing container.def.
-    environment/stubs/getopt /usr/local/bin/getopt
-    environment/stubs/getopt /bin/getopt
-    environment/stubs/getopt /usr/bin/getopt
-
-%post
-    set -e
-
-    # Install system dependencies
-    dnf -y install \
-        python3.12 \
-        python3.12-pip \
-        python3.12-devel \
-        gcc \
-        gcc-c++ \
-        make \
-        git \
-        wget \
-        curl \
-        util-linux \
-        libglvnd-opengl \
-        mesa-libGL \
-        mesa-libGLU \
-        libglib2.0 \
-        libSM \
-        libXext \
-        libXrender \
-        libgomp \
-        openssl \
-        libbz2 \
-        zlib \
-        libuuid \
-        libnsl2 \
-    && dnf clean all
-
-    # Create Python 3.12 symlink if needed
-    if [ ! -e /usr/bin/python3 ] && [ ! -e /usr/local/bin/python3 ]; then
-        ln -sf /usr/bin/python3.12 /usr/bin/python3
-    fi
-
-    # Ensure /home/user directory exists
-    mkdir -p /home/user
-    chmod 755 /home/user
+    # Workspace is bind-mounted at runtime
