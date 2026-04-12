@@ -6,11 +6,15 @@ set -e
 
 cd /home/user
 
+# Set CUDA library paths for both pre-installed and overlay CUDA libs
+export LD_LIBRARY_PATH="/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_cupti/lib:/usr/local/lib/python3.12/dist-packages/nvidia/curand/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cufft/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH"
+export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
+
 echo "=== Turbo-DDCM GPU Job ==="
 echo "Date: $(date)"
+echo "LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
 
 # Verify packages
-export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
 python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
 
 # Generate synthetic Kodak24 images if needed
