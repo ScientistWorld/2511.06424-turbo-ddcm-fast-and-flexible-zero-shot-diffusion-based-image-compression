@@ -16,22 +16,20 @@ From: registry.fedoraproject.org/fedora:41
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export SINGULARITY_FAKEROOT=true
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-
     # CUDA library path — compute nodes have CUDA pre-installed
     export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
 
 %post
     set -e
 
-    # Create getopt stub in multiple standard locations.
-    # fakeroot (called by apptainer build) searches PATH for getopt.
-    # Put stubs in the most common PATH locations.
-    mkdir -p /usr/bin /bin
-    printf '#!/bin/sh\nshift; exec "$@"\n' > /usr/bin/getopt
-    printf '#!/bin/sh\nshift; exec "$@"\n' > /bin/getopt
-    chmod +x /usr/bin/getopt /bin/getopt
+    # Create getopt stub in ALL standard PATH locations before fakeroot runs.
+    # fakeroot checks 'type getopt' which searches PATH. Cover every possibility.
+    for dir in /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin; do
+        mkdir -p "$dir"
+        printf '#!/bin/sh\nshift; exec "$@"\n' > "$dir/getopt"
+        chmod +x "$dir/getopt"
+    done
 
     # Install system dependencies
     dnf -y install \
