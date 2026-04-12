@@ -11,7 +11,6 @@
 # are bind-mounted from the host.
 
 Bootstrap: oracle
-Arch: amd64
 OSVersion: 41
 MirrorURL: https://registry.fedoraproject.org/
 
