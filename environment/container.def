@@ -16,12 +16,11 @@ From: registry.fedoraproject.org/fedora:41
 %post
     set -e
 
-    # Create a minimal getopt stub so fakeroot doesn't fail before we install util-linux.
-    # Fakeroot checks for getopt's presence before running %post commands.
-    mkdir -p /usr/local/bin
-    printf '#!/bin/sh\nshift; exec "$@"\n' > /usr/local/bin/getopt
-    chmod +x /usr/local/bin/getopt
-    export PATH=/usr/local/bin:$PATH
+    # Create getopt stub in multiple standard locations.
+    # fakeroot checks PATH for getopt — ensure it's found in common paths.
+    mkdir -p /usr/bin /usr/local/bin /bin /sbin
+    printf '#!/bin/sh\nshift; exec "$@"\n' > /usr/bin/getopt
+    chmod +x /usr/bin/getopt
 
     # Install system dependencies
     dnf -y install \
@@ -62,6 +61,7 @@ From: registry.fedoraproject.org/fedora:41
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    export SINGULARITY_FAKEROOT=true
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
 
     # CUDA library path — compute nodes have CUDA pre-installed
