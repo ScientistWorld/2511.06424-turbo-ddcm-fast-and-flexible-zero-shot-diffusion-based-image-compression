@@ -1,9 +1,6 @@
 # Apptainer definition file for Turbo-DDCM environment.
 #
-# Build: apptainer build environment/container.sif environment/container.def
-#
 # GPU-enabled container for zero-shot diffusion-based image compression.
-# Uses PyTorch with CUDA support and Stable Diffusion dependencies.
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 #
 # IMPORTANT: Python packages are pre-installed in /home/user/pkgs via setup.sh
@@ -17,19 +14,18 @@ From: registry.fedoraproject.org/fedora:41
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-    # CUDA library path — compute nodes have CUDA pre-installed
     export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
+
+%files
+    # Copy getopt stub into the container image BEFORE fakeroot runs.
+    # fakeroot (which wraps %post) searches PATH for getopt. Injecting it here
+    # ensures fakeroot finds it before the fakeroot command-check fails.
+    stubs/getopt:/usr/local/bin/getopt:named
+    stubs/getopt:/bin/getopt:named
+    stubs/getopt:/usr/bin/getopt:named
 
 %post
     set -e
-
-    # Create getopt stub in ALL standard PATH locations before fakeroot runs.
-    # fakeroot checks 'type getopt' which searches PATH. Cover every possibility.
-    for dir in /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin; do
-        mkdir -p "$dir"
-        printf '#!/bin/sh\nshift; exec "$@"\n' > "$dir/getopt"
-        chmod +x "$dir/getopt"
-    done
 
     # Install system dependencies
     dnf -y install \
@@ -66,6 +62,3 @@ From: registry.fedoraproject.org/fedora:41
     # Ensure /home/user directory exists
     mkdir -p /home/user
     chmod 755 /home/user
-
-%files
-    # Workspace is bind-mounted at runtime
