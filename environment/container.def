@@ -13,6 +13,9 @@ From: debian:bookworm-slim
 %post
     set -e
 
+    # Add Debian bookworm backports for Python 3.12
+    echo 'deb http://deb.debian.org/debian bookworm-backports main' >> /etc/apt/sources.list.d/backports.list
+
     # Install system dependencies (apt-get is available in Debian)
     apt-get update
     apt-get install -y --no-install-recommends \
