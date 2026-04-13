@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix %files path: use environment/.setup_wrapper.sh (full path from workspace root). Add uv/pip redirects to %environment so setup.sh works without wrapper. Removed %files since .setup_wrapper.sh is no longer needed separately."
+notes: "Fix UV cache read-only: use raw /usr/bin/python3.12 -m pip (bypasses uv wrapper). Unset UV_CACHE_DIR before pip. The overlay wrapper captures host UV_CACHE_DIR and passes it to uv pip; calling pip directly bypasses this."
