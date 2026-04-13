@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Switched base image from Fedora 41 to Debian bookworm-slim. Debian has getopt in its base filesystem, eliminating the fakeroot/getopt failure that blocked 10+ Fedora builds. Updated apt-get install for Debian packages."
+notes: "Fix: (1) Back to Debian bookworm + backports for Python 3.12 (binary wheel compatibility). (2) Added mkdir for .pth file in setup.sh. (3) Fixed LD_LIBRARY_PATH to /home/user/pkgs/..."
