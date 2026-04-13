@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix Python path mismatch: packages at /home/user/pkgs/lib/python3.12/site-packages but scripts pointed to python3.10. Updated container.def to install python3.12 from apt. Updated setup.sh to use --target instead of --prefix. Updated all scripts to python3.12 paths. Rebuild container and resubmit GPU job."
+notes: "Fix UV cache path: UV_CACHE_DIR and TMPDIR set to /tmp (scratch fs is read-only in container). setup_wrapper.sh bakes into container via %files. setup.sh uses pip --no-cache-dir. All environment files updated. Rebuild container and resubmit GPU job."
