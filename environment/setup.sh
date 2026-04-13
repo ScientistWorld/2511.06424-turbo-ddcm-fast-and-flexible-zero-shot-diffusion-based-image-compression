@@ -23,6 +23,14 @@ export PIP_DISABLE_PIP_VERSION_CHECK=1
 # Ensure pip is available for Python 3.12
 /usr/local/bin/python3.12 -m ensurepip 2>/dev/null || true
 
+# Skip reinstallation if packages already exist (common case on retry)
+if [ -d /home/user/pkgs/lib/python3.12/site-packages/torch ] && \
+   [ -d /home/user/pkgs/lib/python3.12/site-packages/diffusers ]; then
+    echo "Packages already installed, skipping reinstallation."
+    du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null
+    exit 0
+fi
+
 echo "Installing PyTorch with CUDA 12.1..."
 /usr/local/bin/python3.12 -m pip install --prefix /home/user/pkgs \
     --index-url https://download.pytorch.org/whl/cu121 \
