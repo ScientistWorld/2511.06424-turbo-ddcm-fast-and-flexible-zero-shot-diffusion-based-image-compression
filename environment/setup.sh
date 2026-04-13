@@ -18,6 +18,7 @@ mkdir -p "$UV_CACHE_DIR" "$UV_TOOL_DIR"
 mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
 # Create .pth file so Python finds packages in /home/user/pkgs
+mkdir -p /usr/local/lib/python3.12/dist-packages
 echo '/home/user/pkgs/lib/python3.12/site-packages' > /usr/local/lib/python3.12/dist-packages/turbo_ddcm.pth
 
 echo "Installing PyTorch with CUDA 12.1..."

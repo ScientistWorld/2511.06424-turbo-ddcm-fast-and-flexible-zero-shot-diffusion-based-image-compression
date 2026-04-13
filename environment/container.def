@@ -8,16 +8,19 @@
 # are bind-mounted from the host.
 
 Bootstrap: docker
-From: ubuntu:22.04
+From: debian:bookworm-slim
 
 %post
     set -e
 
-    # Install system dependencies (apt-get is available in Ubuntu)
+    # Add Debian bookworm backports for Python 3.12
+    echo 'deb http://deb.debian.org/debian bookworm-backports main' >> /etc/apt/sources.list
+
+    # Install system dependencies
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3.10 \
-        python3.10-dev \
+        python3.12 \
+        python3.12-dev \
         python3-pip \
         gcc \
         g++ \
@@ -39,13 +42,9 @@ From: ubuntu:22.04
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
 
-    # Create python3 symlink
-    if [ ! -e /usr/bin/python3 ]; then
-        ln -sf /usr/bin/python3.10 /usr/bin/python3
-    fi
-    if [ ! -e /usr/local/bin/python3 ]; then
-        ln -sf /usr/bin/python3.10 /usr/local/bin/python3
-    fi
+    # Create symlinks for python3
+    ln -sf /usr/bin/python3.12 /usr/bin/python3
+    ln -sf /usr/bin/python3.12 /usr/local/bin/python3
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
@@ -55,7 +54,7 @@ From: ubuntu:22.04
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-    export LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_runtime/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cuda_nvrtc/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusolver/lib:/usr/local/lib/python3.12/dist-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
 
 %files
     # Workspace is bind-mounted at runtime
