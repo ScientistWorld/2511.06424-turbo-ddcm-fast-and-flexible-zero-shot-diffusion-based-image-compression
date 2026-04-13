@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix UV cache read-only: use raw /usr/bin/python3.12 -m pip (bypasses uv wrapper). Unset UV_CACHE_DIR before pip. The overlay wrapper captures host UV_CACHE_DIR and passes it to uv pip; calling pip directly bypasses this."
+notes: "Fix Python path: loop through hardcoded paths with test -x, renamed variable from _PYTHON to pycmd to avoid bash $_ clobbering. Added filesystem diagnostics to show which Python binaries actually exist in container."
