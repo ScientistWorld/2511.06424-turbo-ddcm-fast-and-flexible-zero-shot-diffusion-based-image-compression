@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix UV cache path: UV_CACHE_DIR and TMPDIR set to /tmp (scratch fs is read-only in container). setup_wrapper.sh bakes into container via %files. setup.sh uses pip --no-cache-dir. All environment files updated. Rebuild container and resubmit GPU job."
+notes: "Switch base image from nvidia/cuda to ubuntu:22.04 + cuda-toolkit-12-4 apt package. Fixes /tmp space exhaustion during base image extraction. Rebuild container and submit GPU job."

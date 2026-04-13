@@ -1,21 +1,27 @@
 # Apptainer definition file for Turbo-DDCM environment.
 #
 # GPU-enabled container for zero-shot diffusion-based image compression.
-# Uses nvidia/cuda base image with Python 3.10 pre-installed.
+# Uses ubuntu:22.04 base + NVIDIA CUDA toolkit (avoids large cuda base image
+# which exceeds /tmp build space on this system).
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 #
 # IMPORTANT: Python packages are installed to /home/user/pkgs via setup.sh
 # which runs inside this container with overlay. The overlay persists across jobs.
 
 Bootstrap: docker
-From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
+From: ubuntu:22.04
 
 %post
     set -e
 
-    # CUDA base image is Ubuntu 22.04 with Python 3.10 pre-installed
-    # Build Python 3.12 from source (needed for pre-installed packages)
+    # Install CUDA toolkit from NVIDIA's apt repo (installs to /usr/local/cuda-12.4,
+    # NOT to /tmp — avoids the build-space issue with the large cuda base image)
+    wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+    dpkg -i cuda-keyring_1.1-1_all.deb
+    rm cuda-keyring_1.1-1_all.deb
+    apt-get update
     apt-get install -y --no-install-recommends \
+        cuda-toolkit-12-4 \
         python3.12 \
         python3.12-dev \
         python3.12-venv \
@@ -54,8 +60,11 @@ From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    # CUDA libraries from toolkit install
+    export LD_LIBRARY_PATH=/usr/local/cuda-12.4/lib64:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
+    export CUDA_HOME=/usr/local/cuda-12.4
+    export PATH=/usr/local/cuda-12.4/bin:$PATH
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/dist-packages:/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
 
 %files
     # Bake setup wrapper into the container so it's always current,
