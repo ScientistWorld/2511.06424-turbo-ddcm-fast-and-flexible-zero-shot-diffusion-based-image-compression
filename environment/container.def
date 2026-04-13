@@ -18,6 +18,7 @@ From: debian:bookworm-slim
     apt-get install -y --no-install-recommends \
         build-essential \
         wget \
+        curl \
         libssl-dev \
         zlib1g-dev \
         libncurses5-dev \
@@ -26,7 +27,12 @@ From: debian:bookworm-slim
         libsqlite3-dev \
         libffi-dev \
         uuid-dev \
-        curl \
+        libgl1-mesa-glx \
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+        libgomp1 \
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
 
@@ -44,9 +50,6 @@ From: debian:bookworm-slim
     # Create symlinks for python3
     ln -sf /usr/local/bin/python3.12 /usr/local/bin/python3
     ln -sf /usr/local/bin/python3.12 /usr/bin/python3
-
-    # Install pip using ensurepip
-    /usr/local/bin/python3.12 -m ensurepip
 
     # Ensure /home/user directory exists
     mkdir -p /home/user

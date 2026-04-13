@@ -12,8 +12,8 @@ set -e
 
 mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
-# Note: PYTHONPATH is set in the container environment (%environment in container.def
-# and in run.sh). No .pth file needed - Python finds /home/user/pkgs via PYTHONPATH.
+# Ensure pip is available for Python 3.12
+/usr/local/bin/python3.12 -m ensurepip 2>/dev/null || true
 
 echo "Installing PyTorch with CUDA 12.1..."
 /usr/local/bin/python3.12 -m pip install --prefix /home/user/pkgs \
