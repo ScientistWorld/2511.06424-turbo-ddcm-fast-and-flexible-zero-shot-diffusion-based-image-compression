@@ -2,20 +2,19 @@
 set -euo pipefail
 # Prevent host VIRTUAL_ENV from confusing uv inside the container.
 unset VIRTUAL_ENV
-export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-# Use uv from /opt/uv/bin (bind-mounted from host, avoids
-# making /usr/local/bin read-only which blocks script installs).
-export PATH=/opt/uv/bin:$PATH
-export UV_LINK_MODE=copy
-# Inside the container the scratch fs may not be mounted — use /tmp for uv cache.
+# Use /tmp for all caches and temp files — scratch fs may not be mounted
+# or may be read-only inside the container.
+export TMPDIR=/tmp
 export UV_CACHE_DIR=/tmp/uv_cache
-# Kill hung downloads after 5 min so uv retries instead of
-# blocking forever on CLOSE-WAIT sockets.
+export UV_TOOL_DIR=/tmp/uv_tools
+export UV_LINK_MODE=copy
 export UV_HTTP_TIMEOUT=300
-# Lock down the cache dir: save it so wrappers can restore it
-# even if setup.sh overrides UV_CACHE_DIR.
-export _SWARM_UV_CACHE="$UV_CACHE_DIR"
-# Run a command with a 10-min timeout; retry up to 3 times.
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+# Use uv from /opt/uv/bin (bind-mounted from host).
+export PATH=/opt/uv/bin:$PATH
+# Kill hung downloads after 5 min so uv retries instead of blocking.
 _timed_run() {
   local attempt
   for attempt in 1 2 3; do
@@ -25,7 +24,7 @@ _timed_run() {
   echo "[swarm] command failed after 3 attempts: $*" >&2
   return 1
 }
-# Redirect all pip variants to uv pip.
+# Redirect pip/pip3/pip3.X to uv pip (--no-cache-dir avoids all cache writes).
 _fast_pip() {
   local args=()
   for a in "$@"; do
@@ -34,12 +33,12 @@ _fast_pip() {
     esac
     args+=("$a")
   done
-  _timed_run env UV_CACHE_DIR="$_SWARM_UV_CACHE" /opt/uv/bin/uv pip "${args[@]}"
+  _timed_run /opt/uv/bin/uv pip install --no-cache-dir "${args[@]}"
 }
 pip()  { _fast_pip "$@"; }
 pip3() { _fast_pip "$@"; }
 export -f _timed_run _fast_pip pip pip3
-# Intercept direct uv calls to strip --no-cache and force shared cache.
+# Intercept direct uv calls.
 uv() {
   local args=()
   for a in "$@"; do
@@ -48,7 +47,7 @@ uv() {
     esac
     args+=("$a")
   done
-  _timed_run env UV_CACHE_DIR="$_SWARM_UV_CACHE" /opt/uv/bin/uv "${args[@]}"
+  _timed_run /opt/uv/bin/uv "${args[@]}"
 }
 export -f uv
 python3() {
@@ -60,8 +59,7 @@ python3() {
   fi
 }
 export -f python3
-# Source the correct setup.sh — check workspace path first (bind-mounted),
-# then fall back to overlay path, then local environment dir.
+# Source setup.sh from workspace (bind-mounted), then overlay fallback.
 if [ -f /home/user/environment/setup.sh ]; then
     source /home/user/environment/setup.sh
 elif [ -f /scratch/projects/researchgym/workspaces/workspaces/2511.06424/environment/setup.sh ]; then
