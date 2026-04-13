@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix: (1) Back to Debian bookworm + backports for Python 3.12 (binary wheel compatibility). (2) Added mkdir for .pth file in setup.sh. (3) Fixed LD_LIBRARY_PATH to /home/user/pkgs/..."
+notes: "Fix /etc/debian_version directory issue. Container build (Python 3.12 from source) now succeeds. setup.sh fix: replace /etc/debian_version directory with a file before pip runs."
