@@ -13,18 +13,12 @@ From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 %post
     set -e
 
-    # CUDA base image has Python 3.10 pre-installed
-    # Create symlinks for python3
-    if [ ! -e /usr/local/bin/python3 ]; then
-        ln -sf /usr/bin/python3.10 /usr/local/bin/python3
-    fi
-    if [ ! -e /usr/bin/python3 ]; then
-        ln -sf /usr/bin/python3.10 /usr/bin/python3
-    fi
-
-    # Install additional system dependencies
-    apt-get update
+    # CUDA base image is Ubuntu 22.04 with Python 3.10 pre-installed
+    # Build Python 3.12 from source (needed for pre-installed packages)
     apt-get install -y --no-install-recommends \
+        python3.12 \
+        python3.12-dev \
+        python3.12-venv \
         python3-pip \
         python3-dev \
         wget \
@@ -40,8 +34,18 @@ From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
         zlib1g \
         uuid \
         libnsl2 \
+        build-essential \
+        zlib1g-dev \
+        libncurses5-dev \
+        libgdbm-dev \
+        libnss3-dev \
+        libreadline-dev \
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
+
+    # Make python3.12 the default
+    ln -sf /usr/bin/python3.12 /usr/local/bin/python3 2>/dev/null || true
+    ln -sf /usr/bin/python3.12 /usr/bin/python3 2>/dev/null || true
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
@@ -50,8 +54,8 @@ From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PYTHONPATH=/home/user/pkgs/lib/python3.10/dist-packages:/home/user/pkgs/lib/python3.10/site-packages:$PYTHONPATH
-    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.10/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
+    export PYTHONPATH=/home/user/pkgs/lib/python3.12/dist-packages:/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
+    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
 
 %files
     # Workspace is bind-mounted at runtime

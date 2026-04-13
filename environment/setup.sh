@@ -1,42 +1,33 @@
 #!/bin/bash
-# Install Python packages into the container overlay.
+# Install Python packages into /home/user/pkgs (pre-install for container overlay).
 #
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
+# This script pre-installs packages on the login node BEFORE submitting jobs.
+# When the container runs setup.sh, the packages are already in /home/user/pkgs
+# and can be detected and skipped (avoiding the 20-min download timeout).
 #
 set -e
 
-# IMPORTANT: The root filesystem is small. All package downloads
-# and installations MUST go to /home/user/pkgs to avoid disk space issues.
+mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
-# Use uv for fast installation
-export UV_CACHE_DIR=/home/user/.uv/cache
-export UV_TOOL_DIR=/home/user/.uv/tools
-mkdir -p "$UV_CACHE_DIR" "$UV_TOOL_DIR"
-mkdir -p /home/user/pkgs/lib/python3.10/site-packages
-
-# Disable pip version check to avoid distro module issues
-export PIP_DISABLE_PIP_VERSION_CHECK=1
-
-# Skip reinstallation if packages already exist (common case on retry)
-if [ -d /home/user/pkgs/lib/python3.10/site-packages/torch ] && \
-   [ -d /home/user/pkgs/lib/python3.10/site-packages/diffusers ]; then
-    echo "Packages already installed, skipping reinstallation."
-    du -sh /home/user/pkgs/lib/python3.10/site-packages/ 2>/dev/null
+# Check if already installed
+if [ -f /home/user/pkgs/lib/python3.12/site-packages/torch/__init__.py ]; then
+    echo "Packages already installed at /home/user/pkgs/lib/python3.12/site-packages"
+    du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null
     exit 0
 fi
 
-echo "Installing PyTorch with CUDA 12.1..."
-uv pip install --system --prefix /home/user/pkgs \
-    --index-url https://download.pytorch.org/whl/cu121 \
-    torch==2.5.1+cu121 \
-    torchvision==0.20.1+cu121 2>&1 | tail -5
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+export UV_CACHE_DIR=/home/user/.uv/cache
+export UV_TOOL_DIR=/home/user/.uv/tools
 
-echo "Installing other dependencies..."
-uv pip install --system --prefix /home/user/pkgs \
+echo "Pre-installing PyTorch CUDA 12.1 to /home/user/pkgs..."
+python3 -m pip install --target /home/user/pkgs/lib/python3.12/site-packages \
+    --index-url https://download.pytorch.org/whl/cu121 \
+    torch==2.5.1+cu121 torchvision==0.20.1+cu121 2>&1 | tail -5
+
+echo "Pre-installing other dependencies..."
+python3 -m pip install --target /home/user/pkgs/lib/python3.12/site-packages \
     diffusers transformers accelerate scipy pillow 2>&1 | tail -5
 
-echo "Setup complete."
-echo "Packages installed to: /home/user/pkgs"
-du -sh /home/user/pkgs/lib/python3.10/site-packages/ 2>/dev/null
+echo "Pre-installation complete."
+du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null

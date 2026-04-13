@@ -7,22 +7,22 @@ set -e
 cd /home/user
 
 # Set CUDA library paths for both pre-installed and overlay CUDA libs
-export LD_LIBRARY_PATH="/home/user/pkgs/lib/python3.10/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH"
-export PYTHONPATH=/home/user/pkgs/lib/python3.10/site-packages:/home/user/eval:/home/user/method:$PYTHONPATH
+export LD_LIBRARY_PATH="/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH"
+export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/eval:/home/user/method:$PYTHONPATH
 
 echo "=== Turbo-DDCM GPU Job ==="
 echo "Date: $(date)"
 echo "LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
 
 # Verify packages
-python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.10/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
+python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
 
 # Generate synthetic Kodak24 images if needed
 echo ""
 echo "=== Setting up data ==="
 python3 -c "
 import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.10/site-packages')
+sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
 import torch
 import numpy as np
 from PIL import Image
@@ -58,7 +58,7 @@ echo "=== Running Turbo-DDCM evaluation ==="
 
 python3 -c "
 import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.10/site-packages')
+sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
 sys.path.insert(0, '/home/user/eval')
 sys.path.insert(0, '/home/user/method')
 
