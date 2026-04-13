@@ -10,29 +10,20 @@ set -e
 # IMPORTANT: The root filesystem is tiny (64MB FUSE). All package downloads
 # and installations MUST go to /home/user/pkgs to avoid disk space issues.
 
-export UV_CACHE_DIR=/home/user/.uv/cache
-export UV_TOOL_DIR=/home/user/.uv/tools
-
-# Ensure cache directories exist with lots of space
-mkdir -p "$UV_CACHE_DIR" "$UV_TOOL_DIR"
 mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
 # Note: PYTHONPATH is set in the container environment (%environment in container.def
 # and in run.sh). No .pth file needed - Python finds /home/user/pkgs via PYTHONPATH.
 
 echo "Installing PyTorch with CUDA 12.1..."
-uv pip install --system \
-    --prefix /home/user/pkgs \
+/usr/local/bin/python3.12 -m pip install --prefix /home/user/pkgs \
     --index-url https://download.pytorch.org/whl/cu121 \
     torch==2.5.1+cu121 \
-    torchvision==0.20.1+cu121 \
-    2>&1 | grep -E "Installed|error|Error" || true
+    torchvision==0.20.1+cu121
 
 echo "Installing other dependencies..."
-uv pip install --system \
-    --prefix /home/user/pkgs \
-    diffusers transformers accelerate scipy pillow \
-    2>&1 | grep -E "Installed|error|Error" || true
+/usr/local/bin/python3.12 -m pip install --prefix /home/user/pkgs \
+    diffusers transformers accelerate scipy pillow
 
 echo "Setup complete."
 echo "Packages installed to: /home/user/pkgs"
