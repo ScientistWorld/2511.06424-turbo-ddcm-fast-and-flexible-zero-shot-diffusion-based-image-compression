@@ -8,19 +8,16 @@
 # are bind-mounted from the host.
 
 Bootstrap: docker
-From: debian:bookworm-slim
+From: ubuntu:22.04
 
 %post
     set -e
 
-    # Add Debian bookworm backports for Python 3.12
-    echo 'deb http://deb.debian.org/debian bookworm-backports main' >> /etc/apt/sources.list.d/backports.list
-
-    # Install system dependencies (apt-get is available in Debian)
+    # Install system dependencies (apt-get is available in Ubuntu)
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3.12 \
-        python3.12-dev \
+        python3.10 \
+        python3.10-dev \
         python3-pip \
         gcc \
         g++ \
@@ -41,6 +38,14 @@ From: debian:bookworm-slim
         libnsl2 \
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
+
+    # Create python3 symlink
+    if [ ! -e /usr/bin/python3 ]; then
+        ln -sf /usr/bin/python3.10 /usr/bin/python3
+    fi
+    if [ ! -e /usr/local/bin/python3 ]; then
+        ln -sf /usr/bin/python3.10 /usr/local/bin/python3
+    fi
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
