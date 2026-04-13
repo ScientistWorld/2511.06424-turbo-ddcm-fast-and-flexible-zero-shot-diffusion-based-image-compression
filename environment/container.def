@@ -1,56 +1,47 @@
 # Apptainer definition file for Turbo-DDCM environment.
 #
 # GPU-enabled container for zero-shot diffusion-based image compression.
+# Uses nvidia/cuda base image with Python 3.10 pre-installed.
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 #
-# IMPORTANT: Python packages are pre-installed in /home/user/pkgs via setup.sh
-# which runs on the login node with internet access. Packages in /home/user/pkgs
-# are bind-mounted from the host.
+# IMPORTANT: Python packages are installed to /home/user/pkgs via setup.sh
+# which runs inside this container with overlay. The overlay persists across jobs.
 
 Bootstrap: docker
-From: debian:bookworm-slim
+From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 
 %post
     set -e
 
-    # Install build dependencies for compiling Python 3.12 from source
+    # CUDA base image has Python 3.10 pre-installed
+    # Create symlinks for python3
+    if [ ! -e /usr/local/bin/python3 ]; then
+        ln -sf /usr/bin/python3.10 /usr/local/bin/python3
+    fi
+    if [ ! -e /usr/bin/python3 ]; then
+        ln -sf /usr/bin/python3.10 /usr/bin/python3
+    fi
+
+    # Install additional system dependencies
     apt-get update
     apt-get install -y --no-install-recommends \
-        build-essential \
+        python3-pip \
+        python3-dev \
         wget \
         curl \
-        ca-certificates \
-        libssl-dev \
-        zlib1g-dev \
-        libncurses5-dev \
-        libbz2-dev \
-        libreadline-dev \
-        libsqlite3-dev \
-        libffi-dev \
-        uuid-dev \
         libgl1-mesa-glx \
         libglib2.0-0 \
         libsm6 \
         libxext6 \
         libxrender1 \
         libgomp1 \
+        libssl3 \
+        libbz2-1.0 \
+        zlib1g \
+        uuid \
+        libnsl2 \
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
-
-    # Build Python 3.12 from source (not available in Debian bookworm repos)
-    cd /tmp
-    curl -fsSL https://www.python.org/ftp/python/3.12.0/Python-3.12.0.tgz -o Python-3.12.0.tgz
-    tar xzf Python-3.12.0.tgz
-    cd Python-3.12.0
-    ./configure --prefix=/usr/local --enable-optimizations --disable-test-modules > /dev/null 2>&1
-    make -j$(nproc) > /dev/null 2>&1
-    make altinstall > /dev/null 2>&1
-    cd /
-    rm -rf /tmp/Python-3.12.0*
-
-    # Create symlinks for python3
-    ln -sf /usr/local/bin/python3.12 /usr/local/bin/python3
-    ln -sf /usr/local/bin/python3.12 /usr/bin/python3
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
@@ -59,8 +50,8 @@ From: debian:bookworm-slim
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
+    export PYTHONPATH=/home/user/pkgs/lib/python3.10/dist-packages:/home/user/pkgs/lib/python3.10/site-packages:$PYTHONPATH
+    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.10/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.10/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
 
 %files
     # Workspace is bind-mounted at runtime
