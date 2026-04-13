@@ -269,4 +269,4 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs (pending GPU test)**

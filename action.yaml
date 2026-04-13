@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry GPU job with updated container.def using Fedora 41 (oracle bootstrap, amd64, OCI manifest). Previous attempts failed due to OCI registry authentication issues. This uses the public Fedora registry which returned valid JSON."
+notes: "Switched base image from Fedora 41 to Debian bookworm-slim. Debian has getopt in its base filesystem, eliminating the fakeroot/getopt failure that blocked 10+ Fedora builds. Updated apt-get install for Debian packages."
