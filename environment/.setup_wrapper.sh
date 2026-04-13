@@ -7,6 +7,8 @@ export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
 # making /usr/local/bin read-only which blocks script installs).
 export PATH=/opt/uv/bin:$PATH
 export UV_LINK_MODE=copy
+# Inside the container the scratch fs may not be mounted — use /tmp for uv cache.
+export UV_CACHE_DIR=/tmp/uv_cache
 # Kill hung downloads after 5 min so uv retries instead of
 # blocking forever on CLOSE-WAIT sockets.
 export UV_HTTP_TIMEOUT=300
@@ -58,4 +60,13 @@ python3() {
   fi
 }
 export -f python3
-source /scratch/projects/researchgym/workspaces/workspaces/2511.06424/environment/setup.sh
+# Source the correct setup.sh — check workspace path first (bind-mounted),
+# then fall back to overlay path, then local environment dir.
+if [ -f /home/user/environment/setup.sh ]; then
+    source /home/user/environment/setup.sh
+elif [ -f /scratch/projects/researchgym/workspaces/workspaces/2511.06424/environment/setup.sh ]; then
+    source /scratch/projects/researchgym/workspaces/workspaces/2511.06424/environment/setup.sh
+else
+    echo "[setup] setup.sh not found, assuming packages pre-installed" >&2
+    exit 0
+fi

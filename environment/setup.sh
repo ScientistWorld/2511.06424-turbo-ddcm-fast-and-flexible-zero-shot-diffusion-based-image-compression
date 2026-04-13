@@ -7,27 +7,31 @@
 #
 set -e
 
-mkdir -p /home/user/pkgs/lib/python3.12/site-packages
+PKG_DIR=/home/user/pkgs/lib/python3.12/site-packages
+mkdir -p "$PKG_DIR"
 
-# Check if already installed
-if [ -f /home/user/pkgs/lib/python3.12/site-packages/torch/__init__.py ]; then
-    echo "Packages already installed at /home/user/pkgs/lib/python3.12/site-packages"
-    du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null
+# Check if already installed — verify both file exists AND torch is importable
+if [ -f "$PKG_DIR/torch/__init__.py" ] && python3 -c "import sys; sys.path.insert(0, '$PKG_DIR'); import torch" 2>/dev/null; then
+    echo "Packages already installed at $PKG_DIR"
+    du -sh "$PKG_DIR" 2>/dev/null
     exit 0
 fi
 
 export PIP_DISABLE_PIP_VERSION_CHECK=1
-export UV_CACHE_DIR=/home/user/.uv/cache
-export UV_TOOL_DIR=/home/user/.uv/tools
+# Use /tmp for uv cache to avoid read-only filesystem issues in container
+export UV_CACHE_DIR=/tmp/uv_cache
+export UV_TOOL_DIR=/tmp/uv_tools
+export UV_LINK_MODE=copy
+export UV_HTTP_TIMEOUT=300
 
 echo "Pre-installing PyTorch CUDA 12.1 to /home/user/pkgs..."
-python3 -m pip install --target /home/user/pkgs/lib/python3.12/site-packages \
+python3 -m pip install --target "$PKG_DIR" \
     --index-url https://download.pytorch.org/whl/cu121 \
     torch==2.5.1+cu121 torchvision==0.20.1+cu121 2>&1 | tail -5
 
 echo "Pre-installing other dependencies..."
-python3 -m pip install --target /home/user/pkgs/lib/python3.12/site-packages \
+python3 -m pip install --target "$PKG_DIR" \
     diffusers transformers accelerate scipy pillow 2>&1 | tail -5
 
 echo "Pre-installation complete."
-du -sh /home/user/pkgs/lib/python3.12/site-packages/ 2>/dev/null
+du -sh "$PKG_DIR" 2>/dev/null
