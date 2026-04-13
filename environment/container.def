@@ -19,6 +19,7 @@ From: debian:bookworm-slim
         build-essential \
         wget \
         curl \
+        ca-certificates \
         libssl-dev \
         zlib1g-dev \
         libncurses5-dev \
