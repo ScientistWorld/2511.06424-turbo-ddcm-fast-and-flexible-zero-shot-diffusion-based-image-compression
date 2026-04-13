@@ -65,8 +65,20 @@ From: ubuntu:22.04
     export CUDA_HOME=/usr/local/cuda-12.4
     export PATH=/usr/local/cuda-12.4/bin:$PATH
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/dist-packages:/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
+    # Prepend /opt/uv/bin so uv overrides pip when container runs.
+    export PATH=/opt/uv/bin:$PATH
+    # Use /tmp for all caches/temp files — scratch fs may be read-only in container.
+    export TMPDIR=/tmp
+    export UV_CACHE_DIR=/tmp/uv_cache
+    export UV_TOOL_DIR=/tmp/uv_tools
+    export UV_LINK_MODE=copy
+    export UV_HTTP_TIMEOUT=300
+    export UV_SYSTEM_PYTHON=1
+    export UV_BREAK_SYSTEM_PACKAGES=1
+    export PIP_DISABLE_PIP_VERSION_CHECK=1
+    # Redirect pip/pip3 to uv pip with --no-cache-dir to avoid read-only cache.
+    pip()  { /opt/uv/bin/uv pip install --no-cache-dir "$@"; }
+    pip3() { /opt/uv/bin/uv pip install --no-cache-dir "$@"; }
 
 %files
-    # Bake setup wrapper into the container so it's always current,
-    # even if the overlay is not rebuilt.
-    .setup_wrapper.sh /opt/
+    # No files needed — all setup is done in %post and via setup.sh at runtime.

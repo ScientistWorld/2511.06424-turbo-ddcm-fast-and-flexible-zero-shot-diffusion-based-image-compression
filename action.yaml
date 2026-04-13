@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Switch base image from nvidia/cuda to ubuntu:22.04 + cuda-toolkit-12-4 apt package. Fixes /tmp space exhaustion during base image extraction. Rebuild container and submit GPU job."
+notes: "Fix %files path: use environment/.setup_wrapper.sh (full path from workspace root). Add uv/pip redirects to %environment so setup.sh works without wrapper. Removed %files since .setup_wrapper.sh is no longer needed separately."
