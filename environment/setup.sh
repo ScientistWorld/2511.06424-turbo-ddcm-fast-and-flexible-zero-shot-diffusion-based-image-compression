@@ -17,9 +17,8 @@ export UV_TOOL_DIR=/home/user/.uv/tools
 mkdir -p "$UV_CACHE_DIR" "$UV_TOOL_DIR"
 mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
-# Create .pth file so Python finds packages in /home/user/pkgs
-mkdir -p /usr/local/lib/python3.12/dist-packages
-echo '/home/user/pkgs/lib/python3.12/site-packages' > /usr/local/lib/python3.12/dist-packages/turbo_ddcm.pth
+# Note: PYTHONPATH is set in the container environment (%environment in container.def
+# and in run.sh). No .pth file needed - Python finds /home/user/pkgs via PYTHONPATH.
 
 echo "Installing PyTorch with CUDA 12.1..."
 uv pip install --system \

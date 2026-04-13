@@ -13,38 +13,40 @@ From: debian:bookworm-slim
 %post
     set -e
 
-    # Add Debian bookworm backports for Python 3.12
-    echo 'deb http://deb.debian.org/debian bookworm-backports main' >> /etc/apt/sources.list
-
-    # Install system dependencies
+    # Install build dependencies for compiling Python 3.12 from source
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3.12 \
-        python3.12-dev \
-        python3-pip \
-        gcc \
-        g++ \
-        make \
-        git \
+        build-essential \
         wget \
+        libssl-dev \
+        zlib1g-dev \
+        libncurses5-dev \
+        libbz2-dev \
+        libreadline-dev \
+        libsqlite3-dev \
+        libffi-dev \
+        uuid-dev \
         curl \
-        libgl1-mesa-glx \
-        libglib2.0-0 \
-        libsm6 \
-        libxext6 \
-        libxrender1 \
-        libgomp1 \
-        libssl3 \
-        libbz2-1.0 \
-        zlib1g \
-        uuid \
-        libnsl2 \
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
 
+    # Build Python 3.12 from source (not available in Debian bookworm repos)
+    cd /tmp
+    curl -fsSL https://www.python.org/ftp/python/3.12.0/Python-3.12.0.tgz -o Python-3.12.0.tgz
+    tar xzf Python-3.12.0.tgz
+    cd Python-3.12.0
+    ./configure --prefix=/usr/local --enable-optimizations --disable-test-modules > /dev/null 2>&1
+    make -j$(nproc) > /dev/null 2>&1
+    make altinstall > /dev/null 2>&1
+    cd /
+    rm -rf /tmp/Python-3.12.0*
+
     # Create symlinks for python3
-    ln -sf /usr/bin/python3.12 /usr/bin/python3
-    ln -sf /usr/bin/python3.12 /usr/local/bin/python3
+    ln -sf /usr/local/bin/python3.12 /usr/local/bin/python3
+    ln -sf /usr/local/bin/python3.12 /usr/bin/python3
+
+    # Install pip using ensurepip
+    /usr/local/bin/python3.12 -m ensurepip
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
@@ -54,7 +56,7 @@ From: debian:bookworm-slim
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
-    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
 
 %files
     # Workspace is bind-mounted at runtime
