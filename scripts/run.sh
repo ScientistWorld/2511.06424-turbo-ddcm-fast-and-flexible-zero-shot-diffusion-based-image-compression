@@ -15,12 +15,12 @@ echo "Date: $(date)"
 echo "LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
 
 # Verify packages
-python3 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
+python3.12 -c "import sys; sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages'); import torch; print(f'torch {torch.__version__}, cuda {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"N/A\"}')" 2>&1
 
 # Generate synthetic Kodak24 images if needed
 echo ""
 echo "=== Setting up data ==="
-python3 -c "
+python3.12 -c "
 import sys
 sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
 import torch

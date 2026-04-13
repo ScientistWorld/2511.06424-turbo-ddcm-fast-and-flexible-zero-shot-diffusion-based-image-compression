@@ -12,11 +12,13 @@ set -e
 
 mkdir -p /home/user/pkgs/lib/python3.12/site-packages
 
-# Fix: /etc/debian_version may be a directory in the overlay; pip's distro module expects it as a file
-if [ -d /etc/debian_version ]; then
-    rmdir /etc/debian_version 2>/dev/null || mv /etc/debian_version /etc/debian_version.bak 2>/dev/null || true
-fi
+# Fix: /etc/debian_version may be a directory in the overlay (FUSE confusion);
+# pip's distro module expects it as a file. Remove it first to expose base file.
+rm -rf /etc/debian_version
 echo "debian" > /etc/debian_version
+
+# Disable pip version check to avoid distro module issues
+export PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # Ensure pip is available for Python 3.12
 /usr/local/bin/python3.12 -m ensurepip 2>/dev/null || true
