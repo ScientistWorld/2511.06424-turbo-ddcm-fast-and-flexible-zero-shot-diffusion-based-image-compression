@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix python3.12 install: add deadsnakes/ppa (ubuntu:22.04 default repos don't have it), remove cuda-toolkit-12-4 (PyTorch wheels bundle CUDA libs), remove || true from symlinks so failures surface."
+notes: "Manually add deadsnakes PPA via wget+gpgkey (add-apt-repository fails under fakeroot). Remove cuda-toolkit-12-4. Remove software-properties-common."

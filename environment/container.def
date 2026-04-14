@@ -1,7 +1,7 @@
 # Apptainer definition file for Turbo-DDCM environment.
 #
 # GPU-enabled container for zero-shot diffusion-based image compression.
-# Uses ubuntu:22.04 base + Python 3.12 (deadsnakes PPA).
+# Uses ubuntu:22.04 base + Python 3.12 (deadsnakes PPA, added manually).
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 #
 # IMPORTANT: Python packages are installed to /home/user/pkgs via setup.sh
@@ -16,7 +16,6 @@ From: ubuntu:22.04
     # Add deadsnakes PPA for Python 3.12 (not in default Ubuntu 22.04 repos)
     apt-get update
     apt-get install -y --no-install-recommends \
-        software-properties-common \
         wget \
         curl \
         libgl1-mesa-glx \
@@ -39,7 +38,10 @@ From: ubuntu:22.04
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
 
-    add-apt-repository -y ppa:deadsnakes/ppa
+    # Manually add deadsnakes PPA (add-apt-repository uses gpg-agent which
+    # fails under fakeroot, so we bypass it).
+    wget -q https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu/gpgkey -O /etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg
+    echo "deb https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu jammy main" > /etc/apt/sources.list.d/deadsnakes-ppa.list
     apt-get update
     apt-get install -y --no-install-recommends \
         python3.12 \
