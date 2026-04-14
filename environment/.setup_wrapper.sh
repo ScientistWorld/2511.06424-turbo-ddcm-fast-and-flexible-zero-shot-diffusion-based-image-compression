@@ -58,4 +58,4 @@ python3() {
   fi
 }
 export -f python3
-source /scratch/projects/researchgym/workspaces/workspaces/2511.06424/environment/setup.sh
+source /home/user/environment/setup.sh
