@@ -39,9 +39,9 @@ From: ubuntu:22.04
     rm -rf /var/lib/apt/lists/*
 
     # Manually add deadsnakes PPA (add-apt-repository uses gpg-agent which
-    # fails under fakeroot, so we bypass it).
-    wget -q https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu/gpgkey -O /etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg
-    echo "deb https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu jammy main" > /etc/apt/sources.list.d/deadsnakes-ppa.list
+    # fails under fakeroot, so we bypass it). Key ID: C5986B4F1257FFA86632CBA746181433F6BD561B
+    wget -q https://keyserver.ubuntu.com/keys/C5986B4F1257FFA86632CBA746181433F6BD561B -O /etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg
+    echo "deb http://ppa.launchpad.net/deadsnakes/ppa/ubuntu jammy main" > /etc/apt/sources.list.d/deadsnakes-ppa.list
     apt-get update
     apt-get install -y --no-install-recommends \
         python3.12 \
