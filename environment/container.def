@@ -57,6 +57,13 @@ From: ubuntu:22.04
     mkdir -p /home/user
     chmod 755 /home/user
 
+    # Verify Python is available — print paths for diagnostics
+    echo "Python paths:" >&2
+    echo "  /usr/bin/python3.12: $(ls -la /usr/bin/python3.12 2>&1)" >&2
+    echo "  /usr/local/bin/python3.12: $(ls -la /usr/local/bin/python3.12 2>&1)" >&2
+    echo "  /usr/bin/python3: $(ls -la /usr/bin/python3 2>&1)" >&2
+    echo "  ls /usr/bin/python*: $(ls /usr/bin/python* 2>&1)" >&2
+
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
