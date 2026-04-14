@@ -1,8 +1,7 @@
 # Apptainer definition file for Turbo-DDCM environment.
 #
 # GPU-enabled container for zero-shot diffusion-based image compression.
-# Uses ubuntu:22.04 base + NVIDIA CUDA toolkit (avoids large cuda base image
-# which exceeds /tmp build space on this system).
+# Uses ubuntu:22.04 base + Python 3.12 (deadsnakes PPA).
 # NVIDIA GPU passthrough is handled at runtime via --nv flag.
 #
 # IMPORTANT: Python packages are installed to /home/user/pkgs via setup.sh
@@ -14,19 +13,10 @@ From: ubuntu:22.04
 %post
     set -e
 
-    # Install CUDA toolkit from NVIDIA's apt repo (installs to /usr/local/cuda-12.4,
-    # NOT to /tmp — avoids the build-space issue with the large cuda base image)
-    wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
-    dpkg -i cuda-keyring_1.1-1_all.deb
-    rm cuda-keyring_1.1-1_all.deb
+    # Add deadsnakes PPA for Python 3.12 (not in default Ubuntu 22.04 repos)
     apt-get update
     apt-get install -y --no-install-recommends \
-        cuda-toolkit-12-4 \
-        python3.12 \
-        python3.12-dev \
-        python3.12-venv \
-        python3-pip \
-        python3-dev \
+        software-properties-common \
         wget \
         curl \
         libgl1-mesa-glx \
@@ -49,28 +39,34 @@ From: ubuntu:22.04
     && apt-get clean
     rm -rf /var/lib/apt/lists/*
 
+    add-apt-repository -y ppa:deadsnakes/ppa
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        python3.12 \
+        python3.12-dev \
+        python3.12-venv \
+        python3-pip \
+        python3.12-distutils \
+    && apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
     # Make python3.12 the default
-    ln -sf /usr/bin/python3.12 /usr/local/bin/python3 2>/dev/null || true
-    ln -sf /usr/bin/python3.12 /usr/bin/python3 2>/dev/null || true
+    ln -sf /usr/bin/python3.12 /usr/local/bin/python3
+    ln -sf /usr/bin/python3.12 /usr/bin/python3
 
     # Ensure /home/user directory exists
     mkdir -p /home/user
     chmod 755 /home/user
 
-    # Verify Python is available — print paths for diagnostics
-    echo "Python paths:" >&2
-    echo "  /usr/bin/python3.12: $(ls -la /usr/bin/python3.12 2>&1)" >&2
-    echo "  /usr/local/bin/python3.12: $(ls -la /usr/local/bin/python3.12 2>&1)" >&2
-    echo "  /usr/bin/python3: $(ls -la /usr/bin/python3 2>&1)" >&2
-    echo "  ls /usr/bin/python*: $(ls /usr/bin/python* 2>&1)" >&2
+    # Verify Python installation
+    echo "Python 3.12 installed:" >&2
+    ls -la /usr/bin/python3.12 /usr/bin/python3 /usr/local/bin/python3 2>&1 | head -5 >&2
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    # CUDA libraries from toolkit install
-    export LD_LIBRARY_PATH=/usr/local/cuda-12.4/lib64:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
-    export CUDA_HOME=/usr/local/cuda-12.4
-    export PATH=/usr/local/cuda-12.4/bin:$PATH
+    # CUDA libraries bundled with PyTorch packages (installed at /home/user/pkgs)
+    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/dist-packages:/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
     # Prepend /opt/uv/bin so uv overrides pip when container runs.
     export PATH=/opt/uv/bin:$PATH
