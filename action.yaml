@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Manually add deadsnakes PPA via wget+gpgkey (add-apt-repository fails under fakeroot). Remove cuda-toolkit-12-4. Remove software-properties-common."
+notes: "Build Python 3.12 from source (PPA GPG fails under fakeroot, keyserver.ubuntu.com returns 405). Use python.org source tarball which is reliably accessible."
