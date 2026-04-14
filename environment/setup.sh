@@ -49,14 +49,11 @@ fi
 echo "setup.sh: using $pycmd"
 "$pycmd" --version
 
-# Set LD_LIBRARY_PATH so torch can find bundled CUDA libs (cublas, cudnn, etc.)
-# before we test whether torch is importable.
-export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
-
-# Check if already installed — verify both file exists AND torch is importable.
-# This is the primary mechanism to avoid re-downloading (20-min timeout).
+# Check if already installed — verify torch directory exists and has key files.
+# Note: torch import check is skipped because CUDA libs in the nvidia packages
+# cause bus error on CPU-only login nodes; the import works fine on GPU nodes.
 if [ -f "$PKG_DIR/torch/__init__.py" ] && \
-   "$pycmd" -c "import sys; sys.path.insert(0, '$PKG_DIR'); import torch" 2>/dev/null; then
+   [ -f "$PKG_DIR/torch/lib/libtorch_cpu.so" ]; then
     echo "Packages already installed at $PKG_DIR (skipping)"
     du -sh "$PKG_DIR" 2>/dev/null
     exit 0
