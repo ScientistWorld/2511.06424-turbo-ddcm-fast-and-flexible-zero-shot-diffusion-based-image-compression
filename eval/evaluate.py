@@ -58,7 +58,21 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             )
 
         value = psnr(original, reconstruction)
-        record = dict(run)
+        keep_fields = [
+            "method",
+            "image",
+            "M",
+            "T",
+            "K",
+            "C",
+            "N",
+            "bpp",
+            "runtime",
+            "nfe",
+            "original_path",
+            "reconstruction_path",
+        ]
+        record = {field: run[field] for field in keep_fields if field in run}
         record["psnr"] = value
         per_image.append(record)
         grouped[run["method"]].append(record)

@@ -580,6 +580,7 @@ def run_dataset(
     model: str = "stabilityai/stable-diffusion-xl-base-1.0",
     local_model_path: Optional[str] = "/home/user/data/downloads/models/SDXL-base-1.0",
     max_images: Optional[int] = None,
+    resume: bool = False,
 ):
     """Run Turbo-DDCM and write artifacts for method-agnostic evaluation."""
     import json
@@ -596,11 +597,22 @@ def run_dataset(
     if max_images is not None:
         image_paths = image_paths[:max_images]
 
+    manifest_path = out / "manifest.json"
     runs = []
+    if resume and manifest_path.exists():
+        with open(manifest_path) as f:
+            existing_manifest = json.load(f)
+        runs = list(existing_manifest.get("runs", []))
+
     manifest = {
         "experiment": "kodak24_turbo_ddcm",
         "dataset_root": dataset_root,
         "runs": runs,
+    }
+    completed = {
+        (run["method"], run["image"])
+        for run in runs
+        if Path(run.get("reconstruction_path", "")).exists()
     }
 
     def write_manifest() -> None:
@@ -613,6 +625,10 @@ def run_dataset(
     for M in M_values:
         for img_path in image_paths:
             name = Path(img_path).stem
+            method_name = f"turbo_ddcm_M{M}"
+            if resume and (method_name, name) in completed:
+                print(f"{name} M={M}: skipping existing artifact", flush=True)
+                continue
             image = load_image(img_path, 512).to(device)
             start = time.time()
             result = compressor.compress(image, M, return_reconstruction=True)
@@ -620,7 +636,7 @@ def run_dataset(
             recon_path = recon_dir / f"{name}_M{M}.png"
             save_image(result["reconstruction"], str(recon_path))
             runs.append({
-                "method": f"turbo_ddcm_M{M}",
+                "method": method_name,
                 "image": name,
                 "original_path": img_path,
                 "reconstruction_path": str(recon_path),
@@ -640,6 +656,7 @@ def run_dataset(
                 f"N={result['N']}, nfe={result['nfe']}, time={elapsed:.2f}s",
                 flush=True,
             )
+            completed.add((method_name, name))
             write_manifest()
 
     return manifest
@@ -660,6 +677,7 @@ def main():
     parser.add_argument("--max-images", type=int, default=None)
     parser.add_argument("--model", default="stabilityai/stable-diffusion-xl-base-1.0")
     parser.add_argument("--local-model-path", default="/home/user/data/downloads/models/SDXL-base-1.0")
+    parser.add_argument("--resume", action="store_true", help="Skip completed artifacts in an existing manifest.")
     args = parser.parse_args()
 
     run_dataset(
@@ -674,6 +692,7 @@ def main():
         model=args.model,
         local_model_path=args.local_model_path,
         max_images=args.max_images,
+        resume=args.resume,
     )
 
 

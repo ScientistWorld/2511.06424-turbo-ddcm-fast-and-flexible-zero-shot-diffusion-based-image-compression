@@ -27,6 +27,10 @@ GPU job `bce3aab0-d22` attempted the full Kodak24 sweep on a test GPU node but w
 
 The next submitted job runs the same full Kodak24 three-rate protocol on a normal GPU node.
 
+GPU job `731d45d4-873` completed all 24 images for `M=23` and `M=65`, and 10 images for `M=200`, before another Ray actor orphan. The incremental manifest preserved 58 completed artifacts. Evaluating that partial full sweep gives a monotonic curve over substantially broader coverage: `17.74` dB at `0.016` bpp, `18.61` dB at `0.044` bpp, and `19.71` dB at `0.127` bpp.
+
+The next submitted job resumes only the missing `M=200` images from the preserved manifest.
+
 ## What Remains
 
 - Run the corrected method on GPU and inspect `scoring/scores.json`.
@@ -46,6 +50,7 @@ The next submitted job runs the same full Kodak24 three-rate protocol on a norma
 - Job `4f24b32d-8aa` fixed that numerical path with fp32 VAE encode/decode and showed a real bitrate-sensitive reconstruction on the smoke image.
 - Job `386e53bb-3f7` confirmed the rate-distortion trend across multiple Kodak images and all three reference bitrates.
 - Job `bce3aab0-d22` was an infrastructure/runtime failure before artifacts were created; it did not change the milestone.
+- Job `731d45d4-873` confirmed that incremental manifests work and left a usable partial full-sweep result despite another orphaned actor.
 
 ## Deviations from Paper
 

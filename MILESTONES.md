@@ -50,5 +50,10 @@
 - Added incremental manifest writing and unbuffered method execution so future interruptions preserve completed reconstructions and logs.
 - Resubmitting the full Kodak24 sweep on a normal GPU node rather than the test queue.
 
+### [2026-05-17 07:26] - core_claim_plus
+- GPU job `731d45d4-873` was also orphaned, but incremental writing preserved 58 completed full-sweep artifacts.
+- The preserved partial sweep covers all 24 Kodak images for `M=23` and `M=65`, plus 10 images for `M=200`, and still shows monotonic PSNR with bitrate.
+- Added resume/skip support so the next job computes only the missing `M=200` artifacts.
+
 ## Stop Justification
 - Not stopped.

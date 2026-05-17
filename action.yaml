@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Retry the full Kodak24 three-rate sweep on a normal GPU node after test job bce3aab0-d22 was orphaned; method now writes manifest incrementally."
+notes: "Complete the interrupted full sweep by resuming only missing M=200 Kodak artifacts; 58 artifacts are already preserved and scored."
