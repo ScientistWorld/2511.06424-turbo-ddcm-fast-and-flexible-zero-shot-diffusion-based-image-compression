@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Fixed validator errors: removed type field from scores.json, changed shared/ to data/downloads/ in download.sh, updated reference.json runtime to 3.2. Code has diffusion step fixes (full-range timesteps, proper DDIM formula). Resubmitting to get new results."
+milestone: none
+notes: ""

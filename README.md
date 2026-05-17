@@ -165,7 +165,7 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: none**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `none`.
