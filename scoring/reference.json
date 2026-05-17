@@ -5,13 +5,26 @@
       "weight": 0.75,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "bpp": {"higher_is_better": false, "coefficient": -0.5}
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean reconstruction PSNR on Kodak24."
+        },
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+        },
+        "bpp_std": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Across-image bitrate variation at a fixed method setting; catches variable-rate shortcuts against the constant-bitrate claim."
+        }
       },
       "results": {
-        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.5, "bpp": 0.0155},
-        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.8, "bpp": 0.0436},
-        "turbo_ddcm_M200": {"type": "proposed", "psnr": 26.2, "bpp": 0.1271}
+        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.5, "bpp": 0.0155, "bpp_std": 0.0},
+        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.8, "bpp": 0.0436, "bpp_std": 0.0},
+        "turbo_ddcm_M200": {"type": "proposed", "psnr": 26.2, "bpp": 0.1271, "bpp_std": 0.0}
       }
     },
     "kodak24_efficiency": {
@@ -19,7 +32,11 @@
       "weight": 0.15,
       "primary_metric": "nfe",
       "metrics": {
-        "nfe": {"higher_is_better": false, "coefficient": -1.0}
+        "nfe": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Round-trip denoiser-call count inferred from the declared compression schedule."
+        }
       },
       "results": {
         "turbo_ddcm": {"type": "proposed", "nfe": 37},
@@ -29,12 +46,21 @@
     "more_atoms_effect": {
       "description": "Ablation target: increasing bitrate through more atoms should improve reconstruction quality",
       "weight": 0.10,
-      "primary_metric": "psnr",
+      "primary_metric": "psnr_gain",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0}
+        "psnr_gain": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "PSNR increase from the lowest-bitrate scored setting to the highest-bitrate scored setting."
+        },
+        "bpp_gain": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+        }
       },
       "results": {
-        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2}
+        "turbo_ddcm_curve": {"type": "proposed", "psnr_gain": 4.7, "bpp_gain": 0.1116}
       }
     }
   }

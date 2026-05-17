@@ -9,11 +9,12 @@ the artifact interface stable.
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import math
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, Iterable, List
+from typing import Any, Dict, Iterable, List, Sequence
 
 import numpy as np
 from PIL import Image
@@ -50,11 +51,26 @@ def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
     return 20.0 * math.log10(1.0 / math.sqrt(mse))
 
 
-def turbo_ddcm_bpp(run: Dict[str, Any], num_pixels: int) -> float:
+def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
+    bitstream_path = run.get("bitstream_path")
+    if bitstream_path:
+        path = Path(bitstream_path)
+        if not path.is_file():
+            raise ValueError(f"Cannot measure BPP for {run.get('image')}: missing bitstream {path}")
+        return path.stat().st_size * 8.0 / num_pixels
+
+    if "compressed_bytes" in run:
+        return float(run["compressed_bytes"]) * 8.0 / num_pixels
+    if "compressed_bits" in run:
+        return float(run["compressed_bits"]) / num_pixels
+
     required = ["T", "K", "M", "C", "N"]
     missing = [field for field in required if field not in run]
     if missing:
-        raise ValueError(f"Cannot recompute BPP for {run.get('image')}: missing {missing}")
+        raise ValueError(
+            f"Cannot measure BPP for {run.get('image')}: provide bitstream_path, "
+            f"compressed_bytes/compressed_bits, or Turbo-DDCM fields; missing {missing}"
+        )
     effective_steps = int(run["T"]) - int(run["N"]) - 1
     if effective_steps <= 0:
         return 0.0
@@ -107,15 +123,46 @@ def family_key(manifest: Dict[str, Any], grouped_methods: Dict[str, List[Dict[st
     return "candidate"
 
 
-def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
-    manifest_file = Path(manifest_path)
-    with open(manifest_file) as f:
-        manifest = json.load(f)
+def discover_manifests() -> List[str]:
+    return sorted(glob.glob("/home/user/checkpoints/*/manifest.json"))
+
+
+def load_runs(manifest_paths: Sequence[str]) -> tuple[List[Dict[str, Any]], List[str], Dict[str, Any]]:
+    all_runs: List[Dict[str, Any]] = []
+    manifests: List[str] = []
+    first_manifest: Dict[str, Any] = {}
+    for manifest_path in manifest_paths:
+        manifest_file = Path(manifest_path)
+        with open(manifest_file) as f:
+            manifest = json.load(f)
+        if not first_manifest:
+            first_manifest = manifest
+        manifests.append(str(manifest_file))
+        for run in manifest.get("runs", []):
+            record = dict(run)
+            record["_manifest_path"] = str(manifest_file)
+            all_runs.append(record)
+    return all_runs, manifests, first_manifest
+
+
+def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
+    if not manifest_paths:
+        manifest_paths = discover_manifests()
+    if not manifest_paths:
+        raise FileNotFoundError(
+            "No manifest files found. Run a method first or pass --manifest /path/to/manifest.json"
+        )
+
+    all_runs, manifests, manifest = load_runs(manifest_paths)
 
     grouped: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     per_image: List[Dict[str, Any]] = []
+    method_manifest_paths: Dict[str, set[str]] = defaultdict(set)
+    for run in all_runs:
+        raw_method = str(run.get("method") or Path(run.get("_manifest_path", "candidate")).parent.name)
+        method_manifest_paths[raw_method].add(str(run.get("_manifest_path", "")))
 
-    for run in manifest["runs"]:
+    for run in all_runs:
         image_name = run_image_id(run)
         if image_name not in SLICE_IMAGES:
             continue
@@ -130,7 +177,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             )
 
         value = psnr(original, reconstruction)
-        bpp_value = turbo_ddcm_bpp(run, original.shape[0] * original.shape[1])
+        bpp_value = measured_bpp(run, original.shape[0] * original.shape[1])
         nfe_value = turbo_ddcm_roundtrip_nfe(run)
         keep_fields = [
             "method",
@@ -145,15 +192,25 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             "nfe",
             "original_path",
             "reconstruction_path",
+            "bitstream_path",
+            "compressed_bytes",
+            "compressed_bits",
         ]
         record = {field: run[field] for field in keep_fields if field in run}
+        raw_method = str(run.get("method") or Path(run.get("_manifest_path", "candidate")).parent.name)
+        method_key = raw_method
+        if len(method_manifest_paths[raw_method]) > 1:
+            method_key = f"{Path(str(run.get('_manifest_path', 'candidate'))).parent.name}:{raw_method}"
+        record["method"] = method_key
+        record["raw_method"] = raw_method
         record["image"] = image_name
         record["slice"] = SLICE_NAME
+        record["manifest_path"] = run.get("_manifest_path", "")
         record["psnr"] = value
         record["bpp"] = bpp_value
         record["nfe"] = nfe_value
         per_image.append(record)
-        grouped[run["method"]].append(record)
+        grouped[method_key].append(record)
 
     if not per_image:
         raise ValueError(
@@ -167,16 +224,24 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         method_results[method] = {
             "psnr": psnr_stats["mean"],
             "bpp": bpp_stats["mean"],
+            "bpp_std": bpp_stats["std"],
         }
 
-    best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
+    ordered_methods = sorted(
+        method_results,
+        key=lambda method: (method_results[method]["bpp"], method),
+    )
+    low_method = ordered_methods[0]
+    high_method = ordered_methods[-1]
+    psnr_gain = method_results[high_method]["psnr"] - method_results[low_method]["psnr"]
+    bpp_gain = method_results[high_method]["bpp"] - method_results[low_method]["bpp"]
     mean_nfe = float(np.mean([r["nfe"] for r in per_image]))
     family = family_key(manifest, grouped)
 
     scores = {
         "slice": SLICE_NAME,
         "slice_images": sorted(SLICE_IMAGES),
-        "manifest": str(manifest_file),
+        "manifests": manifests,
         "experiments": {
             "kodak24_turbo_ddcm": {
                 "description": "Turbo-DDCM on the visible Kodak24 train slice",
@@ -184,8 +249,21 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                 "weight": 0.75,
                 "primary_metric": "psnr",
                 "metrics": {
-                    "psnr": {"higher_is_better": True, "coefficient": 1.0},
-                    "bpp": {"higher_is_better": False, "coefficient": -0.5},
+                    "psnr": {
+                        "higher_is_better": True,
+                        "coefficient": 1.0,
+                        "description": "Mean reconstruction PSNR on this slice.",
+                    },
+                    "bpp": {
+                        "higher_is_better": False,
+                        "coefficient": -0.5,
+                        "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters.",
+                    },
+                    "bpp_std": {
+                        "higher_is_better": False,
+                        "coefficient": -0.2,
+                        "description": "Across-image bitrate variation at a fixed method setting.",
+                    },
                 },
                 "results": method_results,
             },
@@ -195,7 +273,11 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                 "weight": 0.15,
                 "primary_metric": "nfe",
                 "metrics": {
-                    "nfe": {"higher_is_better": False, "coefficient": -1.0},
+                    "nfe": {
+                        "higher_is_better": False,
+                        "coefficient": -1.0,
+                        "description": "Round-trip denoiser-call count inferred from the declared schedule.",
+                    },
                 },
                 "results": {
                     family: {
@@ -207,13 +289,25 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                 "description": "Visible-slice check that higher bitrate settings improve reconstruction quality",
                 "slice": SLICE_NAME,
                 "weight": 0.1,
-                "primary_metric": "psnr",
+                "primary_metric": "psnr_gain",
                 "metrics": {
-                    "psnr": {"higher_is_better": True, "coefficient": 1.0},
+                    "psnr_gain": {
+                        "higher_is_better": True,
+                        "coefficient": 1.0,
+                        "description": "PSNR increase from the lowest-bitrate scored method to the highest-bitrate scored method.",
+                    },
+                    "bpp_gain": {
+                        "higher_is_better": True,
+                        "coefficient": 0.0,
+                        "description": "Measured bitrate span used to contextualize the PSNR-gain check.",
+                    },
                 },
                 "results": {
-                    f"{family}_best": {
-                        "psnr": best_psnr,
+                    f"{family}_curve": {
+                        "psnr_gain": psnr_gain,
+                        "bpp_gain": bpp_gain,
+                        "low_method": low_method,
+                        "high_method": high_method,
                     }
                 },
             },
@@ -227,8 +321,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--manifest",
-        default="/home/user/checkpoints/turbo_ddcm/manifest.json",
-        help="Path to a method-produced artifact manifest.",
+        action="append",
+        default=[],
+        help="Path to a method-produced artifact manifest. May be passed more than once; if omitted, checkpoints/*/manifest.json is discovered.",
     )
     parser.add_argument(
         "--output",

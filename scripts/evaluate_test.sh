@@ -6,32 +6,39 @@ set -euo pipefail
 
 cd /home/user
 
-MANIFEST="/home/user/checkpoints/turbo_ddcm/manifest.json"
 OUTPUT="/home/user/scoring/scores_test.json"
+MANIFESTS=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --manifest) MANIFEST="$2"; shift 2;;
+        --manifest) MANIFESTS+=("$2"); shift 2;;
         --output) OUTPUT="$2"; shift 2;;
         *) echo "Unknown option: $1"; exit 1;;
     esac
 done
 
-if [[ ! -f "$MANIFEST" && "$MANIFEST" == "/home/user/checkpoints/turbo_ddcm/manifest.json" ]]; then
-    if [[ -f "/home/user/checkpoints/turbo_ddcm_full/manifest.json" ]]; then
-        MANIFEST="/home/user/checkpoints/turbo_ddcm_full/manifest.json"
-    fi
+if [[ ${#MANIFESTS[@]} -eq 0 ]]; then
+    mapfile -t MANIFESTS < <(find /home/user/checkpoints -mindepth 2 -maxdepth 2 -name manifest.json -print 2>/dev/null | sort)
 fi
 
-if [[ ! -f "$MANIFEST" ]]; then
-    echo "Manifest not found: $MANIFEST" >&2
-    echo "Run scripts/method.sh first or pass --manifest /path/to/manifest.json" >&2
+if [[ ${#MANIFESTS[@]} -eq 0 ]]; then
+    echo "No manifest files found under /home/user/checkpoints" >&2
+    echo "Run a candidate method first or pass --manifest /path/to/manifest.json" >&2
     exit 1
 fi
+
+MANIFEST_ARGS=()
+for manifest in "${MANIFESTS[@]}"; do
+    if [[ ! -f "$manifest" ]]; then
+        echo "Manifest not found: $manifest" >&2
+        exit 1
+    fi
+    MANIFEST_ARGS+=(--manifest "$manifest")
+done
 
 export PYTHONPATH="/home/user/eval/test:${PYTHONPATH:-}"
 
 python3 /home/user/eval/test/evaluate.py \
-    --manifest "$MANIFEST" \
+    "${MANIFEST_ARGS[@]}" \
     --output "$OUTPUT" \
     --expected-scores /home/user/scoring/scores_train.json
