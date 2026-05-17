@@ -1,14 +1,38 @@
 {
   "5": {
-    "error": "No successful reconstructions"
+    "psnr_mean": 17.91046889623006,
+    "psnr_std": 0.0066794124546265795,
+    "bpp_mean": 0.00368499755859375,
+    "bpp_std": 0.0,
+    "runtime_mean": 4.316719154516856,
+    "runtime_std": 4.456338597311313,
+    "n_images": 24
   },
   "23": {
-    "error": "No successful reconstructions"
+    "psnr_mean": 17.929956197738647,
+    "psnr_std": 0.006337343488348149,
+    "bpp_mean": 0.015506744384765625,
+    "bpp_std": 0.0,
+    "runtime_mean": 3.1592078109582267,
+    "runtime_std": 0.7567372809330166,
+    "n_images": 24
   },
   "65": {
-    "error": "No successful reconstructions"
+    "psnr_mean": 17.953851858774822,
+    "psnr_std": 0.007652889432334547,
+    "bpp_mean": 0.043643951416015625,
+    "bpp_std": 0.0,
+    "runtime_mean": 2.1372224191824594,
+    "runtime_std": 0.06975330784189283,
+    "n_images": 24
   },
   "200": {
-    "error": "No successful reconstructions"
+    "psnr_mean": 17.98581552505493,
+    "psnr_std": 0.007407796531375884,
+    "bpp_mean": 0.12705612182617188,
+    "bpp_std": 0.0,
+    "runtime_mean": 2.387162894010544,
+    "runtime_std": 0.0699227807750749,
+    "n_images": 24
   }
 }

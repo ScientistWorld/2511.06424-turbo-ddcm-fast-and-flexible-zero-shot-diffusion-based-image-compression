@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed SDXL time_ids: must be [512, 512, 0, 0, 512, 512] (6 elements: original_size + crops_coords_top_left + target_size), not 4. addition_time_embed_dim * 6 + projection_dim = 256*6 + 1280 = 2816."
+notes: "Fixed SDXL encoder_hidden_states: must concatenate outputs from both text encoders (768 + 1280 = 2048 dim, shape 77x2048), not just first encoder's 768-dim output."

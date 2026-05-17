@@ -204,12 +204,13 @@ class TurboDDCMCompressor:
 
         self._null_emb = self._text_encoder(null_tokens)[0]
 
-        # For SDXL: also need pooled null embedding and time_ids
+        # For SDXL: need concatenated embeddings from both text encoders
+        # SDXL UNet expects encoder_hidden_states of shape (B, 77, 2048) = 768 + 1280
         if self._text_encoder_2 is not None:
+            emb2 = self._text_encoder_2(null_tokens).last_hidden_state
+            self._null_emb = torch.cat([self._null_emb, emb2], dim=-1)
             self._null_pooled = self._text_encoder_2(null_tokens).text_embeds
             # time_ids = [original_size(2) + crops_coords_top_left(2) + target_size(2)]
-            # For 512x512 images: [512, 512, 0, 0, 512, 512]
-            # addition_time_embed_dim * 6 + projection_dim = 256 * 6 + 1280 = 2816
             self._null_time_ids = torch.tensor(
                 [[512, 512, 0, 0, 512, 512]], device=device, dtype=torch.float32
             )
