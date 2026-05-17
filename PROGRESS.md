@@ -56,6 +56,8 @@ The curve remains monotonic with bitrate, the evaluator recomputes BPP and NFE i
 
 Continuation audit on 2026-05-17 found that the previous code normalized each Gaussian codebook atom before Eq. 13 selection. The method has been corrected to use literal i.i.d. Gaussian atoms as described in the paper, and a fresh full rerun is being submitted to refresh these scores.
 
+The corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts in `checkpoints/turbo_ddcm/manifest.json` and refreshed `scoring/scores.json`. The aggregate PSNR/BPP/NFE values match the validated corrected-transition sweep above, and `python3 validate.py --compare` passes. A follow-up audit found that the new `uv --system` setup path was not exercised by that run, so `environment/container.def` now installs `uv` explicitly and the next submitted job is a CPU-only setup/evaluation smoke test.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
@@ -83,6 +85,7 @@ Continuation audit on 2026-05-17 found that the previous code normalized each Ga
 - Job `efb083b3-df6` validated that the paper-aligned coded reverse update runs without numerical failure and remains bitrate-sensitive on a smoke image.
 - Job `6bd2278e-f00` completed the full corrected-transition sweep and refreshed `scoring/scores.json` with the repaired algorithm's results.
 - Continuation audit found and fixed a paper-fidelity issue: codebook atoms were unit-normalized before top-M thresholding, while the paper specifies i.i.d. Gaussian atoms and relies on high-dimensional norm concentration.
+- Continuation audit found that `setup.sh` required `uv` but `container.def` did not install it explicitly; this has been fixed and is being smoke-tested without using GPU budget.
 
 ## Deviations from Paper
 

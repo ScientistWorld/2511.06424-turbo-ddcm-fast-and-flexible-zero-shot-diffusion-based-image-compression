@@ -1,24 +1,25 @@
 #!/bin/bash
-# Full Kodak24 Turbo-DDCM corrected-transition reproduction job.
+# CPU packaging and evaluation smoke test.
 set -euo pipefail
 
 cd /home/user
 
 export PYTHONPATH="/home/user/method:/home/user/eval:${PYTHONPATH:-}"
 
-echo "=== Turbo-DDCM corrected-transition full Kodak24 job ==="
+echo "=== Turbo-DDCM packaging/evaluation smoke test ==="
 date
 python3 - <<'PY'
+import diffusers
+import numpy
 import torch
+import transformers
+
 print("torch", torch.__version__, "cuda", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("gpu", torch.cuda.get_device_name(0))
+print("numpy", numpy.__version__)
+print("diffusers", diffusers.__version__)
+print("transformers", transformers.__version__)
 PY
 
-rm -rf /home/user/checkpoints/turbo_ddcm
-bash scripts/method.sh \
-    --output-dir /home/user/checkpoints/turbo_ddcm \
-    --M 23 65 200
 bash scripts/evaluate.sh \
     --manifest /home/user/checkpoints/turbo_ddcm/manifest.json \
     --output /home/user/scoring/scores.json
