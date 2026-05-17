@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed SDXL UNet forward: addition_embed_type=text_time requires added_cond_kwargs with text_embeds and time_ids. Added second text encoder (CLIPTextModelWithProjection) and null pooled embeddings."
+notes: "Fixed SDXL time_ids: must be [512, 512, 0, 0, 512, 512] (6 elements: original_size + crops_coords_top_left + target_size), not 4. addition_time_embed_dim * 6 + projection_dim = 256*6 + 1280 = 2816."

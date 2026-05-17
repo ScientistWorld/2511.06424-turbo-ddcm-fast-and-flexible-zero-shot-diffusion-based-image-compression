@@ -206,12 +206,12 @@ class TurboDDCMCompressor:
 
         # For SDXL: also need pooled null embedding and time_ids
         if self._text_encoder_2 is not None:
-            self._null_pooled = self._text_encoder_2(null_tokens)[0]
-            # time_ids for 64x64 latent space (256x256 image with 0.13025 scale)
-            # Format: [original_size, crop_top_left, target_size, crop_center_top]
-            # For 512x512 images, latent is 64x64
+            self._null_pooled = self._text_encoder_2(null_tokens).text_embeds
+            # time_ids = [original_size(2) + crops_coords_top_left(2) + target_size(2)]
+            # For 512x512 images: [512, 512, 0, 0, 512, 512]
+            # addition_time_embed_dim * 6 + projection_dim = 256 * 6 + 1280 = 2816
             self._null_time_ids = torch.tensor(
-                [[512, 512, 64, 64]], device=device, dtype=torch.float32
+                [[512, 512, 0, 0, 512, 512]], device=device, dtype=torch.float32
             )
 
         print(f"Models loaded. Latent scale factor: {self._latent_scale_factor}")
