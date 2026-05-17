@@ -1,6 +1,6 @@
-# This iteration submits the train/test split evaluation.
-action: submit
+# Split evaluation is complete.
+action: done
 gpus: 0
 test: false
 milestone: majority
-notes: "Re-run split evaluators after schema alignment: canonical duplicate-manifest filtering, psnr_per_nfe efficiency primary, numeric PSNR-gain ablation."
+notes: "Odd/even Kodak24 split; 13 train metrics, 13 test metrics; PSNR train/test gaps are +0.19 to +0.47 dB, psnr_gain gap is -0.20 dB; no nulls or key mismatches."
