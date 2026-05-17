@@ -24,7 +24,7 @@
           "bpp": 0.043643951416015625
         },
         "turbo_ddcm_M200": {
-          "psnr": 19.71037758218547,
+          "psnr": 19.81497280751009,
           "bpp": 0.12705612182617188
         }
       }
@@ -41,7 +41,7 @@
       },
       "results": {
         "turbo_ddcm": {
-          "nfe": 36.51724137931034
+          "nfe": 37.0
         }
       }
     },
@@ -57,7 +57,7 @@
       },
       "results": {
         "turbo_ddcm_best": {
-          "psnr": 19.71037758218547
+          "psnr": 19.81497280751009
         }
       }
     }
@@ -932,6 +932,216 @@
       "original_path": "/home/user/data/kodak24/kodim10.png",
       "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim10_M200.png",
       "psnr": 21.707109268127915
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim11",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 33.53269648551941,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim11.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim11_M200.png",
+      "psnr": 19.749636985716023
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim12",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 9.68565845489502,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim12.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim12_M200.png",
+      "psnr": 22.514846731222082
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim13",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 6.633260250091553,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim13.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim13_M200.png",
+      "psnr": 16.46446093912501
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim14",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 6.9383697509765625,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim14.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim14_M200.png",
+      "psnr": 17.5319968102353
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim15",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.0722832679748535,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim15.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim15_M200.png",
+      "psnr": 21.726173987949558
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim16",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.128590822219849,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim16.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim16_M200.png",
+      "psnr": 22.473184165819042
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim17",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.621354579925537,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim17.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim17_M200.png",
+      "psnr": 19.95355188997419
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim18",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.125483512878418,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim18.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim18_M200.png",
+      "psnr": 18.311990925534552
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim19",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.846052646636963,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim19.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim19_M200.png",
+      "psnr": 20.36300891311217
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim20",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.464492321014404,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim20.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim20_M200.png",
+      "psnr": 21.37231521726731
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim21",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.876861095428467,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim21.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim21_M200.png",
+      "psnr": 19.0475192924806
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim22",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.881820440292358,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim22.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim22_M200.png",
+      "psnr": 20.232500111920316
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim23",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.555317401885986,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim23.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim23_M200.png",
+      "psnr": 20.85588043158575
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim24",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 7.647588014602661,
+      "nfe": 39,
+      "original_path": "/home/user/data/kodak24/kodim24.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_full/reconstructions/kodim24_M200.png",
+      "psnr": 17.85850515644564
     }
   ]
 }
