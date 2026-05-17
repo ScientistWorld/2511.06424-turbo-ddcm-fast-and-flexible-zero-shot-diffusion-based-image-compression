@@ -70,7 +70,7 @@
       "C": 1,
       "N": 4,
       "bpp": 0.015506744384765625,
-      "runtime": 60.07346200942993,
+      "runtime": 10.432450294494629,
       "nfe": 35,
       "combination_ranks": [
         0,
@@ -89,6 +89,218 @@
         0,
         0
       ],
+      "selection_summaries": [
+        {
+          "timestep": 999,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.3139979839324951
+        },
+        {
+          "timestep": 946,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.5520931482315063
+        },
+        {
+          "timestep": 894,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7491205930709839
+        },
+        {
+          "timestep": 841,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7422137260437012
+        },
+        {
+          "timestep": 789,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.8440665006637573
+        },
+        {
+          "timestep": 736,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6416641473770142
+        },
+        {
+          "timestep": 684,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7880817651748657
+        },
+        {
+          "timestep": 631,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.88193941116333
+        },
+        {
+          "timestep": 579,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.8678702116012573
+        },
+        {
+          "timestep": 526,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7628223896026611
+        },
+        {
+          "timestep": 474,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.9098215103149414
+        },
+        {
+          "timestep": 421,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.9578464031219482
+        },
+        {
+          "timestep": 369,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.8840526342391968
+        },
+        {
+          "timestep": 316,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.9180010557174683
+        },
+        {
+          "timestep": 264,
+          "min_index": 0,
+          "max_index": 22,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.8920091390609741
+        }
+      ],
       "psnr": 7.037431655961167
     },
     {
@@ -102,7 +314,7 @@
       "C": 1,
       "N": 0,
       "bpp": 0.12705612182617188,
-      "runtime": 2.6377952098846436,
+      "runtime": 2.6612415313720703,
       "nfe": 39,
       "combination_ranks": [
         0,
@@ -124,6 +336,274 @@
         0,
         0,
         0
+      ],
+      "selection_summaries": [
+        {
+          "timestep": 999,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.3139979839324951
+        },
+        {
+          "timestep": 946,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.3208122253417969
+        },
+        {
+          "timestep": 894,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.2682067155838013
+        },
+        {
+          "timestep": 841,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.3422820568084717
+        },
+        {
+          "timestep": 789,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.416741967201233
+        },
+        {
+          "timestep": 736,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.807773232460022
+        },
+        {
+          "timestep": 684,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6743782758712769
+        },
+        {
+          "timestep": 631,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7274487018585205
+        },
+        {
+          "timestep": 579,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.5081665515899658
+        },
+        {
+          "timestep": 526,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6358782052993774
+        },
+        {
+          "timestep": 474,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.3518768548965454
+        },
+        {
+          "timestep": 421,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7094899415969849
+        },
+        {
+          "timestep": 369,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.5457994937896729
+        },
+        {
+          "timestep": 316,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7740007638931274
+        },
+        {
+          "timestep": 264,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6890736818313599
+        },
+        {
+          "timestep": 211,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.7284761667251587
+        },
+        {
+          "timestep": 159,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6475536823272705
+        },
+        {
+          "timestep": 106,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6295371055603027
+        },
+        {
+          "timestep": 54,
+          "min_index": 0,
+          "max_index": 199,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "residual_norm": NaN,
+          "x0_abs_max": 1.6347626447677612
+        }
       ],
       "psnr": 7.037431655961167
     }
