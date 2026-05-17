@@ -217,6 +217,22 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
             f"No manifest runs matched the {SLICE_NAME} slice images: {sorted(SLICE_IMAGES)}"
         )
 
+    incomplete_methods = {
+        method: sorted(SLICE_IMAGES - {record["image"] for record in records})
+        for method, records in grouped.items()
+        if {record["image"] for record in records} != SLICE_IMAGES
+    }
+    for method in incomplete_methods:
+        del grouped[method]
+
+    if not grouped:
+        raise ValueError(
+            f"No candidate manifest covered the full {SLICE_NAME} slice. "
+            f"Incomplete candidates and missing images: {incomplete_methods}"
+        )
+
+    per_image = [record for record in per_image if record["method"] in grouped]
+
     method_results: Dict[str, Dict[str, float]] = {}
     for method, records in grouped.items():
         psnr_stats = summarize(r["psnr"] for r in records)
