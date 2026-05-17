@@ -43,4 +43,4 @@
 - Removed a generated root `__pycache__` directory and wrote `VERIFICATION.md`.
 
 ## Stop Justification
-- Final verification complete. The workspace is usable as a gym for the reproduced base low-bitrate compression claim, but the previous `majority` milestone was too high because several paper variants, perceptual metrics, alternate datasets, and external baselines remain unreproduced.
+- Completed at milestone `core_claim_plus`.
