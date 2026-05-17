@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim_plus
-notes: "Run the full Kodak24 three-rate sweep with the corrected paper-aligned Turbo-DDCM reverse transition and write refreshed scoring/scores.json."
+action: done
+milestone: majority
+notes: "Corrected Turbo-DDCM transition validated on full Kodak24 three-rate sweep; scores, documentation, and reusable environment are complete through majority."

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: majority**
 
 ## Progress Log
 
@@ -35,5 +35,10 @@
 - PSNR increased with bitrate (`15.49` dB at `M=23`, `17.11` dB at `M=200`), so the paper-aligned transition preserves the core rate-distortion behavior at smoke scale.
 - Submitted a full Kodak24 three-rate run to refresh `scoring/scores.json` with the corrected algorithm.
 
+### [2026-05-17 09:00] - majority
+- Corrected-transition full job `6bd2278e-f00` completed all 24 Kodak images at `M=23`, `M=65`, and `M=200`.
+- Refreshed `scoring/scores.json` with independently evaluated PSNR/BPP/NFE: `16.07`, `18.18`, and `19.23` dB at the three paper bitrate settings, with mean round-trip NFE `37`.
+- Restored `majority` after the audit fix because the workspace now covers the paper's main rate-distortion behavior, low denoiser-call constraint, and higher-atom ablation target using the corrected Turbo-DDCM transition.
+
 ## Stop Justification
-- Continuing with a full corrected-transition Kodak24 job.
+- Reproduction environment is packaged and validated at `majority`; remaining gaps are LPIPS/FID, external baselines, and exact SD 2.1 backbone parity.
