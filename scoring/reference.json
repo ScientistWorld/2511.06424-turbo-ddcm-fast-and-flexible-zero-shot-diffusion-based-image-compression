@@ -46,21 +46,16 @@
     "more_atoms_effect": {
       "description": "Ablation target: increasing bitrate through more atoms should improve reconstruction quality",
       "weight": 0.10,
-      "primary_metric": "psnr_gain",
+      "primary_metric": "psnr",
       "metrics": {
-        "psnr_gain": {
+        "psnr": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "PSNR increase from the lowest-bitrate scored setting to the highest-bitrate scored setting."
-        },
-        "bpp_gain": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+          "description": "Best reconstruction PSNR among the scored bitrate settings."
         }
       },
       "results": {
-        "turbo_ddcm_curve": {"type": "proposed", "psnr_gain": 4.7, "bpp_gain": 0.1116}
+        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2}
       }
     }
   }

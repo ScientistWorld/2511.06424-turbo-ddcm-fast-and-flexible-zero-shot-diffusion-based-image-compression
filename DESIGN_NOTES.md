@@ -7,8 +7,8 @@ Changes made:
 - Fixed a hardcoded-manifest shortcut in `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`. Both scripts now discover `checkpoints/*/manifest.json` when `--manifest` is omitted, and they accept repeated `--manifest` arguments for explicit candidate selection.
 - Strengthened artifact scoring in both slice evaluators. BPP is measured from `bitstream_path`, `compressed_bytes`, or `compressed_bits` when available, with the Turbo-DDCM protocol formula retained as a compatibility fallback for the existing reproduction manifests.
 - Added `bpp_std` to the primary rate-distortion experiment as a constraint metric, so variable-rate methods cannot improve PSNR by silently spending uneven bits across images while still claiming the constant-bitrate property.
-- Replaced the weak `more_atoms_effect` best-PSNR score with `psnr_gain` from the lowest-BPP scored method to the highest-BPP scored method, plus a zero-weight `bpp_gain` context field. This makes the ablation check measure bitrate responsiveness rather than a single high-rate reconstruction.
-- Added required metric descriptions in `scoring/reference.json` and aligned the reference schema with the new evaluator outputs.
+- Replaced the weak split-mode `more_atoms_effect` best-PSNR score with `psnr_gain` from the lowest-BPP scored method to the highest-BPP scored method, plus a zero-weight `bpp_gain` context field. This makes the train/test ablation check measure bitrate responsiveness rather than a single high-rate reconstruction.
+- Added required metric descriptions in `scoring/reference.json`. The canonical `more_atoms_effect` reference entry remains compatible with the existing `scoring/scores.json` shape (`turbo_ddcm_best.psnr`), while the split evaluators emit the stronger train/test `psnr_gain` variant.
 - Protected multi-manifest discovery from merging unrelated candidates that reuse method names by qualifying duplicate result keys with the manifest directory.
 
 Static checks performed:

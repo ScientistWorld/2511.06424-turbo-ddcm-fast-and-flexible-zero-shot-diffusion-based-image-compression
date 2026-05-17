@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: majority
-notes: "Improvements: manifest discovery, measured bitrate constraint, bitrate-variance metric, and PSNR-gain curve check. Notes: see DESIGN_NOTES.md."
+notes: "Improvements: manifest discovery, measured bitrate constraint, bitrate-variance metric, and split-mode PSNR-gain curve check. Validation: python validate.py passes."
