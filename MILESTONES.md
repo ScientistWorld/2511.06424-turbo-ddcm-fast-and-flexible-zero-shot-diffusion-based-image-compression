@@ -62,4 +62,4 @@
 - Validation with `python3 validate.py --compare` passes on the completed scores.
 
 ## Stop Justification
-- Reproduction is stopped at `majority`: the core Turbo-DDCM rate-distortion and low-NFE claims are reproduced on the full Kodak24 three-rate protocol, while LPIPS/FID and additional external codec baselines remain future extensions.
+- Completed at milestone `majority`.
