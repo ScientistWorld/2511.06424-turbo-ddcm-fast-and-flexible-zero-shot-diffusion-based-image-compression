@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: majority**
 
 ## Progress Log
 
@@ -55,5 +55,11 @@
 - The preserved partial sweep covers all 24 Kodak images for `M=23` and `M=65`, plus 10 images for `M=200`, and still shows monotonic PSNR with bitrate.
 - Added resume/skip support so the next job computes only the missing `M=200` artifacts.
 
+### [2026-05-17 07:34] - majority
+- GPU job `e740078c-e7e` resumed the preserved full-sweep manifest and completed the missing `M=200` Kodak artifacts.
+- The final reusable scorer now covers all three target experiment groups in `scoring/reference.json`: Kodak24 rate-distortion, implementation-independent NFE, and the higher-atom ablation.
+- Full Kodak24 mean PSNR increases monotonically with bitrate: `17.74` dB at `0.016` bpp, `18.61` dB at `0.044` bpp, and `19.81` dB at `0.127` bpp.
+- Validation with `python3 validate.py --compare` passes on the completed scores.
+
 ## Stop Justification
-- Not stopped.
+- Reproduction is stopped at `majority`: the core Turbo-DDCM rate-distortion and low-NFE claims are reproduced on the full Kodak24 three-rate protocol, while LPIPS/FID and additional external codec baselines remain future extensions.

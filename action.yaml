@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim_plus
-notes: "Complete the interrupted full sweep by resuming only missing M=200 Kodak artifacts; 58 artifacts are already preserved and scored."
+action: done
+milestone: majority
+notes: "Completed full Kodak24 three-rate Turbo-DDCM reproduction with monotonic PSNR/BPP curve, NFE constraint scoring, and packaged reusable evaluation."

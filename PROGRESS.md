@@ -29,13 +29,21 @@ The next submitted job runs the same full Kodak24 three-rate protocol on a norma
 
 GPU job `731d45d4-873` completed all 24 images for `M=23` and `M=65`, and 10 images for `M=200`, before another Ray actor orphan. The incremental manifest preserved 58 completed artifacts. Evaluating that partial full sweep gives a monotonic curve over substantially broader coverage: `17.74` dB at `0.016` bpp, `18.61` dB at `0.044` bpp, and `19.71` dB at `0.127` bpp.
 
-The next submitted job resumes only the missing `M=200` images from the preserved manifest.
+GPU job `e740078c-e7e` resumed only the missing `M=200` images and completed the full Kodak24 three-rate sweep. The final reproduction scores are:
+
+| Method | Dataset | PSNR | BPP | NFE |
+|--------|---------|------|-----|-----|
+| Turbo-DDCM `M=23` | Kodak24 | `17.74` dB | `0.0155` | `35` |
+| Turbo-DDCM `M=65` | Kodak24 | `18.61` dB | `0.0436` | `37` |
+| Turbo-DDCM `M=200` | Kodak24 | `19.81` dB | `0.1271` | `39` |
+
+This completes every experiment currently listed in `scoring/reference.json`: the main Kodak24 rate-distortion curve, the NFE efficiency constraint, and the higher-atom ablation target. `python3 validate.py --compare` passes on the completed `scoring/scores.json`.
 
 ## What Remains
 
-- Run the corrected method on GPU and inspect `scoring/scores.json`.
-- Run the full Kodak24 three-rate sweep to improve coverage of the main reported curve.
-- Add LPIPS only after PSNR/BPP/NFE are stable; the current minimum scorer focuses on the core rate-distortion and efficiency claims.
+- Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
+- Add external codec/DDCM baselines if pursuing a broader comparison suite. The gym already exposes the same artifact interface future methods can target.
+- Exact SD 2.1 Base reproduction remains unavailable in this workspace, so the packaged reproduction uses SDXL Base 1.0 as the open latent diffusion backbone.
 
 ## Issues Encountered
 
@@ -51,11 +59,12 @@ The next submitted job resumes only the missing `M=200` images from the preserve
 - Job `386e53bb-3f7` confirmed the rate-distortion trend across multiple Kodak images and all three reference bitrates.
 - Job `bce3aab0-d22` was an infrastructure/runtime failure before artifacts were created; it did not change the milestone.
 - Job `731d45d4-873` confirmed that incremental manifests work and left a usable partial full-sweep result despite another orphaned actor.
+- Job `e740078c-e7e` completed the missing resumed artifacts and validated the full Kodak24 sweep.
 
 ## Deviations from Paper
 
 | Aspect | Paper | This Reproduction | Reason |
 |--------|-------|-------------------|--------|
 | Diffusion model | SD 2.1 Base for Kodak24 | SDXL Base 1.0 | SD 2.1 access was unavailable in this workspace; SDXL is an open latent diffusion backbone with the same VAE/UNet structure. |
-| Evaluation metrics | PSNR, LPIPS, FID, runtime | PSNR, BPP, NFE for the minimum run | NFE is used instead of wall-clock for portable scoring; LPIPS/FID can be added after the method is verified. |
-| Scale | Full Kodak24 sweep | Initial one-image smoke job | The smoke job tests correctness before spending the full GPU budget. |
+| Evaluation metrics | PSNR, LPIPS, FID, runtime | PSNR, BPP, NFE | NFE is used instead of wall-clock for portable scoring; LPIPS/FID remain future extensions. |
+| Scale | Full Kodak24 sweep | Full Kodak24 three-rate sweep | The packaged run now covers all 24 Kodak images at the three paper bitrate settings. |
