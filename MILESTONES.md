@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -38,6 +38,12 @@
 - On one real Kodak image, the reproduced Turbo-DDCM pipeline improved from `17.07` dB at `0.016` bpp (`M=23`) to `18.42` dB at `0.127` bpp (`M=200`).
 - The result supports the core claim at minimum scale: the paper's codebook-controlled diffusion compression produces a bitrate-sensitive reconstruction while remaining in the low-NFE regime.
 - Submitting a broader three-image, three-rate validation run to test whether this holds beyond the smoke image.
+
+### [2026-05-17 06:36] - core_claim_plus
+- GPU job `386e53bb-3f7` ran three Kodak images at the paper's three bitrate settings and passed validation.
+- Mean PSNR increased monotonically with bitrate: `18.82` dB at `0.016` bpp, `20.09` dB at `0.044` bpp, and `21.55` dB at `0.127` bpp.
+- The result reproduces the core rate-distortion trend on additional settings, so the milestone advances to `core_claim_plus`.
+- Submitting the same three-rate protocol on the full Kodak24 set to strengthen coverage toward the main reported curve.
 
 ## Stop Justification
 - Not stopped.

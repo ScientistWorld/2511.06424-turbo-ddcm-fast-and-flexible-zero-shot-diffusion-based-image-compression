@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: core_claim
-notes: "Expand after core_claim smoke success: run Turbo-DDCM on 3 Kodak images at M=23,65,200 to test rate-distortion stability beyond one image."
+milestone: core_claim_plus
+notes: "Run the full Kodak24 three-rate Turbo-DDCM sweep (M=23,65,200) after the 3-image validation confirmed the monotonic rate-distortion trend."

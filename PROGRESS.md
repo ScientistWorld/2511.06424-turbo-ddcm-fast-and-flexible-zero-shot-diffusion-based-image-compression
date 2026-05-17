@@ -21,12 +21,14 @@ GPU job `fcb5f491-f46` also completed and passed validation, but the added diagn
 
 GPU job `4f24b32d-8aa` confirmed the fix on one real Kodak image. Residuals are finite, selected atom ranks are nontrivial, and PSNR increases with bitrate: `17.07` dB at `0.016` bpp (`M=23`) and `18.42` dB at `0.127` bpp (`M=200`). This establishes `core_claim` at minimum scale, although the numbers remain below the paper's Kodak24 curve.
 
-The next submitted job expands coverage to three Kodak images and the paper's middle bitrate (`M=65`) to test whether the rate-distortion trend is stable enough for `core_claim_plus`.
+GPU job `386e53bb-3f7` expanded the run to three Kodak images and all paper bitrate settings. It passed validation and reproduced a monotonic rate-distortion curve: `18.82` dB at `0.016` bpp, `20.09` dB at `0.044` bpp, and `21.55` dB at `0.127` bpp. This establishes `core_claim_plus`.
+
+The next submitted job runs the same three-rate protocol on the full Kodak24 set to strengthen the main rate-distortion result.
 
 ## What Remains
 
 - Run the corrected method on GPU and inspect `scoring/scores.json`.
-- Expand to more Kodak24 images to support `core_claim_plus`.
+- Run the full Kodak24 three-rate sweep to improve coverage of the main reported curve.
 - Add LPIPS only after PSNR/BPP/NFE are stable; the current minimum scorer focuses on the core rate-distortion and efficiency claims.
 
 ## Issues Encountered
@@ -40,6 +42,7 @@ The next submitted job expands coverage to three Kodak images and the paper's mi
 - Job `3fbdfda1-028` showed the packaged pipeline runs but the reverse dynamics remained numerically or algorithmically wrong, producing bitrate-insensitive black reconstructions.
 - Job `fcb5f491-f46` isolated the immediate cause of the flat black outputs: non-finite residuals entered the top-M thresholding step, making both bitrate settings select deterministic prefix atoms.
 - Job `4f24b32d-8aa` fixed that numerical path with fp32 VAE encode/decode and showed a real bitrate-sensitive reconstruction on the smoke image.
+- Job `386e53bb-3f7` confirmed the rate-distortion trend across multiple Kodak images and all three reference bitrates.
 
 ## Deviations from Paper
 
