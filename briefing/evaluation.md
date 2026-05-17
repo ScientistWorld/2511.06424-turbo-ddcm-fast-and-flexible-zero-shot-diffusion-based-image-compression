@@ -43,7 +43,7 @@
 ### Procedure
 1. For each test image, compress using Turbo-DDCM at multiple BPP levels (controlled by $M$ values: 5, 8, 12, 17, 23, 30, 37, 45, 55, 65, 85, 105, 125, 145, 200, 275, 350, 500, 700)
 2. Decompress to get reconstructed image
-3. Compute PSNR, LPIPS, and FID between original and reconstructed
+3. Compute PSNR, LPIPS, and FID between the reconstructed image and the same spatial resolution of the input image used by the compressor. In this gym, the evaluator resizes the original to the reconstruction's dimensions before scoring so all methods are measured against the pixels they actually encoded.
 4. Record actual BPP achieved
 5. Report runtime for round-trip compression-decompression
 

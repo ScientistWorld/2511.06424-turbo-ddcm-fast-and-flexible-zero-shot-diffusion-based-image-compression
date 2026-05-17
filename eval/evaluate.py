@@ -17,8 +17,11 @@ import numpy as np
 from PIL import Image
 
 
-def load_rgb(path: str) -> np.ndarray:
-    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
+def load_rgb(path: str, size: tuple[int, int] | None = None) -> np.ndarray:
+    image = Image.open(path).convert("RGB")
+    if size is not None and image.size != size:
+        image = image.resize(size, Image.BICUBIC)
+    return np.asarray(image, dtype=np.float32) / 255.0
 
 
 def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
@@ -45,8 +48,9 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
     per_image: List[Dict[str, Any]] = []
 
     for run in manifest["runs"]:
-        original = load_rgb(run["original_path"])
         reconstruction = load_rgb(run["reconstruction_path"])
+        width_height = (reconstruction.shape[1], reconstruction.shape[0])
+        original = load_rgb(run["original_path"], width_height)
         if original.shape != reconstruction.shape:
             raise ValueError(
                 f"Shape mismatch for {run['image']}: "
@@ -65,15 +69,11 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         bpp_stats = summarize(r["bpp"] for r in records)
         method_results[method] = {
             "psnr": psnr_stats["mean"],
-            "psnr_std": psnr_stats["std"],
             "bpp": bpp_stats["mean"],
-            "bpp_std": bpp_stats["std"],
-            "nfe": float(np.mean([r["nfe"] for r in records])),
-            "n_images": len(records),
         }
 
     best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
-    mean_nfe = float(np.mean([v["nfe"] for v in method_results.values()])) if method_results else float("nan")
+    mean_nfe = float(np.mean([r["nfe"] for r in per_image])) if per_image else float("nan")
 
     scores = {
         "experiments": {

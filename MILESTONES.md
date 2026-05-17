@@ -16,5 +16,11 @@
 - Updated evaluation to report NFE from method artifacts rather than a hardcoded constant.
 - `python3 -m py_compile method/turbo_ddcm.py eval/evaluate.py` and `python3 validate.py --compare` pass locally; submitting GPU smoke test before claiming `method_runs`.
 
+### [2026-05-17 06:11] - none
+- Reviewed failed GPU job `30047a52-422`: the method produced artifacts, but validation failed and reconstructions were black, so no milestone is claimed.
+- Fixed evaluator output to include only metrics defined in `reference.json`.
+- Replaced corrupted/noise Kodak24 files with the verified photo dataset from `https://www.r0k.us/graphics/kodak/kodak/` and updated `scripts/download.sh`.
+- Moved diffusion scheduler algebra to fp32 and added finite-value checks to catch numerical failures.
+
 ## Stop Justification
 - Not stopped.

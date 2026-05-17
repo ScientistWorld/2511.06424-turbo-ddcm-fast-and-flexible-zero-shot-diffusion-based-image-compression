@@ -41,9 +41,9 @@ echo "=== Downloading Kodak24 dataset ==="
 KODAK_DIR="data/kodak24"
 mkdir -p "$KODAK_DIR"
 
-# Kodak24: 24 PNG images
-# Available from multiple mirrors
-KODAK_URL_BASE="http://r0k.us/graphics/kodak/images"
+# Kodak24: 24 PNG images. Verified 2026-05-17 with:
+# curl -I https://www.r0k.us/graphics/kodak/kodak/kodim01.png
+KODAK_URL_BASE="https://www.r0k.us/graphics/kodak/kodak"
 DEST_BASE="$KODAK_DIR"
 
 if [ ! -f "${DEST_BASE}/kodim01.png" ]; then

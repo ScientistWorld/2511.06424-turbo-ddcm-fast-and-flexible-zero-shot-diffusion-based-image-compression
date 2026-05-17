@@ -13,7 +13,9 @@
 
 ## Results Achieved
 
-No corrected GPU run has completed yet. The next submitted job is a one-image smoke test for `M=23,200` to establish `method_runs` and check whether PSNR increases with bitrate.
+GPU job `30047a52-422` ran the method but failed validation because `scores.json` contained extra non-reference metrics. The artifacts also revealed two correctness problems: the checked-in Kodak images were corrupted/noise from an obsolete URL, and fp16 scheduler algebra produced black reconstructions. These results do not support `method_runs` or `core_claim`.
+
+The next submitted job reruns the same one-image smoke test for `M=23,200` after replacing Kodak24 with the verified photo dataset, constraining `scores.json` to reference metrics, and moving reverse-process math to fp32.
 
 ## What Remains
 
@@ -28,6 +30,7 @@ No corrected GPU run has completed yet. The next submitted job is a one-image sm
 - The previous evaluator imported `method/`, violating the separation rule.
 - The previous SDXL latent scaling was inverted, likely causing the flat low-PSNR curve.
 - A second audit found two additional integrity problems and fixed them before submission: initial encoder/decoder noise was not shared, and the scored reconstruction did not exercise the decoder's bitstream path.
+- Job `30047a52-422` found the evaluator schema was too broad, the local Kodak files were noise rather than the Kodak photographs, and fp16 reverse-process math could silently produce black images.
 
 ## Deviations from Paper
 
