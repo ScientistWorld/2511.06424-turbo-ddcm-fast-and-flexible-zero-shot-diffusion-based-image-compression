@@ -278,7 +278,7 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 
 # Reproduction Milestones
 
-**Current: majority**
+**Current: secondary_claims**
 
 ## Stop Justification
-- Completed at milestone `majority`.
+- Completed at milestone `secondary_claims`.
