@@ -1,7 +1,131 @@
 {
   "experiments": {
     "kodak24_turbo_ddcm": {
-      "results": {}
+      "description": "Turbo-DDCM on Kodak24 (512x512) \u2014 reproduction results",
+      "weight": 0.75,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.5
+        }
+      },
+      "results": {
+        "turbo_ddcm_M23": {
+          "psnr": 7.037431655961167,
+          "bpp": 0.015506744384765625
+        },
+        "turbo_ddcm_M200": {
+          "psnr": 7.037431655961167,
+          "bpp": 0.12705612182617188
+        }
+      }
+    },
+    "kodak24_efficiency": {
+      "description": "Implementation-independent denoiser-call cost on Kodak24",
+      "weight": 0.15,
+      "primary_metric": "nfe",
+      "metrics": {
+        "nfe": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        }
+      },
+      "results": {
+        "turbo_ddcm": {
+          "nfe": 37.0
+        }
+      }
+    },
+    "more_atoms_effect": {
+      "description": "Checks whether higher bitrate settings improve reconstruction quality",
+      "weight": 0.1,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        }
+      },
+      "results": {
+        "turbo_ddcm_best": {
+          "psnr": 7.037431655961167
+        }
+      }
     }
-  }
+  },
+  "per_image": [
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim01",
+      "original_path": "/home/user/data/kodak24/kodim01.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_smoke/reconstructions/kodim01_M23.png",
+      "M": 23,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 4,
+      "bpp": 0.015506744384765625,
+      "runtime": 60.07346200942993,
+      "nfe": 35,
+      "combination_ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "psnr": 7.037431655961167
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim01",
+      "original_path": "/home/user/data/kodak24/kodim01.png",
+      "reconstruction_path": "/home/user/checkpoints/turbo_ddcm_smoke/reconstructions/kodim01_M200.png",
+      "M": 200,
+      "T": 20,
+      "K": 16384,
+      "C": 1,
+      "N": 0,
+      "bpp": 0.12705612182617188,
+      "runtime": 2.6377952098846436,
+      "nfe": 39,
+      "combination_ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "psnr": 7.037431655961167
+    }
+  ]
 }
