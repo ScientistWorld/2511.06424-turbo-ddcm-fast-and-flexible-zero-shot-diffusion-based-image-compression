@@ -269,13 +269,19 @@ class TurboDDCMCompressor:
     ) -> torch.Tensor:
         """Perform one diffusion reverse step with the combined noise z*."""
         alpha_t = self._scheduler.alphas_cumprod[timestep].to(self.device)
-        alpha_t_prev = self._scheduler.alphas_cumprod[timestep - 1].to(self.device) if timestep > 1 else torch.tensor(1.0, device=self.device)
+        t_prev = max(0, timestep - 1)
+        alpha_t_prev = self._scheduler.alphas_cumprod[t_prev].to(self.device)
 
-        # Epsilon prediction form
+        # Epsilon prediction: eps = (x_t - sqrt(alpha_t) * x0) / sqrt(1 - alpha_t)
         eps_pred = (x_t - alpha_t.sqrt() * x0_pred) / (1 - alpha_t).sqrt().clamp(min=1e-8)
-        mu_t = (x_t - (1 - alpha_t).sqrt() * eps_pred) / alpha_t.sqrt().clamp(min=1e-8)
-        sigma_t = (1 - alpha_t_prev).sqrt().clamp(min=1e-8)
-        x_next = mu_t + sigma_t * z_star
+
+        # Compute noise schedule variance term for DDIM (eta=1)
+        var_t = (1 - alpha_t) / (1 - alpha_t_prev).clamp(min=1e-8) * (1 - alpha_t_prev)
+        sigma_t = var_t.sqrt()
+
+        # DDIM update: x_{t-1} = sqrt(alpha_{t-1}) * x0 + sqrt(1 - alpha_{t-1} - sigma_t^2) * eps + sigma_t * z
+        pred_x_prev = alpha_t_prev.sqrt() * x0_pred + (1 - alpha_t_prev - var_t).sqrt().clamp(min=0) * eps_pred
+        x_next = pred_x_prev + sigma_t * z_star
         return x_next
 
     def compress(
@@ -307,8 +313,14 @@ class TurboDDCMCompressor:
         all_indices = []
         all_coefficients = []
 
-        timesteps = list(range(config.T, 0, -1))
-        for step_idx, t in enumerate(timesteps[:effective_steps]):
+        # Use evenly-spaced timesteps across the full diffusion schedule
+        # This ensures residual coding works at meaningful noise levels
+        # For T=20 with 1000 timesteps: use [980, 931, 882, ..., 49]
+        # (1000-1) to (T-1) in T steps
+        full_range = self._scheduler.config.num_train_timesteps
+        timesteps = torch.linspace(full_range - 1, 1, config.T).round().int().tolist()
+
+        for step_idx, t in enumerate(timesteps):
             x0_pred = self.predict_x0_from_latent(x_t, t)
             residual = latent - x0_pred
 
@@ -370,10 +382,10 @@ class TurboDDCMCompressor:
         codebooks = [GaussianCodebook(config, latent_dim, self.device) for _ in range(C_lat)]
         x_t = torch.randn(B, C_lat, H_lat, W_lat, device=self.device)
 
-        effective_steps = max(1, config.T - N - 1)
-        timesteps = list(range(config.T, 0, -1))
+        full_range = self._scheduler.config.num_train_timesteps
+        timesteps = torch.linspace(full_range - 1, 1, config.T).round().int().tolist()
 
-        for step_idx, t in enumerate(timesteps[:effective_steps]):
+        for step_idx, t in enumerate(timesteps):
             x0_pred = self.predict_x0_from_latent(x_t, t)
             step_z_stars = []
             for c in range(C_lat):

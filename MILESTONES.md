@@ -12,4 +12,4 @@
 - Environment was broken by system reset — previous state confirmed intact
 
 ## Stop Justification
-- Milestone reset to none by system, but implementation is intact
+- Completed at milestone `method_runs`.

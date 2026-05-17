@@ -6,7 +6,7 @@
 # - Kodak24 dataset: ~2 MB (to workspace data/)
 #
 # Storage:
-# - SD 2.1 goes to shared/models/hf/ (reusable across papers)
+# - SD 2.1 goes to data/downloads/models/hf/ (reusable across papers)
 # - Kodak24 goes to data/kodak24/
 #
 set -e
@@ -16,10 +16,10 @@ cd "$SCRIPT_DIR/.."
 
 echo "=== Downloading Stable Diffusion 2.1 Base ==="
 # Check if already downloaded
-if [ -d "/home/user/shared/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
-    echo "SD 2.1 Base already exists in shared models"
-elif [ -d "/home/user/shared/models/hf/stabilityai/stable-diffusion-2-1-base" ]; then
-    echo "SD 2.1 Base already exists in shared models (alternative path)"
+if [ -d "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
+    echo "SD 2.1 Base already exists in downloads"
+elif [ -d "data/downloads/models/hf/stabilityai/stable-diffusion-2-1-base" ]; then
+    echo "SD 2.1 Base already exists in downloads (alternative path)"
 else
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
     python3 -c "
@@ -28,12 +28,12 @@ sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
 from huggingface_hub import snapshot_download
 import os
 
-os.makedirs('/home/user/shared/models/hf', exist_ok=True)
+os.makedirs('data/downloads/models/hf', exist_ok=True)
 print('Downloading SD 2.1 Base...')
 snapshot_download(
     'stabilityai/stable-diffusion-2-1-base',
-    cache_dir='/home/user/shared/models/hf',
-    local_dir='/home/user/shared/models/hf/stabilityai--stable-diffusion-2-1-base',
+    cache_dir='data/downloads/models/hf',
+    local_dir='data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base',
     local_dir_use_symlinks=False,
     ignore_patterns=['*.msgpack', '*.h5', '*.ot'],
 )
@@ -68,8 +68,8 @@ fi
 
 echo "=== Verifying downloads ==="
 echo -n "SD 2.1 Base: "
-if [ -d "/home/user/shared/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
-    du -sh "/home/user/shared/models/hf/stabilityai--stable-diffusion-2-1-base"
+if [ -d "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
+    du -sh "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base"
 else
     echo "NOT FOUND"
 fi

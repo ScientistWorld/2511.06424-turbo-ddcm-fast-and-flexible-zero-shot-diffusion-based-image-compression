@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed SDXL encoder_hidden_states: must concatenate outputs from both text encoders (768 + 1280 = 2048 dim, shape 77x2048), not just first encoder's 768-dim output."
+notes: "Fixed validator errors: removed type field from scores.json, changed shared/ to data/downloads/ in download.sh, updated reference.json runtime to 3.2. Code has diffusion step fixes (full-range timesteps, proper DDIM formula). Resubmitting to get new results."

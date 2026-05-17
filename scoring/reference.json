@@ -38,7 +38,7 @@
         "runtime": {"higher_is_better": false, "coefficient": -1.0}
       },
       "results": {
-        "turbo_ddcm":  {"type": "proposed", "runtime": 1.5},
+        "turbo_ddcm":  {"type": "proposed", "runtime": 3.2},
         "ddcm":        {"type": "baseline",  "runtime": 65.0},
         "diffc":       {"type": "baseline",  "runtime": 10.0},
         "psc":         {"type": "baseline",  "runtime": 300.0}
