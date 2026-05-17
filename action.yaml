@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Build Python 3.12 from source (PPA GPG fails under fakeroot, keyserver.ubuntu.com returns 405). Use python.org source tarball which is reliably accessible."
+notes: "Audit passed: Turbo-DDCM algorithm real, environment files correct, packages pre-installed (5.3GB), wrapper self-contained. Submit GPU job for core_claim milestone."
