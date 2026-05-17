@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry GPU smoke after fixing Kodak24 files, evaluator schema, and fp32 diffusion math: one real Kodak image at M=23 and M=200, then evaluate and validate."
+milestone: method_runs
+notes: "Retry after method_runs exposed black bitrate-insensitive reconstructions: test coarse DDIM/DDCM reverse update and selection diagnostics on one real Kodak image at M=23 and M=200."

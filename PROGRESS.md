@@ -13,14 +13,16 @@
 
 ## Results Achieved
 
-GPU job `30047a52-422` ran the method but failed validation because `scores.json` contained extra non-reference metrics. The artifacts also revealed two correctness problems: the checked-in Kodak images were corrupted/noise from an obsolete URL, and fp16 scheduler algebra produced black reconstructions. These results do not support `method_runs` or `core_claim`.
+GPU job `30047a52-422` ran the method but failed validation because `scores.json` contained extra non-reference metrics. The artifacts also revealed two correctness problems: the checked-in Kodak images were corrupted/noise from an obsolete URL, and fp16 scheduler algebra produced black reconstructions. These results did not support a milestone.
 
-The next submitted job reruns the same one-image smoke test for `M=23,200` after replacing Kodak24 with the verified photo dataset, constraining `scores.json` to reference metrics, and moving reverse-process math to fp32.
+GPU job `3fbdfda1-028` completed end-to-end and passed validation on one real Kodak image. It establishes `method_runs`, but not `core_claim`: both `M=23` and `M=200` produced identical black reconstructions with PSNR `7.04` dB, so the rate-distortion control is still broken.
+
+The next submitted job reruns the same one-image smoke test after replacing the reverse transition with a stable coarse DDIM/DDCM update and adding selection diagnostics to the manifest.
 
 ## What Remains
 
 - Run the corrected method on GPU and inspect `scoring/scores.json`.
-- If the smoke run succeeds and the PSNR curve is meaningful, expand to more Kodak24 images to support `core_claim`.
+- If the new smoke run yields a meaningful bitrate-sensitive PSNR curve, expand to more Kodak24 images to support `core_claim`.
 - Add LPIPS only after PSNR/BPP/NFE are stable; the current minimum scorer focuses on the core rate-distortion and efficiency claims.
 
 ## Issues Encountered
@@ -31,6 +33,7 @@ The next submitted job reruns the same one-image smoke test for `M=23,200` after
 - The previous SDXL latent scaling was inverted, likely causing the flat low-PSNR curve.
 - A second audit found two additional integrity problems and fixed them before submission: initial encoder/decoder noise was not shared, and the scored reconstruction did not exercise the decoder's bitstream path.
 - Job `30047a52-422` found the evaluator schema was too broad, the local Kodak files were noise rather than the Kodak photographs, and fp16 reverse-process math could silently produce black images.
+- Job `3fbdfda1-028` showed the packaged pipeline runs but the reverse dynamics remained numerically or algorithmically wrong, producing bitrate-insensitive black reconstructions.
 
 ## Deviations from Paper
 

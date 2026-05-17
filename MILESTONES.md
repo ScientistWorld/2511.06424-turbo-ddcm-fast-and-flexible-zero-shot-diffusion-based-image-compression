@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -21,6 +21,12 @@
 - Fixed evaluator output to include only metrics defined in `reference.json`.
 - Replaced corrupted/noise Kodak24 files with the verified photo dataset from `https://www.r0k.us/graphics/kodak/kodak/` and updated `scripts/download.sh`.
 - Moved diffusion scheduler algebra to fp32 and added finite-value checks to catch numerical failures.
+
+### [2026-05-17 06:19] - method_runs
+- GPU job `3fbdfda1-028` completed end-to-end and passed `python3 validate.py --compare`.
+- Real artifacts were written for one Kodak image at `M=23` and `M=200`, establishing that the method pipeline runs in the packaged environment.
+- The outputs were still black and bitrate-insensitive (`7.04` dB at both rates), so this does not support `core_claim`.
+- Replaced the unstable posterior-style reverse update with a coarse DDIM/DDCM transition and added per-step selection diagnostics before resubmitting.
 
 ## Stop Justification
 - Not stopped.

@@ -368,27 +368,25 @@ class TurboDDCMCompressor:
         x0_pred: torch.Tensor,
         timestep: int,
         prev_timestep: int,
-        z_star: torch.Tensor
+        z_star: Optional[torch.Tensor]
     ) -> torch.Tensor:
-        """Reverse transition on the selected coarse schedule with transmitted z*."""
+        """Reverse transition on the selected coarse schedule.
+
+        Turbo-DDCM transmits a codebook approximation to the stochastic noise
+        component for coded steps. For the final untransmitted tail, fall back
+        to the model-implied DDIM noise.
+        """
         x_t_f32 = x_t.float()
         x0_pred_f32 = x0_pred.float()
-        z_f32 = z_star.to(device=self.device, dtype=torch.float32)
         alpha_t = self._scheduler.alphas_cumprod[timestep].to(self.device, dtype=torch.float32)
         if prev_timestep <= 0:
             alpha_prev = torch.tensor(1.0, device=self.device, dtype=torch.float32)
         else:
             alpha_prev = self._scheduler.alphas_cumprod[prev_timestep].to(self.device, dtype=torch.float32)
 
-        step_alpha = (alpha_t / alpha_prev).clamp(max=1.0)
-        step_beta = (1.0 - step_alpha).clamp(min=0.0)
-        denom = (1.0 - alpha_t).clamp(min=1e-8)
-        mean = (
-            alpha_prev.sqrt() * step_beta / denom * x0_pred_f32
-            + step_alpha.sqrt() * (1.0 - alpha_prev) / denom * x_t_f32
-        )
-        sigma = step_beta.sqrt()
-        x_prev = mean + sigma * z_f32
+        eps_pred = (x_t_f32 - alpha_t.sqrt() * x0_pred_f32) / (1.0 - alpha_t).sqrt().clamp(min=1e-8)
+        noise_component = eps_pred if z_star is None else z_star.to(device=self.device, dtype=torch.float32)
+        x_prev = alpha_prev.sqrt() * x0_pred_f32 + (1.0 - alpha_prev).sqrt() * noise_component
         if not torch.isfinite(x_prev).all():
             raise FloatingPointError(
                 f"Non-finite latent after reverse step t={timestep}, prev_t={prev_timestep}"
@@ -432,6 +430,7 @@ class TurboDDCMCompressor:
         x_t = self.initial_noise(tuple(latent.shape))
         all_indices = []
         all_coefficients = []
+        selection_summaries = []
 
         full_range = self._scheduler.config.num_train_timesteps
         timesteps = diffusion_timesteps(full_range, config.T)
@@ -445,6 +444,14 @@ class TurboDDCMCompressor:
 
             all_indices.append(top_idx.cpu())
             all_coefficients.append(coefs.cpu())
+            selection_summaries.append({
+                "timestep": int(t),
+                "min_index": int(top_idx.min().item()),
+                "max_index": int(top_idx.max().item()),
+                "first_indices": [int(v) for v in top_idx[: min(5, top_idx.numel())].tolist()],
+                "residual_norm": float(torch.linalg.vector_norm(residual).item()),
+                "x0_abs_max": float(x0_pred.float().abs().max().item()),
+            })
 
             z_star = codebook.construct_normalized_noise(t, top_idx, coefs).view_as(latent)
             prev_t = timesteps[step_idx + 1] if step_idx + 1 < len(timesteps) else 0
@@ -472,6 +479,7 @@ class TurboDDCMCompressor:
             'latent_shape': latent.shape,
             'reconstruction': reconstruction,
             'nfe': effective_steps + config.T,
+            'selection_summaries': selection_summaries,
             'config': config,
         }
 
@@ -513,7 +521,7 @@ class TurboDDCMCompressor:
             if not torch.isfinite(x0_pred).all():
                 raise FloatingPointError(f"Non-finite tail x0 prediction during decompression at t={t}")
             prev_t = timesteps[tail_idx + 1] if tail_idx + 1 < len(timesteps) else 0
-            x_t = self.diffuse_step(x_t, x0_pred, t, prev_t, torch.zeros_like(x_t))
+            x_t = self.diffuse_step(x_t, x0_pred, t, prev_t, None)
 
         return self.decode_latent_to_image(x_t)
 
@@ -591,6 +599,7 @@ def run_dataset(
                 "runtime": float(elapsed),
                 "nfe": int(result["nfe"]),
                 "combination_ranks": result["combination_ranks"],
+                "selection_summaries": result["selection_summaries"],
             })
             print(
                 f"{name} M={M}: bpp={result['bpp']:.4f}, "
