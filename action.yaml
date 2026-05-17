@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: majority
-notes: "Completed full Kodak24 three-rate Turbo-DDCM reproduction with monotonic PSNR/BPP curve, NFE constraint scoring, and packaged reusable evaluation."
+action: pending
+gpus: 1
+test: false
+milestone: secondary_claims
+notes: ""
