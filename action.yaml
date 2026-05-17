@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fix: add liblzma-dev to container.def for _lzma module (required by torchvision). Rebuild container then resubmit."
+notes: "Fix: pin transformers<4.47 (4.46.x supports torch 2.5.1, 5.x requires torch 2.6+). Will reinstall on login node, rebuild overlay, and resubmit."

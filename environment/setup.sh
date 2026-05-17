@@ -68,7 +68,7 @@ echo "Pre-installing PyTorch CUDA 12.1 to /home/user/pkgs..."
 echo "Pre-installing other dependencies..."
 "$pycmd" -m pip install --target "$PKG_DIR" \
     --no-cache-dir \
-    diffusers transformers accelerate scipy pillow 2>&1 | tail -5
+    diffusers "transformers>=4.46,<4.47" accelerate scipy pillow 2>&1 | tail -5
 
 echo "Pre-installation complete."
 du -sh "$PKG_DIR" 2>/dev/null
