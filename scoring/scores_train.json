@@ -82,7 +82,7 @@
         }
       }
     },
-    "more_atoms_effect": {
+    "bitrate_scale_effect": {
       "description": "Visible-slice check that higher bitrate settings improve reconstruction quality",
       "slice": "train",
       "weight": 0.1,

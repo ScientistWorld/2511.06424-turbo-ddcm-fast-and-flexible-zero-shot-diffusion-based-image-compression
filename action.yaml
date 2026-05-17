@@ -1,6 +1,3 @@
-# CPU-only evaluator completeness smoke test.
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: majority
-notes: "Rerun patched scripts/evaluate.sh and validate.py --compare inside the packaged container after adding bpp_std, psnr_per_nfe, psnr_gain, and bpp_gain to reproduced scores."
+notes: "Final verification passed; public docs were cleaned and evaluator reusability was tightened."

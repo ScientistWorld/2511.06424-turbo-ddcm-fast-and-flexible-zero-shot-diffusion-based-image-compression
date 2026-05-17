@@ -24,5 +24,11 @@
 - Refreshed aggregate scores from completed Kodak24 artifacts: `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain` are now populated.
 - `python3 validate.py --compare` passes locally; a CPU container smoke job is being submitted to rerun the patched evaluator in the packaged environment.
 
+### [2026-05-17 09:32] - majority
+- Completed final verification of the packaged research gym.
+- Rewrote public problem/evaluation/scoring guidance to remove method-specific leakage for from-scratch agents.
+- Made evaluator bitrate/NFE handling more reusable while preserving the existing artifact contract.
+- `python3 validate.py --compare` passes with scoring, train/test, and separation checks.
+
 ## Stop Justification
 - Completed at milestone `majority`.

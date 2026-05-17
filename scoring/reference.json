@@ -48,8 +48,8 @@
         "ddcm": {"type": "baseline", "nfe": 1000}
       }
     },
-    "more_atoms_effect": {
-      "description": "Ablation target: increasing bitrate through more atoms should improve reconstruction quality",
+    "bitrate_scale_effect": {
+      "description": "Ablation target: increasing bitrate should improve reconstruction quality",
       "weight": 0.10,
       "primary_metric": "psnr_gain",
       "metrics": {

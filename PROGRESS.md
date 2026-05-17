@@ -62,6 +62,8 @@ CPU job `c84c6a8c-eef` completed the packaging/evaluation smoke test with exit c
 
 Continuation audit on 2026-05-17 tightened scoring completeness. `eval/evaluate.py` now emits every advertised constraint and ablation metric from `reference.json`: constant-rate `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain`. The aggregate `scoring/scores.json` was refreshed from completed per-image artifacts, and `python3 validate.py --compare` passes locally. The next submitted CPU job reruns `scripts/evaluate.sh` inside the packaged container to verify the patched evaluator end-to-end.
 
+Final verification on 2026-05-17 kept the workspace at `majority`. The verifier removed method-specific leakage from the public problem/evaluation/scoring guidance, made the evaluator accept explicit generic `nfe` metadata before falling back to schedule fields, moved a throwaway root test file into `tmp/`, and reran `python3 validate.py --compare`; all scoring, train/test, and separation checks passed.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
@@ -92,6 +94,7 @@ Continuation audit on 2026-05-17 tightened scoring completeness. `eval/evaluate.
 - Continuation audit found that `setup.sh` required `uv` but `container.def` did not install it explicitly; this has been fixed and is being smoke-tested without using GPU budget.
 - CPU job `c84c6a8c-eef` verified the explicit `uv` install, setup overlay, standalone evaluation, and validation path inside the container.
 - Continuation audit found that `scores.json` omitted several metrics listed in `reference.json`; the evaluator now computes those metrics directly from method artifacts or their per-image summaries.
+- Final verification found method details in files intended for from-scratch agents; those files were rewritten to describe the task, constraints, and experiments without revealing the paper's algorithm.
 
 ## Deviations from Paper
 

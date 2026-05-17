@@ -1,53 +1,54 @@
 # Evaluation
 
+## Artifact Contract
+
+Evaluation reads a method-produced manifest and saved reconstructions. Each
+manifest entry should identify the original image, reconstruction image, method
+key, and enough metadata to measure bitrate and neural function evaluations.
+
+For bitrate, provide one of:
+
+- `bitstream_path`;
+- `compressed_bits`;
+- `compressed_bytes`;
+- protocol metadata from which the evaluator can recompute the bit count.
+
+For compute cost, provide `nfe` when available. Methods with structured
+iterative reconstruction schedules may alternatively provide metadata that the
+evaluator can convert into round-trip neural function evaluations.
+
 ## Metrics
 
-### Distortion Metrics
-- **PSNR (Peak Signal-to-Noise Ratio)**: Higher is better. Measures pixel-level reconstruction accuracy. Typical range for image compression: 20-35 dB depending on bitrate.
-- **LPIPS (Learned Perceptual Image Patch Similarity)**: Lower is better. Measures perceptual similarity using a deep feature distance.
+- **PSNR**: higher is better. Measures pixel-level reconstruction fidelity.
+- **BPP**: lower is better at fixed quality. Measures compressed size in bits
+  per encoded pixel.
+- **BPP standard deviation**: lower is better. Measures whether bitrate remains
+  consistent across images for one nominal setting.
+- **NFE**: lower is better. Counts neural function
+  evaluations for compression plus decompression; this replaces wall-clock
+  speed so scores are portable across hardware.
+- **PSNR per NFE**: higher is better. Captures quality achieved per model call.
+- **PSNR gain across bitrate settings**: higher is better. Checks that the
+  bitrate control surface has a real effect.
 
-### Perceptual Quality
-- **FID (Frechet Inception Distance)**: Lower is better. Measures perceptual/distribution-level quality by comparing feature distributions between original and reconstructed images. Computed on 64×64 patches per Mentzer et al.
+The paper also reports perceptual metrics such as LPIPS and FID. They are not
+part of the current gym score, which focuses on the reproduced core
+rate-distortion and compute-efficiency claims.
 
-### Efficiency
-- **Runtime**: Round-trip compression-decompression time in seconds per image. Lower is better.
-- **NFE (Neural Function Evaluations)**: Number of denoiser activations. Lower is better. Implementation-independent runtime proxy.
-- **BPP (Bits Per Pixel)**: Compression ratio. Lower means more compression. Target BPP is controlled by the $M$ hyperparameter.
+## Dataset
 
-## Baselines and Targets
+The primary benchmark is Kodak24 at 512 by 512 resolution. The train/test split
+uses alternating Kodak image IDs: odd-numbered images for the visible train
+slice and even-numbered images for the held-out test slice.
 
-### Zero-Shot Methods (same backbone: Stable Diffusion 2.1)
-- **PSC** (Elata et al., 2024): ~300s/image, competitive distortion
-- **DDCM** (Ohayon et al., 2025): ~65s/image, SOTA quality
-- **DiffC** (Theis et al., 2022): ~10s/image with custom CUDA kernel, variable BPP across images
+## Evaluation Procedure
 
-### Non-Zero-Shot Methods
-- **BPG**: Traditional codec, fast but lower quality
-- **PerCo (SD)**: Fine-tuned SD 2.1, strong perceptual quality
-- **ILLM, CRDR**: Other learned methods
+1. Run a candidate method to produce reconstructions and a manifest.
+2. Run `scripts/evaluate.sh` for the full Kodak24 score.
+3. Run `scripts/evaluate_train.sh` for visible split feedback.
+4. Run `scripts/evaluate_test.sh` for the held-out split.
+5. Compare `scoring/scores.json` with `scoring/reference.json` using
+   `python3 validate.py --compare`.
 
-### Paper's Reported Numbers (Kodak24 512×512)
-| Method | PSNR range | LPIPS range | Runtime |
-|--------|-----------|-------------|---------|
-| Turbo-DDCM | ~19-29 dB | ~0.1-0.8 | ~1.5s |
-| DDCM | ~19-29 dB | ~0.1-0.8 | ~65s |
-| DiffC | ~19-30 dB | ~0.1-0.6 | ~10-30s |
-| PSC | ~18-27 dB | ~0.2-0.7 | ~300s |
-
-## Evaluation Protocol
-
-### Datasets
-- **Kodak24**: 24 images, 512×512, center-cropped
-- **DIV2K**: High-resolution dataset, center-cropped to 768×768
-
-### Procedure
-1. For each test image, compress using Turbo-DDCM at multiple BPP levels (controlled by $M$ values: 5, 8, 12, 17, 23, 30, 37, 45, 55, 65, 85, 105, 125, 145, 200, 275, 350, 500, 700)
-2. Decompress to get reconstructed image
-3. Compute PSNR, LPIPS, and FID between the reconstructed image and the same spatial resolution of the input image used by the compressor. In this gym, the evaluator resizes the original to the reconstruction's dimensions before scoring so all methods are measured against the pixels they actually encoded.
-4. Record actual BPP achieved
-5. Report runtime for round-trip compression-decompression
-
-### Configuration
-- Turbo-DDCM: $T=20$, $K=16384$, $C=1$, $M$ varies, $N$ determined by BPP₀ per paper's schedule
-- Model: stabilityai/stable-diffusion-2-1-base (for 512×512), stabilityai/stable-diffusion-2-1 (for 768×768)
-- Precision: float16
+The evaluator scores the saved outputs only. It does not import the reproduced
+method implementation and does not rerun the compression algorithm internally.

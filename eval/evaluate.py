@@ -1,4 +1,4 @@
-"""Method-agnostic evaluation for Turbo-DDCM artifacts.
+"""Method-agnostic evaluation for compression artifacts.
 
 The evaluator reads a manifest produced by a candidate method and scores the
 saved reconstructions against the original Kodak images. It intentionally does
@@ -31,8 +31,8 @@ def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
     return 20.0 * math.log10(1.0 / math.sqrt(mse))
 
 
-def turbo_ddcm_bpp(run: Dict[str, Any], num_pixels: int) -> float:
-    """Recompute Turbo-DDCM BPP from transmitted metadata.
+def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
+    """Recompute bitrate from transmitted metadata.
 
     Candidate methods must declare the protocol parameters they used. The
     scorer does not trust manifest-reported BPP because bitrate is a constraint
@@ -49,13 +49,15 @@ def turbo_ddcm_bpp(run: Dict[str, Any], num_pixels: int) -> float:
     return effective_steps * bits_per_step / num_pixels
 
 
-def turbo_ddcm_roundtrip_nfe(run: Dict[str, Any]) -> int:
-    """Compute round-trip denoiser calls from the declared protocol.
+def measured_roundtrip_nfe(run: Dict[str, Any]) -> float:
+    """Compute or read round-trip denoiser calls from method metadata.
 
-    Encoding selects atoms for the transmitted steps; decoding runs the full
-    T-step sampler, including the final untransmitted DDIM tail. This matches
-    the paper's round-trip NFE comparison better than trusting a manifest field.
+    Candidate methods may provide an explicit ``nfe`` count. The fallback below
+    supports artifacts that expose a two-phase diffusion schedule with ``T`` and
+    ``N`` fields.
     """
+    if "nfe" in run:
+        return float(run["nfe"])
     required = ["T", "N"]
     missing = [field for field in required if field not in run]
     if missing:
@@ -90,8 +92,8 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             )
 
         value = psnr(original, reconstruction)
-        bpp_value = turbo_ddcm_bpp(run, original.shape[0] * original.shape[1])
-        nfe_value = turbo_ddcm_roundtrip_nfe(run)
+        bpp_value = measured_bpp(run, original.shape[0] * original.shape[1])
+        nfe_value = measured_roundtrip_nfe(run)
         keep_fields = [
             "method",
             "image",
@@ -136,7 +138,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
     scores = {
         "experiments": {
             "kodak24_turbo_ddcm": {
-                "description": "Turbo-DDCM on Kodak24 (512x512) — reproduction results",
+                "description": "Low-bitrate image compression on Kodak24 (512x512) — reproduction results",
                 "weight": 0.75,
                 "primary_metric": "psnr",
                 "metrics": {
@@ -161,7 +163,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                     }
                 },
             },
-            "more_atoms_effect": {
+            "bitrate_scale_effect": {
                 "description": "Checks whether higher bitrate settings improve reconstruction quality",
                 "weight": 0.1,
                 "primary_metric": "psnr_gain",

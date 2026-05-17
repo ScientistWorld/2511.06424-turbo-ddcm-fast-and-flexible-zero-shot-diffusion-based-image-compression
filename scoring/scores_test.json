@@ -82,7 +82,7 @@
         }
       }
     },
-    "more_atoms_effect": {
+    "bitrate_scale_effect": {
       "description": "Held-out check that higher bitrate settings improve reconstruction quality",
       "slice": "test",
       "weight": 0.1,
@@ -770,7 +770,7 @@
       "turbo_ddcm_M23",
       "turbo_ddcm_M65"
     ],
-    "more_atoms_effect": [
+    "bitrate_scale_effect": [
       "turbo_ddcm_best"
     ]
   }

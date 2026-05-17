@@ -1,4 +1,4 @@
-"""Train-slice evaluation for method-produced Turbo-DDCM artifacts.
+"""Train-slice evaluation for method-produced compression artifacts.
 
 This scorer reads the same manifest contract as ``scripts/evaluate.sh`` and
 scores only the visible half of Kodak24. It does not import from ``method/`` or
@@ -69,7 +69,7 @@ def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
     if missing:
         raise ValueError(
             f"Cannot measure BPP for {run.get('image')}: provide bitstream_path, "
-            f"compressed_bytes/compressed_bits, or Turbo-DDCM fields; missing {missing}"
+            f"compressed_bytes/compressed_bits, or schedule/protocol fields; missing {missing}"
         )
     effective_steps = int(run["T"]) - int(run["N"]) - 1
     if effective_steps <= 0:
@@ -78,11 +78,13 @@ def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
     return effective_steps * bits_per_step / num_pixels
 
 
-def turbo_ddcm_roundtrip_nfe(run: Dict[str, Any]) -> int:
+def measured_roundtrip_nfe(run: Dict[str, Any]) -> float:
+    if "nfe" in run:
+        return float(run["nfe"])
     required = ["T", "N"]
     missing = [field for field in required if field not in run]
     if missing:
-        raise ValueError(f"Cannot recompute NFE for {run.get('image')}: missing {missing}")
+        raise ValueError(f"Cannot measure NFE for {run.get('image')}: provide nfe or schedule fields; missing {missing}")
     return max(0, int(run["T"]) - int(run["N"]) - 1) + int(run["T"])
 
 
@@ -223,7 +225,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
 
         value = psnr(original, reconstruction)
         bpp_value = measured_bpp(run, original.shape[0] * original.shape[1])
-        nfe_value = turbo_ddcm_roundtrip_nfe(run)
+        nfe_value = measured_roundtrip_nfe(run)
         keep_fields = [
             "method",
             "image",
@@ -306,7 +308,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
         "manifests": manifests,
         "experiments": {
             "kodak24_turbo_ddcm": {
-                "description": "Turbo-DDCM on the visible Kodak24 train slice",
+                "description": "Low-bitrate image compression on the visible Kodak24 train slice",
                 "slice": SLICE_NAME,
                 "weight": 0.75,
                 "primary_metric": "psnr",
@@ -353,7 +355,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
                     }
                 },
             },
-            "more_atoms_effect": {
+            "bitrate_scale_effect": {
                 "description": "Visible-slice check that higher bitrate settings improve reconstruction quality",
                 "slice": SLICE_NAME,
                 "weight": 0.1,

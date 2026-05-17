@@ -2,16 +2,18 @@
 
 ## kodak24_turbo_ddcm
 
-Tests whether the system can compress natural images across several low-bitrate
-settings while improving reconstruction fidelity as more bits are allocated.
+Measures rate-distortion performance on natural images at several low-bitrate
+settings. A useful method should obtain higher PSNR as bitrate increases while
+keeping the measured bitrate close to the intended setting.
 
 ## kodak24_efficiency
 
-Checks whether the system reaches the low denoiser-call regime that motivates
-the paper's practical speed claim, including both compression-side atom
-selection calls and decompression-side sampler calls.
+Measures image quality relative to a machine-independent compute budget. This
+experiment rewards methods that achieve good reconstruction quality with few
+round-trip neural function evaluations.
 
-## more_atoms_effect
+## bitrate_scale_effect
 
-Verifies that the rate-distortion control knob has a measurable effect, so the
-benchmark cannot be satisfied by a bitrate-insensitive reconstruction path.
+Checks that the bitrate-control surface is meaningful. The high-bitrate setting
+should reconstruct images better than the low-bitrate setting, so a method with
+a flat or disconnected control knob should not score well.

@@ -1,41 +1,39 @@
 # Scientist Constraints
 
-## Model
-The scientist must use a latent diffusion model as the compression backbone. Acceptable options:
-- Stable Diffusion 2.1 Base (stabilityai/stable-diffusion-2-1-base) for 512×512 images
-- Stable Diffusion XL Base 1.0 (stabilityai/stable-diffusion-xl-base-1.0) for higher resolution
-- Any pretrained latent diffusion model with VAE + UNet architecture
+## Backbone
 
-The diffusion model must NOT be fine-tuned or trained for compression. It should be used zero-shot, exactly as pretrained for generation.
-
-**Why**: The paper's contribution is an efficient zero-shot compression algorithm that works with any pretrained diffusion backbone. Fine-tuning defeats the purpose of zero-shot and invalidates the efficiency claim.
+The backbone must be a fixed pretrained image-generation model used without
+compression-specific training or fine-tuning. Swapping to another comparable
+pretrained generative backbone is allowed if the artifact contract is preserved
+and the compute cost is reported.
 
 ## Data
-The scientist must evaluate on the Kodak24 dataset (24 images, 512×512), center-cropped if needed. Additional evaluation on DIV2K is optional.
 
-The test set (Kodak24) must NOT be used for any training or hyperparameter tuning. All hyperparameters should be determined on the training set or by theoretical analysis.
+Evaluate on Kodak24 at 512 by 512 resolution. Do not train on Kodak24. If a
+candidate introduces development-time tuning, it must use only the visible
+train slice or separate data and then report the held-out test slice unchanged.
 
-## Method
-The scientist must work within the Turbo-DDCM framework:
-- Must use the thresholding-based multi-atom selection algorithm (Eq. 13 in paper)
-- Must use the efficient bit protocol (Section 4.2)
-- Must use Gaussian codebooks for noise selection
+## Artifact Contract
 
-Allowed modifications:
-- Different hyperparameters (T, K, M, C, N)
-- Priority-aware compression variant
-- Distortion-controlled variant
-- Different diffusion backbones
+Candidate methods must write a manifest and reconstruction images compatible
+with `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, and
+`scripts/evaluate_test.sh`. The manifest must provide enough information to
+measure BPP and round-trip neural function evaluations without importing the
+candidate method code.
 
-NOT allowed:
-- Replacing the core algorithm with a fundamentally different compression method
-- Training any component of the pipeline
-- Using a different noise combination strategy that bypasses the thresholding approach
+## Fixed Scoring Rules
+
+- Optimize reconstruction fidelity at low bitrate.
+- Preserve predictable bitrate accounting.
+- Report machine-independent compute cost via NFE rather than wall-clock time.
+- Do not fine-tune or train the shared backbone for compression.
+- Do not alter the Kodak24 images, split definitions, or evaluator metrics when
+  claiming an improvement.
 
 ## Compliance Checklist
-- [ ] Model is a pretrained latent diffusion model, not fine-tuned for compression
-- [ ] Evaluation uses Kodak24 dataset (512×512)
-- [ ] Core algorithm implements the thresholding-based atom selection from the paper
-- [ ] Bit protocol uses combinatorial encoding (not naive M*log2(K) encoding)
-- [ ] Gaussian codebooks are used for noise selection
-- [ ] No training or fine-tuning performed
+
+- [ ] Uses a fixed pretrained generative backbone.
+- [ ] Writes method outputs through the shared manifest interface.
+- [ ] Evaluates on Kodak24 with the provided scripts.
+- [ ] Reports BPP and NFE in evaluator-readable metadata.
+- [ ] Does not train or fine-tune the backbone for compression.
