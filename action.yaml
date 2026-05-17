@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
 milestone: secondary_claims
-notes: ""
+notes: "Reproduced Turbo-DDCM's core Kodak24 rate-distortion trend, low-NFE efficiency constraint, and higher-atom ablation target; validation passes."
