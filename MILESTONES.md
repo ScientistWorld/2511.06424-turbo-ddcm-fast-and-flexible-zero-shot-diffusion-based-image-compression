@@ -30,5 +30,10 @@
 - Updated coded steps to use the paper-aligned posterior-mean update and kept DDIM only for the final untransmitted tail.
 - Downgraded the active milestone to `core_claim_plus` until the corrected transition is validated by a GPU smoke job.
 
+### [2026-05-17 08:45] - core_claim_plus
+- Corrected-transition smoke job `efb083b3-df6` completed successfully on one Kodak image.
+- PSNR increased with bitrate (`15.49` dB at `M=23`, `17.11` dB at `M=200`), so the paper-aligned transition preserves the core rate-distortion behavior at smoke scale.
+- Submitted a full Kodak24 three-rate run to refresh `scoring/scores.json` with the corrected algorithm.
+
 ## Stop Justification
-- Continuing with a corrected-transition validation job.
+- Continuing with a full corrected-transition Kodak24 job.

@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Smoke-test corrected Turbo-DDCM coded reverse step using the paper's DDPM/DDCM posterior-mean update on one Kodak image at M=23 and M=200."
+notes: "Run the full Kodak24 three-rate sweep with the corrected paper-aligned Turbo-DDCM reverse transition and write refreshed scoring/scores.json."

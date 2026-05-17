@@ -42,12 +42,14 @@ This completes every experiment currently listed in `scoring/reference.json`: th
 
 Continuation audit on 2026-05-17 found and fixed a packaging issue where `scripts/evaluate.sh` defaulted to a stale manifest path. The script now evaluates the packaged full Kodak24 sweep by default when no fresh `checkpoints/turbo_ddcm/manifest.json` exists. The same audit also tightened scoring honesty: BPP and round-trip NFE are recomputed by `eval/` from protocol metadata, and the NFE reference was clarified to use the same round-trip definition.
 
+GPU job `efb083b3-df6` smoke-tested the corrected DDPM/DDCM posterior-mean transition on `kodim01` for `M=23` and `M=200`. It completed successfully and preserved the expected bitrate-sensitive trend: `15.49` dB at `0.0155` bpp and `17.11` dB at `0.1271` bpp. The corrected transition is lower quality than the previous DDIM-style coded transition on this image, but it better matches the paper's actual algorithm. The next submitted job runs the full Kodak24 three-rate sweep with this corrected transition and writes the new authoritative `scoring/scores.json`.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
 - Add external codec/DDCM baselines if pursuing a broader comparison suite. The gym already exposes the same artifact interface future methods can target.
 - Exact SD 2.1 Base reproduction remains unavailable in this workspace, so the packaged reproduction uses SDXL Base 1.0 as the open latent diffusion backbone.
-- The corrected coded reverse transition now uses the DDPM/DDCM posterior-mean form from the paper, but it still needs GPU validation before the prior full-sweep milestone can be restored.
+- The corrected coded reverse transition now uses the DDPM/DDCM posterior-mean form from the paper and passed a one-image GPU smoke test. A full Kodak24 sweep is pending before restoring higher milestones.
 
 ## Issues Encountered
 
@@ -66,6 +68,7 @@ Continuation audit on 2026-05-17 found and fixed a packaging issue where `script
 - Job `e740078c-e7e` completed the missing resumed artifacts and validated the full Kodak24 sweep.
 - Continuation audit found that standalone `scripts/evaluate.sh` failed on the packaged workspace because the default manifest path did not point at the completed full sweep; this has been fixed.
 - Continuation audit found that the evaluator trusted manifest-reported BPP and NFE; this has been fixed by recomputing both constraint metrics from protocol metadata.
+- Job `efb083b3-df6` validated that the paper-aligned coded reverse update runs without numerical failure and remains bitrate-sensitive on a smoke image.
 
 ## Deviations from Paper
 
@@ -74,4 +77,4 @@ Continuation audit on 2026-05-17 found and fixed a packaging issue where `script
 | Diffusion model | SD 2.1 Base for Kodak24 | SDXL Base 1.0 | SD 2.1 access was unavailable in this workspace; SDXL is an open latent diffusion backbone with the same VAE/UNet structure. |
 | Evaluation metrics | PSNR, LPIPS, FID, runtime | PSNR, BPP, NFE | NFE is used instead of wall-clock for portable scoring; LPIPS/FID remain future extensions. |
 | Scale | Full Kodak24 sweep | Full Kodak24 three-rate sweep | The packaged run now covers all 24 Kodak images at the three paper bitrate settings. |
-| Reverse transition | DDPM-style reverse update with selected noise, plus decoder-only DDIM tail | Updated to use the paper-aligned posterior-mean update for coded steps, with DDIM only for the untransmitted tail | This correction is pending GPU validation. |
+| Reverse transition | DDPM-style reverse update with selected noise, plus decoder-only DDIM tail | Updated to use the paper-aligned posterior-mean update for coded steps, with DDIM only for the untransmitted tail | Smoke-tested successfully; full Kodak24 validation pending. |
