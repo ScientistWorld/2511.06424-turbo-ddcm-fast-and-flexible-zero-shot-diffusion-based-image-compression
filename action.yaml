@@ -1,3 +1,5 @@
-action: done
-milestone: majority
-notes: "Final verification passed; public docs were cleaned and evaluator reusability was tightened."
+action: submit
+gpus: 0
+test: true
+milestone: core_claim_plus
+notes: "CPU smoke test: rerun standalone evaluation and validation after making the main evaluator more method-agnostic and correcting the reported milestone."

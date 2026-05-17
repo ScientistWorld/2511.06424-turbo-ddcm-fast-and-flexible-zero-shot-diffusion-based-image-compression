@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: majority**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -30,5 +30,11 @@
 - Made evaluator bitrate/NFE handling more reusable while preserving the existing artifact contract.
 - `python3 validate.py --compare` passes with scoring, train/test, and separation checks.
 
+### [2026-05-17 09:42] - core_claim_plus
+- Re-audited the workspace with subagents for method fidelity and evaluator separation.
+- Confirmed the base Turbo-DDCM codec is implemented and validated on a full Kodak24 three-rate sweep, but priority-aware compression, distortion control, LPIPS/FID, DIV2K, and external baselines are not reproduced.
+- Corrected the reported milestone from `majority` to `core_claim_plus` to avoid over-claiming beyond the reproduced core rate-distortion/efficiency evidence.
+- Patched `eval/evaluate.py` to accept generic compressed-size metadata and compute the bitrate-scale check from the evaluated curve instead of hard-coded method names; a CPU container smoke job is being submitted.
+
 ## Stop Justification
-- Completed at milestone `majority`.
+- Not stopped; submitting a CPU verification job for the evaluator patch.

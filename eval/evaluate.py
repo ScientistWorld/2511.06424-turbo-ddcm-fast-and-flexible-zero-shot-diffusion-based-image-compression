@@ -34,14 +34,31 @@ def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
 def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
     """Recompute bitrate from transmitted metadata.
 
-    Candidate methods must declare the protocol parameters they used. The
-    scorer does not trust manifest-reported BPP because bitrate is a constraint
-    metric that future methods might otherwise underreport.
+    Candidate methods should provide an explicit bitstream size when possible.
+    Turbo-DDCM artifacts may instead expose the paper's schedule/protocol
+    fields, from which this scorer recomputes the theoretical bit count. The
+    scorer does not trust manifest-reported ``bpp`` because bitrate is a
+    constraint metric that future methods might otherwise underreport.
     """
+    bitstream_path = run.get("bitstream_path")
+    if bitstream_path:
+        path = Path(bitstream_path)
+        if not path.is_file():
+            raise ValueError(f"Cannot measure BPP for {run.get('image')}: missing bitstream {path}")
+        return path.stat().st_size * 8.0 / num_pixels
+
+    if "compressed_bytes" in run:
+        return float(run["compressed_bytes"]) * 8.0 / num_pixels
+    if "compressed_bits" in run:
+        return float(run["compressed_bits"]) / num_pixels
+
     required = ["T", "K", "M", "C", "N"]
     missing = [field for field in required if field not in run]
     if missing:
-        raise ValueError(f"Cannot recompute BPP for {run.get('image')}: missing {missing}")
+        raise ValueError(
+            f"Cannot measure BPP for {run.get('image')}: provide bitstream_path, "
+            f"compressed_bytes/compressed_bits, or schedule/protocol fields; missing {missing}"
+        )
     effective_steps = int(run["T"]) - int(run["N"]) - 1
     if effective_steps <= 0:
         return 0.0
@@ -126,12 +143,15 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         }
 
     best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
-    low_rate_psnr = method_results.get("turbo_ddcm_M23", {}).get("psnr", float("nan"))
-    high_rate_psnr = method_results.get("turbo_ddcm_M200", {}).get("psnr", float("nan"))
-    low_rate_bpp = method_results.get("turbo_ddcm_M23", {}).get("bpp", float("nan"))
-    high_rate_bpp = method_results.get("turbo_ddcm_M200", {}).get("bpp", float("nan"))
-    psnr_gain = high_rate_psnr - low_rate_psnr
-    bpp_gain = high_rate_bpp - low_rate_bpp
+    if method_results:
+        ordered_by_bpp = sorted(method_results.values(), key=lambda result: result["bpp"])
+        low_rate = ordered_by_bpp[0]
+        high_rate = ordered_by_bpp[-1]
+        psnr_gain = high_rate["psnr"] - low_rate["psnr"]
+        bpp_gain = high_rate["bpp"] - low_rate["bpp"]
+    else:
+        psnr_gain = float("nan")
+        bpp_gain = float("nan")
     mean_nfe = float(np.mean([r["nfe"] for r in per_image])) if per_image else float("nan")
     psnr_per_nfe = best_psnr / mean_nfe if mean_nfe > 0 else float("nan")
 

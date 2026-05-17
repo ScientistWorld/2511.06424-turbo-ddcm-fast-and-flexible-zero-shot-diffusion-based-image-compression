@@ -7,7 +7,7 @@ Turbo-DDCM accelerates DDCM (Denoising Diffusion Codebook Models) by replacing i
 ## Approach
 
 ### 1. Codebook Generation
-For each diffusion timestep $t$, generate a reproducible Gaussian codebook $\mathcal{C}_t = [\mathbf{z}_t^{(1)}, \ldots, \mathbf{z}_t^{(K)}]$ of $K$ unit-norm Gaussian vectors. Use a shared random seed so both encoder and decoder generate identical codebooks.
+For each diffusion timestep $t$, generate a reproducible Gaussian codebook $\mathcal{C}_t = [\mathbf{z}_t^{(1)}, \ldots, \mathbf{z}_t^{(K)}]$ of $K$ i.i.d. Gaussian vectors. Use a shared random seed so both encoder and decoder generate identical codebooks.
 
 ### 2. Efficient Multi-Atom Selection (Turbo-DDCM Thresholding)
 At each diffusion step, compute the residual $\mathbf{r}_t = \mathbf{x}_0 - \hat{\mathbf{x}}_{0|t}$ between the original image and the denoiser's prediction. Then:

@@ -64,9 +64,12 @@ Continuation audit on 2026-05-17 tightened scoring completeness. `eval/evaluate.
 
 Final verification on 2026-05-17 kept the workspace at `majority`. The verifier removed method-specific leakage from the public problem/evaluation/scoring guidance, made the evaluator accept explicit generic `nfe` metadata before falling back to schedule fields, moved a throwaway root test file into `tmp/`, and reran `python3 validate.py --compare`; all scoring, train/test, and separation checks passed.
 
+Follow-up audit on 2026-05-17 corrected the milestone to `core_claim_plus`. The implementation and results support the base Turbo-DDCM claim over a full Kodak24 three-rate sweep with BPP/NFE constraints, but the workspace does not reproduce the paper's priority-aware variant, distortion-control variant, perceptual metrics, DIV2K results, or external baselines. The main evaluator was patched to accept generic `bitstream_path`, `compressed_bits`, or `compressed_bytes` metadata and to compute the bitrate-scale effect from the evaluated curve rather than hard-coded Turbo-DDCM method names. A CPU container job is being submitted to rerun standalone evaluation and validation with this patch.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
+- Implement and evaluate the priority-aware and distortion-control variants before claiming `secondary_claims`.
 - Add external codec/DDCM baselines if pursuing a broader comparison suite. The gym already exposes the same artifact interface future methods can target.
 - Exact SD 2.1 Base reproduction remains unavailable in this workspace, so the packaged reproduction uses SDXL Base 1.0 as the open latent diffusion backbone.
 - The corrected coded reverse transition now uses the DDPM/DDCM posterior-mean form from the paper and has been validated on the full Kodak24 three-rate sweep.
@@ -95,6 +98,7 @@ Final verification on 2026-05-17 kept the workspace at `majority`. The verifier 
 - CPU job `c84c6a8c-eef` verified the explicit `uv` install, setup overlay, standalone evaluation, and validation path inside the container.
 - Continuation audit found that `scores.json` omitted several metrics listed in `reference.json`; the evaluator now computes those metrics directly from method artifacts or their per-image summaries.
 - Final verification found method details in files intended for from-scratch agents; those files were rewritten to describe the task, constraints, and experiments without revealing the paper's algorithm.
+- Follow-up audit found that `eval/evaluate.py` still had a Turbo-DDCM-specific bitrate fallback and hard-coded rate-effect method names; the evaluator now matches the generic compressed-size handling used by the train/test scorers and derives the rate-effect endpoints by measured BPP.
 
 ## Deviations from Paper
 
