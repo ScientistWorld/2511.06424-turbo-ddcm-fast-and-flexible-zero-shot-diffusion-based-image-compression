@@ -19,24 +19,42 @@ Turbo-DDCM builds on DDCM (Denoising Diffusion Codebook Models) to compress imag
 
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
 ## Research Question
 
-Zero-shot image compression using pretrained diffusion models: Given a pretrained diffusion model (like Stable Diffusion) without any training or fine-tuning for compression, how can we compress and reconstruct images efficiently while achieving competitive rate-distortion-perception tradeoffs?
+How can a pretrained generative image model be used as a zero-shot image codec:
+compressing natural images into a compact representation and reconstructing
+them without compression-specific training or fine-tuning?
+
+## Task
+
+Given a fixed pretrained image-generation backbone and an input image, a method
+must produce:
+
+- a compressed representation whose size can be measured in bits per pixel;
+- a reconstructed image at the encoded spatial resolution;
+- metadata needed to compute machine-independent compute cost.
+
+The same evaluation interface must work for any candidate method that writes
+the required reconstruction artifacts, whether it follows the reproduced paper
+or a new approach in the same problem family.
 
 ## Why It Matters
 
-Traditional image compression methods (JPEG, BPG, learned codecs) require either hand-crafted algorithms or training on specific datasets. Diffusion models have shown remarkable generative capabilities but are typically very slow (10 seconds to minutes per image) for zero-shot compression tasks. Making zero-shot diffusion compression fast and practical would enable sharing a single powerful model across multiple tasks (compression, restoration, editing, generation) while benefiting from future improvements to the backbone model.
+Zero-shot generative compression aims to reuse a strong pretrained image model
+as a codec rather than training a dedicated compressor. A useful solution should
+make this practical: good reconstructions at very low bitrates, predictable
+bitrate control, and substantially fewer expensive model evaluations than slow
+iterative baselines.
 
 ## Success Criteria
 
-A successful zero-shot diffusion image compression method should:
-- **Compress images** using a pretrained diffusion model as the backbone, without any compression-specific training
-- **Achieve competitive quality** compared to both zero-shot and training-based compression methods (measured by PSNR, LPIPS, and perceptual quality)
-- **Run efficiently** - practical compression/decompression times, ideally under a few seconds per image
-- **Provide fine-grained control** over the bitrate (bits-per-pixel) via simple hyperparameters
-- **Maintain constant bitrate** across images at a given target bitrate
+A successful method should:
+
+- reconstruct natural images faithfully at low bitrates;
+- improve reconstruction quality as more bits are allocated;
+- keep the achieved bitrate predictable across images at the same setting;
+- use few neural function evaluations for a round trip;
+- avoid compression-specific training or fine-tuning of the backbone.
 
 ---
 
@@ -87,57 +105,58 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 
 # Evaluation
 
+## Artifact Contract
+
+Evaluation reads a method-produced manifest and saved reconstructions. Each
+manifest entry should identify the original image, reconstruction image, method
+key, and enough metadata to measure bitrate and neural function evaluations.
+
+For bitrate, provide one of:
+
+- `bitstream_path`;
+- `compressed_bits`;
+- `compressed_bytes`;
+- protocol metadata from which the evaluator can recompute the bit count.
+
+For compute cost, provide `nfe` when available. Methods with structured
+iterative reconstruction schedules may alternatively provide metadata that the
+evaluator can convert into round-trip neural function evaluations.
+
 ## Metrics
 
-### Distortion Metrics
-- **PSNR (Peak Signal-to-Noise Ratio)**: Higher is better. Measures pixel-level reconstruction accuracy. Typical range for image compression: 20-35 dB depending on bitrate.
-- **LPIPS (Learned Perceptual Image Patch Similarity)**: Lower is better. Measures perceptual similarity using a deep feature distance.
+- **PSNR**: higher is better. Measures pixel-level reconstruction fidelity.
+- **BPP**: lower is better at fixed quality. Measures compressed size in bits
+  per encoded pixel.
+- **BPP standard deviation**: lower is better. Measures whether bitrate remains
+  consistent across images for one nominal setting.
+- **NFE**: lower is better. Counts neural function
+  evaluations for compression plus decompression; this replaces wall-clock
+  speed so scores are portable across hardware.
+- **PSNR per NFE**: higher is better. Captures quality achieved per model call.
+- **PSNR gain across bitrate settings**: higher is better. Checks that the
+  bitrate control surface has a real effect.
 
-### Perceptual Quality
-- **FID (Frechet Inception Distance)**: Lower is better. Measures perceptual/distribution-level quality by comparing feature distributions between original and reconstructed images. Computed on 64×64 patches per Mentzer et al.
+The paper also reports perceptual metrics such as LPIPS and FID. They are not
+part of the current gym score, which focuses on the reproduced core
+rate-distortion and compute-efficiency claims.
 
-### Efficiency
-- **Runtime**: Round-trip compression-decompression time in seconds per image. Lower is better.
-- **NFE (Neural Function Evaluations)**: Number of denoiser activations. Lower is better. Implementation-independent runtime proxy.
-- **BPP (Bits Per Pixel)**: Compression ratio. Lower means more compression. Target BPP is controlled by the $M$ hyperparameter.
+## Dataset
 
-## Baselines and Targets
+The primary benchmark is Kodak24 at 512 by 512 resolution. The train/test split
+uses alternating Kodak image IDs: odd-numbered images for the visible train
+slice and even-numbered images for the held-out test slice.
 
-### Zero-Shot Methods (same backbone: Stable Diffusion 2.1)
-- **PSC** (Elata et al., 2024): ~300s/image, competitive distortion
-- **DDCM** (Ohayon et al., 2025): ~65s/image, SOTA quality
-- **DiffC** (Theis et al., 2022): ~10s/image with custom CUDA kernel, variable BPP across images
+## Evaluation Procedure
 
-### Non-Zero-Shot Methods
-- **BPG**: Traditional codec, fast but lower quality
-- **PerCo (SD)**: Fine-tuned SD 2.1, strong perceptual quality
-- **ILLM, CRDR**: Other learned methods
+1. Run a candidate method to produce reconstructions and a manifest.
+2. Run `scripts/evaluate.sh` for the full Kodak24 score.
+3. Run `scripts/evaluate_train.sh` for visible split feedback.
+4. Run `scripts/evaluate_test.sh` for the held-out split.
+5. Compare `scoring/scores.json` with `scoring/reference.json` using
+   `python3 validate.py --compare`.
 
-### Paper's Reported Numbers (Kodak24 512×512)
-| Method | PSNR range | LPIPS range | Runtime |
-|--------|-----------|-------------|---------|
-| Turbo-DDCM | ~19-29 dB | ~0.1-0.8 | ~1.5s |
-| DDCM | ~19-29 dB | ~0.1-0.8 | ~65s |
-| DiffC | ~19-30 dB | ~0.1-0.6 | ~10-30s |
-| PSC | ~18-27 dB | ~0.2-0.7 | ~300s |
-
-## Evaluation Protocol
-
-### Datasets
-- **Kodak24**: 24 images, 512×512, center-cropped
-- **DIV2K**: High-resolution dataset, center-cropped to 768×768
-
-### Procedure
-1. For each test image, compress using Turbo-DDCM at multiple BPP levels (controlled by $M$ values: 5, 8, 12, 17, 23, 30, 37, 45, 55, 65, 85, 105, 125, 145, 200, 275, 350, 500, 700)
-2. Decompress to get reconstructed image
-3. Compute PSNR, LPIPS, and FID between the reconstructed image and the same spatial resolution of the input image used by the compressor. In this gym, the evaluator resizes the original to the reconstruction's dimensions before scoring so all methods are measured against the pixels they actually encoded.
-4. Record actual BPP achieved
-5. Report runtime for round-trip compression-decompression
-
-### Configuration
-- Turbo-DDCM: $T=20$, $K=16384$, $C=1$, $M$ varies, $N$ determined by BPP₀ per paper's schedule
-- Model: stabilityai/stable-diffusion-2-1-base (for 512×512), stabilityai/stable-diffusion-2-1 (for 768×768)
-- Precision: float16
+The evaluator scores the saved outputs only. It does not import the reproduced
+method implementation and does not rerun the compression algorithm internally.
 
 ---
 
@@ -395,6 +414,42 @@ At low bitrates, replace the last $N$ steps with DDIM sampling for better percep
 - Reviewed completed job `c84c6a8c-eef`; the container rebuilt, `setup.sh` installed dependencies with `uv`, and the smoke job imported PyTorch, Diffusers, Transformers, and NumPy inside the container.
 - The same job ran standalone `scripts/evaluate.sh` against the completed Turbo-DDCM manifest and `python3 validate.py --compare`; all scoring and structure checks passed.
 - The restored `majority` milestone is retained after auditing implementation fidelity, scoring separation, packaging, and completed Kodak24 results.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `majority` | **Status**: done
+- **Working time**: 15m | **GPU**: 0.0h
+- **Jobs**: 22 total (16 completed, 6 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-17 07:59] - majority
+- Audited the packaged reproduction after the full Kodak24 sweep.
+- Corrected the codebook generator to use the paper's literal i.i.d. Gaussian atoms rather than unit-normalized atoms.
+- Prepared a fresh full Kodak24 rerun to refresh scores with the corrected implementation.
+
+### [2026-05-17 08:06] - majority
+- Confirmed the corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts.
+- `python3 validate.py --compare` passes with the refreshed `scoring/scores.json`.
+- Fixed a packaging gap by installing `uv` in the container definition and prepared a CPU setup/evaluation smoke test.
+
+### [2026-05-17 08:17] - majority
+- Reviewed completed job `c84c6a8c-eef`; the container rebuilt, `setup.sh` installed dependencies with `uv`, and the smoke job imported PyTorch, Diffusers, Transformers, and NumPy inside the container.
+- The same job ran standalone `scripts/evaluate.sh` against the completed Turbo-DDCM manifest and `python3 validate.py --compare`; all scoring and structure checks passed.
+- The restored `majority` milestone is retained after auditing implementation fidelity, scoring separation, packaging, and completed Kodak24 results.
+
+### [2026-05-17 09:26] - majority
+- Tightened scoring completeness so reproduced scores include every advertised target metric from `reference.json`.
+- Refreshed aggregate scores from completed Kodak24 artifacts: `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain` are now populated.
+- `python3 validate.py --compare` passes locally; a CPU container smoke job is being submitted to rerun the patched evaluator in the packaged environment.
+
+### [2026-05-17 09:32] - majority
+- Completed final verification of the packaged research gym.
+- Rewrote public problem/evaluation/scoring guidance to remove method-specific leakage for from-scratch agents.
+- Made evaluator bitrate/NFE handling more reusable while preserving the existing artifact contract.
+- `python3 validate.py --compare` passes with scoring, train/test, and separation checks.
 
 </details>
 
