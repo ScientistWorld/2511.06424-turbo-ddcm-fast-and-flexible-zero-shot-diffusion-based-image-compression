@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Retry after job fcb5f491-f46 showed NaN residuals and prefix atom selections: run VAE encode/decode in fp32, fail on non-finite artifacts, and smoke test M=23/M=200."
+milestone: core_claim
+notes: "Expand after core_claim smoke success: run Turbo-DDCM on 3 Kodak images at M=23,65,200 to test rate-distortion stability beyond one image."

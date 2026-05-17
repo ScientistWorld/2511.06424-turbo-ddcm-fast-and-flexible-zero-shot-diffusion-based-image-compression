@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -32,6 +32,12 @@
 - GPU job `fcb5f491-f46` completed successfully but did not improve the rate-distortion result; both bitrate settings remained at `7.04` dB.
 - Selection diagnostics showed `NaN` residual norms and all-zero combination ranks, so the top-M atom search was receiving invalid input.
 - Kept the milestone at `method_runs`, moved SDXL VAE encode/decode to fp32, and added finite-value checks for latents, residuals, decoded images, and JSON outputs before resubmitting.
+
+### [2026-05-17 06:31] - core_claim
+- GPU job `4f24b32d-8aa` verified the fp32 VAE fix: residual diagnostics are finite and combination ranks are nontrivial.
+- On one real Kodak image, the reproduced Turbo-DDCM pipeline improved from `17.07` dB at `0.016` bpp (`M=23`) to `18.42` dB at `0.127` bpp (`M=200`).
+- The result supports the core claim at minimum scale: the paper's codebook-controlled diffusion compression produces a bitrate-sensitive reconstruction while remaining in the low-NFE regime.
+- Submitting a broader three-image, three-rate validation run to test whether this holds beyond the smoke image.
 
 ## Stop Justification
 - Not stopped.

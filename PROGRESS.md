@@ -19,12 +19,14 @@ GPU job `3fbdfda1-028` completed end-to-end and passed validation on one real Ko
 
 GPU job `fcb5f491-f46` also completed and passed validation, but the added diagnostics showed the failure is numeric rather than a valid compression result: every combination rank was `0` and the atom selector received `NaN` residual norms, so `torch.topk` mechanically chose the first atoms. The VAE path is now forced to fp32 and the method raises on non-finite latents/residuals instead of emitting invalid manifests.
 
-The next submitted job reruns the one-image smoke test with fp32 VAE encode/decode and strict JSON finite-value checks.
+GPU job `4f24b32d-8aa` confirmed the fix on one real Kodak image. Residuals are finite, selected atom ranks are nontrivial, and PSNR increases with bitrate: `17.07` dB at `0.016` bpp (`M=23`) and `18.42` dB at `0.127` bpp (`M=200`). This establishes `core_claim` at minimum scale, although the numbers remain below the paper's Kodak24 curve.
+
+The next submitted job expands coverage to three Kodak images and the paper's middle bitrate (`M=65`) to test whether the rate-distortion trend is stable enough for `core_claim_plus`.
 
 ## What Remains
 
 - Run the corrected method on GPU and inspect `scoring/scores.json`.
-- If the new smoke run yields a meaningful bitrate-sensitive PSNR curve, expand to more Kodak24 images to support `core_claim`.
+- Expand to more Kodak24 images to support `core_claim_plus`.
 - Add LPIPS only after PSNR/BPP/NFE are stable; the current minimum scorer focuses on the core rate-distortion and efficiency claims.
 
 ## Issues Encountered
@@ -37,6 +39,7 @@ The next submitted job reruns the one-image smoke test with fp32 VAE encode/deco
 - Job `30047a52-422` found the evaluator schema was too broad, the local Kodak files were noise rather than the Kodak photographs, and fp16 reverse-process math could silently produce black images.
 - Job `3fbdfda1-028` showed the packaged pipeline runs but the reverse dynamics remained numerically or algorithmically wrong, producing bitrate-insensitive black reconstructions.
 - Job `fcb5f491-f46` isolated the immediate cause of the flat black outputs: non-finite residuals entered the top-M thresholding step, making both bitrate settings select deterministic prefix atoms.
+- Job `4f24b32d-8aa` fixed that numerical path with fp32 VAE encode/decode and showed a real bitrate-sensitive reconstruction on the smoke image.
 
 ## Deviations from Paper
 
