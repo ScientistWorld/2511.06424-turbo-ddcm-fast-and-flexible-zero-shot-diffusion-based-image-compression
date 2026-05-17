@@ -19,5 +19,10 @@
 - The same job ran standalone `scripts/evaluate.sh` against the completed Turbo-DDCM manifest and `python3 validate.py --compare`; all scoring and structure checks passed.
 - The restored `majority` milestone is retained after auditing implementation fidelity, scoring separation, packaging, and completed Kodak24 results.
 
+### [2026-05-17 09:26] - majority
+- Tightened scoring completeness so reproduced scores include every advertised target metric from `reference.json`.
+- Refreshed aggregate scores from completed Kodak24 artifacts: `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain` are now populated.
+- `python3 validate.py --compare` passes locally; a CPU container smoke job is being submitted to rerun the patched evaluator in the packaged environment.
+
 ## Stop Justification
 - Completed at milestone `majority`.

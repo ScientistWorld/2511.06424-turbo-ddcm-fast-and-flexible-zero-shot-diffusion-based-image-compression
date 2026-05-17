@@ -3,10 +3,10 @@ set -euo pipefail
 
 cd /home/user
 
-echo "=== Train/test split evaluation ==="
+echo "=== Evaluator completeness smoke test ==="
 date
 
-bash scripts/evaluate_train.sh
-bash scripts/evaluate_test.sh
+bash scripts/evaluate.sh
+python3 validate.py --compare
 
 date

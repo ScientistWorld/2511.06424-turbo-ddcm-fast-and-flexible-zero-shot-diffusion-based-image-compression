@@ -60,6 +60,8 @@ The corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts in `che
 
 CPU job `c84c6a8c-eef` completed the packaging/evaluation smoke test with exit code `0`. The container build installed Python 3.12 and `uv`, `setup.sh` installed the required Python packages through `uv pip install --system`, and the job imported `torch 2.5.1+cu121`, `numpy 2.4.4`, `diffusers 0.30.3`, and `transformers 4.46.3` inside the container. It then ran standalone `scripts/evaluate.sh` and `python3 validate.py --compare`; all scoring and structure checks passed. This closes the packaging issue found during continuation audit and keeps the workspace at `majority`.
 
+Continuation audit on 2026-05-17 tightened scoring completeness. `eval/evaluate.py` now emits every advertised constraint and ablation metric from `reference.json`: constant-rate `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain`. The aggregate `scoring/scores.json` was refreshed from completed per-image artifacts, and `python3 validate.py --compare` passes locally. The next submitted CPU job reruns `scripts/evaluate.sh` inside the packaged container to verify the patched evaluator end-to-end.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
@@ -89,6 +91,7 @@ CPU job `c84c6a8c-eef` completed the packaging/evaluation smoke test with exit c
 - Continuation audit found and fixed a paper-fidelity issue: codebook atoms were unit-normalized before top-M thresholding, while the paper specifies i.i.d. Gaussian atoms and relies on high-dimensional norm concentration.
 - Continuation audit found that `setup.sh` required `uv` but `container.def` did not install it explicitly; this has been fixed and is being smoke-tested without using GPU budget.
 - CPU job `c84c6a8c-eef` verified the explicit `uv` install, setup overlay, standalone evaluation, and validation path inside the container.
+- Continuation audit found that `scores.json` omitted several metrics listed in `reference.json`; the evaluator now computes those metrics directly from method artifacts or their per-image summaries.
 
 ## Deviations from Paper
 

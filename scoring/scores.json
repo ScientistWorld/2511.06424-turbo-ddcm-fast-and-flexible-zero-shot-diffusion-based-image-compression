@@ -12,35 +12,47 @@
         "bpp": {
           "higher_is_better": false,
           "coefficient": -0.5
+        },
+        "bpp_std": {
+          "higher_is_better": false,
+          "coefficient": -0.2
         }
       },
       "results": {
         "turbo_ddcm_M23": {
           "psnr": 16.06599743924748,
-          "bpp": 0.015506744384765625
+          "bpp": 0.015506744384765625,
+          "bpp_std": 0.0
         },
         "turbo_ddcm_M65": {
-          "psnr": 18.184133004290214,
-          "bpp": 0.043643951416015625
+          "psnr": 18.18413300429021,
+          "bpp": 0.043643951416015625,
+          "bpp_std": 0.0
         },
         "turbo_ddcm_M200": {
           "psnr": 19.228356104366004,
-          "bpp": 0.12705612182617188
+          "bpp": 0.12705612182617188,
+          "bpp_std": 0.0
         }
       }
     },
     "kodak24_efficiency": {
       "description": "Implementation-independent denoiser-call cost on Kodak24",
       "weight": 0.15,
-      "primary_metric": "nfe",
+      "primary_metric": "psnr_per_nfe",
       "metrics": {
         "nfe": {
           "higher_is_better": false,
           "coefficient": -1.0
+        },
+        "psnr_per_nfe": {
+          "higher_is_better": true,
+          "coefficient": 1.0
         }
       },
       "results": {
         "turbo_ddcm": {
+          "psnr_per_nfe": 0.5196853001180001,
           "nfe": 37.0
         }
       }
@@ -48,16 +60,26 @@
     "more_atoms_effect": {
       "description": "Checks whether higher bitrate settings improve reconstruction quality",
       "weight": 0.1,
-      "primary_metric": "psnr",
+      "primary_metric": "psnr_gain",
       "metrics": {
         "psnr": {
           "higher_is_better": true,
           "coefficient": 1.0
+        },
+        "psnr_gain": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "bpp_gain": {
+          "higher_is_better": true,
+          "coefficient": 0.0
         }
       },
       "results": {
         "turbo_ddcm_best": {
-          "psnr": 19.228356104366004
+          "psnr": 19.228356104366004,
+          "psnr_gain": 3.162358665118525,
+          "bpp_gain": 0.11154937744140625
         }
       }
     }

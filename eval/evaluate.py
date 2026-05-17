@@ -120,10 +120,18 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         method_results[method] = {
             "psnr": psnr_stats["mean"],
             "bpp": bpp_stats["mean"],
+            "bpp_std": bpp_stats["std"],
         }
 
     best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
+    low_rate_psnr = method_results.get("turbo_ddcm_M23", {}).get("psnr", float("nan"))
+    high_rate_psnr = method_results.get("turbo_ddcm_M200", {}).get("psnr", float("nan"))
+    low_rate_bpp = method_results.get("turbo_ddcm_M23", {}).get("bpp", float("nan"))
+    high_rate_bpp = method_results.get("turbo_ddcm_M200", {}).get("bpp", float("nan"))
+    psnr_gain = high_rate_psnr - low_rate_psnr
+    bpp_gain = high_rate_bpp - low_rate_bpp
     mean_nfe = float(np.mean([r["nfe"] for r in per_image])) if per_image else float("nan")
+    psnr_per_nfe = best_psnr / mean_nfe if mean_nfe > 0 else float("nan")
 
     scores = {
         "experiments": {
@@ -134,18 +142,21 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                 "metrics": {
                     "psnr": {"higher_is_better": True, "coefficient": 1.0},
                     "bpp": {"higher_is_better": False, "coefficient": -0.5},
+                    "bpp_std": {"higher_is_better": False, "coefficient": -0.2},
                 },
                 "results": method_results,
             },
             "kodak24_efficiency": {
                 "description": "Implementation-independent denoiser-call cost on Kodak24",
                 "weight": 0.15,
-                "primary_metric": "nfe",
+                "primary_metric": "psnr_per_nfe",
                 "metrics": {
+                    "psnr_per_nfe": {"higher_is_better": True, "coefficient": 1.0},
                     "nfe": {"higher_is_better": False, "coefficient": -1.0},
                 },
                 "results": {
                     "turbo_ddcm": {
+                        "psnr_per_nfe": psnr_per_nfe,
                         "nfe": mean_nfe,
                     }
                 },
@@ -153,13 +164,17 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             "more_atoms_effect": {
                 "description": "Checks whether higher bitrate settings improve reconstruction quality",
                 "weight": 0.1,
-                "primary_metric": "psnr",
+                "primary_metric": "psnr_gain",
                 "metrics": {
                     "psnr": {"higher_is_better": True, "coefficient": 1.0},
+                    "psnr_gain": {"higher_is_better": True, "coefficient": 1.0},
+                    "bpp_gain": {"higher_is_better": True, "coefficient": 0.0},
                 },
                 "results": {
                     "turbo_ddcm_best": {
                         "psnr": best_psnr,
+                        "psnr_gain": psnr_gain,
+                        "bpp_gain": bpp_gain,
                     }
                 },
             },
