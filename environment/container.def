@@ -34,6 +34,7 @@ From: ubuntu:22.04
         libgomp1 \
         libssl3 \
         libnsl2 \
+        liblzma-dev \
         libncurses5-dev \
         libgdbm-dev \
         libnss3-dev \

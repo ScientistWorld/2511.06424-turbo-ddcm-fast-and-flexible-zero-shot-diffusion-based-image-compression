@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Audit passed: Turbo-DDCM algorithm real, environment files correct, packages pre-installed (5.3GB), wrapper self-contained. Submit GPU job for core_claim milestone."
+notes: "Fix: add liblzma-dev to container.def for _lzma module (required by torchvision). Rebuild container then resubmit."
