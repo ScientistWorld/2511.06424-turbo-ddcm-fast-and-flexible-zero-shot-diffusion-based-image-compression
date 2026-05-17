@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU smoke run for the corrected Turbo-DDCM artifact pipeline.
+# GPU smoke run after fixing non-finite VAE residuals in Turbo-DDCM.
 set -euo pipefail
 
 cd /home/user

@@ -28,5 +28,10 @@
 - The outputs were still black and bitrate-insensitive (`7.04` dB at both rates), so this does not support `core_claim`.
 - Replaced the unstable posterior-style reverse update with a coarse DDIM/DDCM transition and added per-step selection diagnostics before resubmitting.
 
+### [2026-05-17 06:26] - method_runs
+- GPU job `fcb5f491-f46` completed successfully but did not improve the rate-distortion result; both bitrate settings remained at `7.04` dB.
+- Selection diagnostics showed `NaN` residual norms and all-zero combination ranks, so the top-M atom search was receiving invalid input.
+- Kept the milestone at `method_runs`, moved SDXL VAE encode/decode to fp32, and added finite-value checks for latents, residuals, decoded images, and JSON outputs before resubmitting.
+
 ## Stop Justification
 - Not stopped.

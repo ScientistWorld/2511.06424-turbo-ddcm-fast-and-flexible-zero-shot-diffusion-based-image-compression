@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry after method_runs exposed black bitrate-insensitive reconstructions: test coarse DDIM/DDCM reverse update and selection diagnostics on one real Kodak image at M=23 and M=200."
+notes: "Retry after job fcb5f491-f46 showed NaN residuals and prefix atom selections: run VAE encode/decode in fp32, fail on non-finite artifacts, and smoke test M=23/M=200."

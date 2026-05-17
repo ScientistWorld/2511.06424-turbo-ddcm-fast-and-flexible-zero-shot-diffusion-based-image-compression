@@ -17,7 +17,9 @@ GPU job `30047a52-422` ran the method but failed validation because `scores.json
 
 GPU job `3fbdfda1-028` completed end-to-end and passed validation on one real Kodak image. It establishes `method_runs`, but not `core_claim`: both `M=23` and `M=200` produced identical black reconstructions with PSNR `7.04` dB, so the rate-distortion control is still broken.
 
-The next submitted job reruns the same one-image smoke test after replacing the reverse transition with a stable coarse DDIM/DDCM update and adding selection diagnostics to the manifest.
+GPU job `fcb5f491-f46` also completed and passed validation, but the added diagnostics showed the failure is numeric rather than a valid compression result: every combination rank was `0` and the atom selector received `NaN` residual norms, so `torch.topk` mechanically chose the first atoms. The VAE path is now forced to fp32 and the method raises on non-finite latents/residuals instead of emitting invalid manifests.
+
+The next submitted job reruns the one-image smoke test with fp32 VAE encode/decode and strict JSON finite-value checks.
 
 ## What Remains
 
@@ -34,6 +36,7 @@ The next submitted job reruns the same one-image smoke test after replacing the 
 - A second audit found two additional integrity problems and fixed them before submission: initial encoder/decoder noise was not shared, and the scored reconstruction did not exercise the decoder's bitstream path.
 - Job `30047a52-422` found the evaluator schema was too broad, the local Kodak files were noise rather than the Kodak photographs, and fp16 reverse-process math could silently produce black images.
 - Job `3fbdfda1-028` showed the packaged pipeline runs but the reverse dynamics remained numerically or algorithmically wrong, producing bitrate-insensitive black reconstructions.
+- Job `fcb5f491-f46` isolated the immediate cause of the flat black outputs: non-finite residuals entered the top-M thresholding step, making both bitrate settings select deterministic prefix atoms.
 
 ## Deviations from Paper
 

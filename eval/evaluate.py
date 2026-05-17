@@ -137,7 +137,7 @@ def main() -> None:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with open(output, "w") as f:
-        json.dump(scores, f, indent=2)
+        json.dump(scores, f, indent=2, allow_nan=False)
     print(json.dumps(scores["experiments"], indent=2))
 
 

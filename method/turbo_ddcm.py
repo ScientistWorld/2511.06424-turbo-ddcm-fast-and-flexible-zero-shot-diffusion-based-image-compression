@@ -262,8 +262,10 @@ class TurboDDCMCompressor:
             model_to_load, subfolder="text_encoder_2", torch_dtype=self._torch_dtype
         ).to(device)
 
+        # Keep the VAE in fp32. SDXL VAE encode/decode can produce NaNs in
+        # fp16 on some inputs, which silently collapses atom selection.
         self._vae = AutoencoderKL.from_pretrained(
-            model_to_load, subfolder="vae", torch_dtype=self._torch_dtype
+            model_to_load, subfolder="vae", torch_dtype=torch.float32
         ).to(device)
 
         self._unet = UNet2DConditionModel.from_pretrained(
@@ -316,20 +318,30 @@ class TurboDDCMCompressor:
     def encode_image_to_latent(self, image: torch.Tensor) -> torch.Tensor:
         """Encode RGB image [0, 1] to latent representation."""
         self._ensure_models_loaded()
-        image_01 = image.clamp(0, 1).to(device=self.device, dtype=self._torch_dtype)
+        image_01 = image.clamp(0, 1).to(device=self.device, dtype=torch.float32)
         image_n1p1 = image_01 * 2.0 - 1.0
         with torch.no_grad():
             latent_dist = self._vae.encode(image_n1p1).latent_dist
             latent = latent_dist.mode() if hasattr(latent_dist, "mode") else latent_dist.mean
             latent = latent * self._latent_scale_factor
+        if not torch.isfinite(latent).all():
+            finite_fraction = torch.isfinite(latent).float().mean().item()
+            raise FloatingPointError(
+                f"Non-finite VAE latent after encoding; finite_fraction={finite_fraction:.6f}"
+            )
         return latent
 
     def decode_latent_to_image(self, latent: torch.Tensor) -> torch.Tensor:
         """Decode latent to RGB image."""
         self._ensure_models_loaded()
-        latent_unscaled = (latent / self._latent_scale_factor).to(device=self.device, dtype=self._torch_dtype)
+        latent_unscaled = (latent / self._latent_scale_factor).to(device=self.device, dtype=torch.float32)
         with torch.no_grad():
             image = self._vae.decode(latent_unscaled).sample
+        if not torch.isfinite(image).all():
+            finite_fraction = torch.isfinite(image).float().mean().item()
+            raise FloatingPointError(
+                f"Non-finite VAE image after decoding; finite_fraction={finite_fraction:.6f}"
+            )
         image = (image / 2.0 + 0.5).clamp(0, 1)
         return image
 
@@ -440,6 +452,14 @@ class TurboDDCMCompressor:
             if not torch.isfinite(x0_pred).all():
                 raise FloatingPointError(f"Non-finite x0 prediction during compression at t={t}")
             residual = (latent.float() - x0_pred.float()).flatten()
+            if not torch.isfinite(residual).all():
+                latent_finite = torch.isfinite(latent).float().mean().item()
+                x0_finite = torch.isfinite(x0_pred).float().mean().item()
+                raise FloatingPointError(
+                    f"Non-finite residual during compression at t={t}; "
+                    f"latent_finite_fraction={latent_finite:.6f}, "
+                    f"x0_finite_fraction={x0_finite:.6f}"
+                )
             top_idx, coefs = codebook.select_topM(t, residual, M)
 
             all_indices.append(top_idx.cpu())
@@ -451,6 +471,7 @@ class TurboDDCMCompressor:
                 "first_indices": [int(v) for v in top_idx[: min(5, top_idx.numel())].tolist()],
                 "residual_norm": float(torch.linalg.vector_norm(residual).item()),
                 "x0_abs_max": float(x0_pred.float().abs().max().item()),
+                "latent_abs_max": float(latent.float().abs().max().item()),
             })
 
             z_star = codebook.construct_normalized_noise(t, top_idx, coefs).view_as(latent)
@@ -612,7 +633,7 @@ def run_dataset(
         "runs": runs,
     }
     with open(out / "manifest.json", "w") as f:
-        json.dump(manifest, f, indent=2)
+        json.dump(manifest, f, indent=2, allow_nan=False)
     return manifest
 
 
