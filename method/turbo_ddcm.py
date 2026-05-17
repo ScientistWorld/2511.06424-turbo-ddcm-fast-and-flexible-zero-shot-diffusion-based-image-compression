@@ -133,8 +133,11 @@ class TurboDDCMCompressor:
         self._unet = None
         self._scheduler = None
         self._text_encoder = None
+        self._text_encoder_2 = None
         self._tokenizer = None
         self._null_emb = None
+        self._null_pooled = None
+        self._null_time_ids = None
         self._latent_scale_factor = None
 
     def _ensure_models_loaded(self):
@@ -143,7 +146,7 @@ class TurboDDCMCompressor:
             return
 
         from diffusers import DDPMScheduler, AutoencoderKL, UNet2DConditionModel
-        from transformers import CLIPTextModel, CLIPTokenizer
+        from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
 
         # Try local path first, then HuggingFace
         model_to_load = self.local_model_path or self.sd_model_name
@@ -161,6 +164,11 @@ class TurboDDCMCompressor:
 
         self._text_encoder = CLIPTextModel.from_pretrained(
             model_to_load, subfolder="text_encoder"
+        ).to(device)
+
+        # Load second text encoder for SDXL
+        self._text_encoder_2 = CLIPTextModelWithProjection.from_pretrained(
+            model_to_load, subfolder="text_encoder_2"
         ).to(device)
 
         self._vae = AutoencoderKL.from_pretrained(
@@ -185,14 +193,26 @@ class TurboDDCMCompressor:
         self._unet.eval()
         self._vae.eval()
         self._text_encoder.eval()
+        if self._text_encoder_2 is not None:
+            self._text_encoder_2.eval()
 
         # Precompute null text embedding
-        self._null_emb = self._text_encoder(
-            self._tokenizer(
-                "", return_tensors="pt",
-                padding="max_length", max_length=77, truncation=True
-            ).input_ids.to(device)
-        )[0]
+        null_tokens = self._tokenizer(
+            "", return_tensors="pt",
+            padding="max_length", max_length=77, truncation=True
+        ).input_ids.to(device)
+
+        self._null_emb = self._text_encoder(null_tokens)[0]
+
+        # For SDXL: also need pooled null embedding and time_ids
+        if self._text_encoder_2 is not None:
+            self._null_pooled = self._text_encoder_2(null_tokens)[0]
+            # time_ids for 64x64 latent space (256x256 image with 0.13025 scale)
+            # Format: [original_size, crop_top_left, target_size, crop_center_top]
+            # For 512x512 images, latent is 64x64
+            self._null_time_ids = torch.tensor(
+                [[512, 512, 64, 64]], device=device, dtype=torch.float32
+            )
 
         print(f"Models loaded. Latent scale factor: {self._latent_scale_factor}")
 
@@ -220,9 +240,21 @@ class TurboDDCMCompressor:
         self._ensure_models_loaded()
         t_tensor = torch.tensor([timestep], device=self.device)
         with torch.no_grad():
-            model_pred = self._unet(
-                noisy_latent, t_tensor, encoder_hidden_states=self._null_emb
-            ).sample
+            if self._null_time_ids is not None:
+                # SDXL with additional embeddings
+                added_cond_kwargs = {
+                    "text_embeds": self._null_pooled,
+                    "time_ids": self._null_time_ids,
+                }
+                model_pred = self._unet(
+                    noisy_latent, t_tensor,
+                    encoder_hidden_states=self._null_emb,
+                    added_cond_kwargs=added_cond_kwargs,
+                ).sample
+            else:
+                model_pred = self._unet(
+                    noisy_latent, t_tensor, encoder_hidden_states=self._null_emb
+                ).sample
         alpha_prod_t = self._scheduler.alphas_cumprod[timestep].to(self.device)
         x0_pred = (noisy_latent - (1 - alpha_prod_t).sqrt() * model_pred) / alpha_prod_t.sqrt().clamp(min=1e-8)
         return x0_pred

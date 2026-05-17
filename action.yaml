@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed package version conflict: removed explicit tokenizers constraint, let pip resolve automatically. transformers 4.46.3 with tokenizers 0.20.3, diffusers 0.30.3, torch 2.5.1+cu121 verified working."
+notes: "Fixed SDXL UNet forward: addition_embed_type=text_time requires added_cond_kwargs with text_embeds and time_ids. Added second text encoder (CLIPTextModelWithProjection) and null pooled embeddings."
