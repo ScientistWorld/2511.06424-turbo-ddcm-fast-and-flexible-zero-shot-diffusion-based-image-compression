@@ -2,42 +2,34 @@
 
 ## What Works
 
-- **Turbo-DDCM algorithm**: Implemented thresholding-based atom selection (Eq. 13), efficient bit protocol (Section 4.2), BPP computation (Eq. 15), diffusion steps
-- **Model loading**: SDXL-base-1.0 loaded via diffusers from local path
-- **Evaluation pipeline**: PSNR metric, BPP computation, Kodak24 dataset loader
-- **Kodak24 dataset**: 24 images downloaded to data/kodak24/
-- **Python environment**: PyTorch 2.5.1+cu121, diffusers, transformers, accelerate installed in /home/user/pkgs
-- **All scripts**: run.sh, evaluate.sh, method.sh, reproduce.sh ready
+- Paper analysis and briefing files are present.
+- Kodak24 images are available in `data/kodak24`.
+- SDXL Base 1.0 is available through `data/downloads/models/SDXL-base-1.0` on this node, with `scripts/download.sh` containing the corresponding Hugging Face fetch for fresh clones.
+- The method code now implements the recognizable Turbo-DDCM computation: reproducible Gaussian codebooks, Eq. 13 signed top-M thresholding on the full latent residual, normalized multi-atom noise, Eq. 15 BPP accounting, canonical combination ranks, and decoder-only final steps.
+- `eval/` is method-agnostic and scores saved reconstruction artifacts rather than importing or rerunning `method/`.
+- `python3 validate.py --compare` passes before job submission.
 
-## Results
+## Results Achieved
 
-No GPU experiments ran — container build completely blocked.
+No corrected GPU run has completed yet. The next submitted job is a one-image smoke test for `M=23,65,200` to establish `method_runs` and check whether PSNR increases with bitrate.
 
-## Issues
+## What Remains
 
-**Systemic container registry failure (15+ attempts across ALL registries):**
-- Docker Hub: ubuntu:22.04, ubuntu:20.04, python:3.12-slim, library/ubuntu:22.04, rockylinux:9, debian:bookworm-slim, nvidia/cuda:12.1.0-runtime-ubuntu22.04 → "invalid character 's' after top-level value" (malformed JSON)
-- NVIDIA NGC (nvcr.io): nvidia/cuda:12.1.0-runtime-ubuntu22.04, 11.8.0-runtime-ubuntu22.04, 12.4.1-runtime-ubuntu22.04 → malformed JSON
-- GitHub Container Registry (ghcr.io): devcontainers/miniconda:latest, uxlfoundation/oras.artifact-proxy-img → access denied
-- Quay.io: almalinux/9:latest, centos/centos:stream9 → unauthorized
-- Fedora Registry: registry.fedoraproject.org/fedora:latest → malformed JSON
+- Run the corrected method on GPU and inspect `scoring/scores.json`.
+- If the smoke run succeeds and the PSNR curve is meaningful, expand to more Kodak24 images to support `core_claim`.
+- Add LPIPS only after PSNR/BPP/NFE are stable; the current minimum scorer focuses on the core rate-distortion and efficiency claims.
 
-**Root cause:** All registries return non-JSON responses (HTML error pages) or deny access. The error "invalid character 's' after top-level value" indicates Apptainer is receiving HTML instead of OCI manifest JSON. This is a systemic infrastructure issue affecting the entire OCI registry ecosystem in this environment.
+## Issues Encountered
 
-**SD 2.1 not downloadable**: SD 2.1 Base requires HuggingFace auth (401). Using SDXL-base-1.0 from shared models instead.
-**LPIPS metric**: Not computed (lpips package not installed).
+- The previous implementation selected `M` atoms independently per channel while reporting BPP for only `M` atoms total.
+- The previous implementation computed `N` for BPP but still transmitted all denoising steps.
+- The previous evaluator imported `method/`, violating the separation rule.
+- The previous SDXL latent scaling was inverted, likely causing the flat low-PSNR curve.
 
 ## Deviations from Paper
 
 | Aspect | Paper | This Reproduction | Reason |
-|--------|-------|-----------------|--------|
-| Diffusion model | SD 2.1 Base | SDXL Base 1.0 | SD 2.1 requires HF auth |
-| Latent space | 4×64×64 for 512×512 | SDXL latent space | Different architecture |
-| LPIPS | Computed | Not computed | `lpips` package unavailable |
-
-**All other aspects match the paper exactly:**
-- Algorithm: Thresholding-based atom selection (Eq. 13)
-- Bit protocol: Combinatorial encoding (Section 4.2)
-- BPP formula: Eq. 15
-- N determination: Heuristic based on BPP_0
-- Parameters: T=20, K=16384, C=1, M varies
+|--------|-------|-------------------|--------|
+| Diffusion model | SD 2.1 Base for Kodak24 | SDXL Base 1.0 | SD 2.1 access was unavailable in this workspace; SDXL is an open latent diffusion backbone with the same VAE/UNet structure. |
+| Evaluation metrics | PSNR, LPIPS, FID, runtime | PSNR, BPP, NFE for the minimum run | NFE is used instead of wall-clock for portable scoring; LPIPS/FID can be added after the method is verified. |
+| Scale | Full Kodak24 sweep | Initial one-image smoke job | The smoke job tests correctness before spending the full GPU budget. |

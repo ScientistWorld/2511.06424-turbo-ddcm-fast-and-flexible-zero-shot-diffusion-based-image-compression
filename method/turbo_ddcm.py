@@ -112,6 +112,26 @@ def construct_normalized_noise(
     return combined / std
 
 
+def canonicalize_selection(
+    indices: torch.Tensor, coefficients: torch.Tensor
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Sort selected atoms by index for order-invariant transmission."""
+    order = torch.argsort(indices)
+    return indices[order], coefficients[order]
+
+
+def combination_rank(indices: List[int], K: int) -> int:
+    """Lexicographic rank of an increasing M-combination from range(K)."""
+    rank = 0
+    prev = -1
+    M = len(indices)
+    for pos, idx in enumerate(indices):
+        for candidate in range(prev + 1, idx):
+            rank += math.comb(K - candidate - 1, M - pos - 1)
+        prev = idx
+    return rank
+
+
 class TurboDDCMCompressor:
     """
     Turbo-DDCM compressor and decompressor.
@@ -183,12 +203,11 @@ class TurboDDCMCompressor:
             model_to_load, subfolder="scheduler"
         )
 
-        # Set latent scale factor based on model
-        # SD 2.1: 0.18215, SDXL: 1.0 / 0.13025 ≈ 7.67
-        if "xl" in self.sd_model_name.lower() or "xl" in str(self.local_model_path).lower():
-            self._latent_scale_factor = 1.0 / 0.13025  # ~7.67 for SDXL
-        else:
-            self._latent_scale_factor = 0.18215  # SD 2.1
+        # Diffusers VAEs expose the latent scaling factor used by Stable
+        # Diffusion.  Encoding multiplies by this factor and decoding divides
+        # by it.  Inverting the SDXL factor makes the residual scale wrong and
+        # prevents M from having the expected rate-distortion effect.
+        self._latent_scale_factor = float(getattr(self._vae.config, "scaling_factor", 0.18215))
 
         self._unet.eval()
         self._vae.eval()
@@ -298,16 +317,14 @@ class TurboDDCMCompressor:
 
         latent = self.encode_image_to_latent(image)
         _, C_lat, H_lat, W_lat = latent.shape
-        latent_dim = H_lat * W_lat
+        latent_dim = C_lat * H_lat * W_lat
 
         BPP_0 = compute_bpp(config.T, config.K, M, config.C, 0, num_pixels)
         N = determine_N(BPP_0)
         actual_bpp = compute_bpp(config.T, config.K, M, config.C, N, num_pixels)
 
         effective_steps = max(1, config.T - N - 1)
-
-        # Create codebook generators per channel
-        codebooks = [GaussianCodebook(config, latent_dim, self.device) for _ in range(C_lat)]
+        codebook = GaussianCodebook(config, latent_dim, self.device)
 
         x_t = torch.randn_like(latent)
         all_indices = []
@@ -320,35 +337,26 @@ class TurboDDCMCompressor:
         full_range = self._scheduler.config.num_train_timesteps
         timesteps = torch.linspace(full_range - 1, 1, config.T).round().int().tolist()
 
-        for step_idx, t in enumerate(timesteps):
+        for step_idx, t in enumerate(timesteps[:effective_steps]):
             x0_pred = self.predict_x0_from_latent(x_t, t)
-            residual = latent - x0_pred
+            residual = (latent - x0_pred).flatten()
 
-            step_indices = []
-            step_coefficients = []
+            codebook_t = codebook.get_codebook(t)
+            inner_prods = torch.matmul(codebook_t.t(), residual)
+            top_idx, coefs = thresholding_select_topM(inner_prods, M)
+            top_idx, coefs = canonicalize_selection(top_idx, coefs)
 
-            for c in range(C_lat):
-                residual_c = residual[0, c].flatten()
-                codebook_c = codebooks[c].get_codebook(t)
-                inner_prods = torch.matmul(codebook_c.t(), residual_c)
-                top_idx, coefs = thresholding_select_topM(inner_prods, M)
-                step_indices.append(top_idx.cpu())
-                step_coefficients.append(coefs.cpu())
+            all_indices.append(top_idx.cpu())
+            all_coefficients.append(coefs.cpu())
 
-            all_indices.append(step_indices)
-            all_coefficients.append(step_coefficients)
-
-            # Apply diffusion step
-            step_z_stars = []
-            for c in range(C_lat):
-                codebook_c = codebooks[c].get_codebook(t)
-                z_star_c = construct_normalized_noise(
-                    codebook_c, all_indices[-1][c].to(self.device), all_coefficients[-1][c].to(self.device)
-                ).view(1, 1, H_lat, W_lat)
-                step_z_stars.append(z_star_c)
-
-            z_star = torch.cat(step_z_stars, dim=1)
+            z_star = construct_normalized_noise(codebook_t, top_idx, coefs).view_as(latent)
             x_t = self.diffuse_step(x_t, x0_pred, t, z_star)
+
+        # Decoder-only DDIM tail from the paper: no new bits are transmitted
+        # for the final N steps, so use the model prediction deterministically.
+        for t in timesteps[effective_steps:]:
+            x0_pred = self.predict_x0_from_latent(x_t, t)
+            x_t = self.diffuse_step(x_t, x0_pred, t, torch.zeros_like(x_t))
 
         reconstruction = None
         if return_reconstruction:
@@ -357,6 +365,9 @@ class TurboDDCMCompressor:
         return {
             'indices': all_indices,
             'coefficients': all_coefficients,
+            'combination_ranks': [
+                combination_rank(idx.tolist(), config.K) for idx in all_indices
+            ],
             'bpp': actual_bpp,
             'N': N,
             'M': M,
@@ -379,24 +390,26 @@ class TurboDDCMCompressor:
         B, C_lat, H_lat, W_lat = latent_shape
         latent_dim = H_lat * W_lat
 
-        codebooks = [GaussianCodebook(config, latent_dim, self.device) for _ in range(C_lat)]
+        codebook = GaussianCodebook(config, latent_dim, self.device)
         x_t = torch.randn(B, C_lat, H_lat, W_lat, device=self.device)
 
         full_range = self._scheduler.config.num_train_timesteps
         timesteps = torch.linspace(full_range - 1, 1, config.T).round().int().tolist()
 
-        for step_idx, t in enumerate(timesteps):
+        effective_steps = len(indices)
+        for step_idx, t in enumerate(timesteps[:effective_steps]):
             x0_pred = self.predict_x0_from_latent(x_t, t)
-            step_z_stars = []
-            for c in range(C_lat):
-                z_star_c = construct_normalized_noise(
-                    codebooks[c].get_codebook(t),
-                    indices[step_idx][c].to(self.device),
-                    coefficients[step_idx][c].to(self.device)
-                ).view(1, 1, H_lat, W_lat)
-                step_z_stars.append(z_star_c)
-            z_star = torch.cat(step_z_stars, dim=1)
+            codebook_t = codebook.get_codebook(t)
+            z_star = construct_normalized_noise(
+                codebook_t,
+                indices[step_idx].to(self.device),
+                coefficients[step_idx].to(self.device)
+            ).view(B, C_lat, H_lat, W_lat)
             x_t = self.diffuse_step(x_t, x0_pred, t, z_star)
+
+        for t in timesteps[effective_steps:]:
+            x0_pred = self.predict_x0_from_latent(x_t, t)
+            x_t = self.diffuse_step(x_t, x0_pred, t, torch.zeros_like(x_t))
 
         return self.decode_latent_to_image(x_t)
 
@@ -420,3 +433,104 @@ def save_image(tensor: torch.Tensor, path: str):
     tensor = tensor.clamp(0, 1)
     tensor = (tensor * 255).byte().permute(1, 2, 0).cpu().numpy()
     Image.fromarray(tensor).save(path)
+
+
+def run_dataset(
+    dataset_root: str,
+    output_dir: str,
+    M_values: List[int],
+    T: int = 20,
+    K: int = 16384,
+    C: int = 1,
+    seed: int = 42,
+    device: str = "cuda",
+    model: str = "stabilityai/stable-diffusion-xl-base-1.0",
+    local_model_path: Optional[str] = "/home/user/data/downloads/models/SDXL-base-1.0",
+    max_images: Optional[int] = None,
+):
+    """Run Turbo-DDCM and write artifacts for method-agnostic evaluation."""
+    import json
+    import time
+    from glob import glob
+
+    out = Path(output_dir)
+    recon_dir = out / "reconstructions"
+    recon_dir.mkdir(parents=True, exist_ok=True)
+
+    config = TurboDDCMConfig(T=T, K=K, C=C, seed=seed)
+    compressor = TurboDDCMCompressor(config, model, device, local_model_path=local_model_path)
+    image_paths = sorted(glob(str(Path(dataset_root) / "*.png")))
+    if max_images is not None:
+        image_paths = image_paths[:max_images]
+
+    runs = []
+    for M in M_values:
+        for img_path in image_paths:
+            name = Path(img_path).stem
+            image = load_image(img_path, 512).to(device)
+            start = time.time()
+            result = compressor.compress(image, M, return_reconstruction=True)
+            elapsed = time.time() - start
+            recon_path = recon_dir / f"{name}_M{M}.png"
+            save_image(result["reconstruction"], str(recon_path))
+            runs.append({
+                "method": f"turbo_ddcm_M{M}",
+                "image": name,
+                "original_path": img_path,
+                "reconstruction_path": str(recon_path),
+                "M": M,
+                "T": T,
+                "K": K,
+                "C": C,
+                "N": int(result["N"]),
+                "bpp": float(result["bpp"]),
+                "runtime": float(elapsed),
+                "nfe": int(T),
+                "combination_ranks": result["combination_ranks"],
+            })
+            print(f"{name} M={M}: bpp={result['bpp']:.4f}, N={result['N']}, time={elapsed:.2f}s")
+
+    manifest = {
+        "experiment": "kodak24_turbo_ddcm",
+        "dataset_root": dataset_root,
+        "runs": runs,
+    }
+    with open(out / "manifest.json", "w") as f:
+        json.dump(manifest, f, indent=2)
+    return manifest
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run Turbo-DDCM and write artifacts.")
+    parser.add_argument("--dataset", default="/home/user/data/kodak24")
+    parser.add_argument("--output-dir", default="/home/user/checkpoints/turbo_ddcm")
+    parser.add_argument("--M", type=int, nargs="+", default=[5, 23, 65, 200])
+    parser.add_argument("--T", type=int, default=20)
+    parser.add_argument("--K", type=int, default=16384)
+    parser.add_argument("--C", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--max-images", type=int, default=None)
+    parser.add_argument("--model", default="stabilityai/stable-diffusion-xl-base-1.0")
+    parser.add_argument("--local-model-path", default="/home/user/data/downloads/models/SDXL-base-1.0")
+    args = parser.parse_args()
+
+    run_dataset(
+        dataset_root=args.dataset,
+        output_dir=args.output_dir,
+        M_values=args.M,
+        T=args.T,
+        K=args.K,
+        C=args.C,
+        seed=args.seed,
+        device=args.device,
+        model=args.model,
+        local_model_path=args.local_model_path,
+        max_images=args.max_images,
+    )
+
+
+if __name__ == "__main__":
+    main()

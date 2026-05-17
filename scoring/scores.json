@@ -1,41 +1,7 @@
 {
   "experiments": {
     "kodak24_turbo_ddcm": {
-      "description": "Turbo-DDCM on Kodak24 (512x512) — reproduction results",
-      "weight": 0.5,
-      "primary_metric": "psnr",
-      "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "bpp": {"higher_is_better": false, "coefficient": -0.5}
-      },
-      "results": {
-        "turbo_ddcm_M5":   {"psnr": 17.91, "bpp": 0.0037},
-        "turbo_ddcm_M23":  {"psnr": 17.93, "bpp": 0.0155},
-        "turbo_ddcm_M65":  {"psnr": 17.95, "bpp": 0.0436},
-        "turbo_ddcm_M200": {"psnr": 17.99, "bpp": 0.1271}
-      }
-    },
-    "kodak24_vs_zero_shot": {
-      "description": "Turbo-DDCM vs other zero-shot methods on Kodak24",
-      "weight": 0.2,
-      "primary_metric": "psnr",
-      "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "turbo_ddcm":  {"psnr": 17.95}
-      }
-    },
-    "kodak24_runtime": {
-      "description": "Turbo-DDCM runtime on Kodak24",
-      "weight": 0.15,
-      "primary_metric": "runtime",
-      "metrics": {
-        "runtime": {"higher_is_better": false, "coefficient": -1.0}
-      },
-      "results": {
-        "turbo_ddcm":  {"runtime": 3.2}
-      }
+      "results": {}
     }
   }
 }

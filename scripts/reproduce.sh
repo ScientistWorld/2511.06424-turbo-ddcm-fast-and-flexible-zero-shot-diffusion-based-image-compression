@@ -15,7 +15,7 @@ cd /home/user
 
 echo "=== Reproducing Turbo-DDCM ==="
 
-# Run Turbo-DDCM on Kodak24
 bash scripts/method.sh
+bash scripts/evaluate.sh --manifest /home/user/checkpoints/turbo_ddcm/manifest.json
 
 echo "=== Reproduction complete ==="

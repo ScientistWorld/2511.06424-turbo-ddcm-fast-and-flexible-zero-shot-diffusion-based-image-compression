@@ -1,42 +1,28 @@
 #!/bin/bash
-# Run the paper's proposed Turbo-DDCM method.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
+# Run the paper's proposed Turbo-DDCM method and write reusable artifacts.
+set -euo pipefail
 
 cd /home/user
 
-export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method:/home/user/eval
+OUTPUT_DIR="/home/user/checkpoints/turbo_ddcm"
+DATASET="/home/user/data/kodak24"
+M_VALUES=(23 65 200)
+MAX_IMAGES=""
 
-echo "=== Running Turbo-DDCM ==="
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --output-dir) OUTPUT_DIR="$2"; shift 2;;
+        --dataset) DATASET="$2"; shift 2;;
+        --max-images) MAX_IMAGES="--max-images $2"; shift 2;;
+        --M) shift; M_VALUES=(); while [[ $# -gt 0 && "$1" != --* ]]; do M_VALUES+=("$1"); shift; done;;
+        *) echo "Unknown option: $1"; exit 1;;
+    esac
+done
 
-python3 -c "
-import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
-sys.path.insert(0, '/home/user/method')
-sys.path.insert(0, '/home/user/eval')
+export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method:$PYTHONPATH
 
-from eval.evaluate import evaluate_turbo_ddcm, write_scores_json
-import json, os
-
-os.makedirs('/home/user/logs/reconstructions', exist_ok=True)
-os.makedirs('/home/user/scoring', exist_ok=True)
-
-# Use SDXL-base-1.0 from shared models (SD 2.1 requires HF auth)
-results = evaluate_turbo_ddcm(
-    dataset_root='/home/user/data/kodak24',
-    M_values=[5, 23, 65, 200],
-    T=20, K=16384, C=1, seed=42,
-    device='cuda',
-    sd_model='stabilityai/stable-diffusion-xl-base-1.0',
-    local_model_path='/home/user/shared/models/SDXL-base-1.0',
-    output_dir='/home/user/logs/reconstructions',
-)
-
-write_scores_json(results, '/home/user/scoring/scores.json')
-print(json.dumps(results, indent=2))
-"
-
-echo "=== Turbo-DDCM run complete ==="
+python3 /home/user/method/turbo_ddcm.py \
+    --dataset "$DATASET" \
+    --output-dir "$OUTPUT_DIR" \
+    --M "${M_VALUES[@]}" \
+    $MAX_IMAGES

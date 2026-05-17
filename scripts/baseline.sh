@@ -51,7 +51,7 @@ for i, img_path in enumerate(images):
         config,
         'stabilityai/stable-diffusion-xl-base-1.0',
         'cuda',
-        local_model_path='/home/user/shared/models/SDXL-base-1.0'
+        local_model_path='/home/user/data/downloads/models/SDXL-base-1.0'
     )
     start = time.time()
     latent = compressor.encode_image_to_latent(img)

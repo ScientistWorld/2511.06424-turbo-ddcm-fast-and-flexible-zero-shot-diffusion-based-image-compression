@@ -49,32 +49,28 @@ fi
 echo "setup.sh: using $pycmd"
 "$pycmd" --version
 
-# Check if already installed — verify torch directory exists and has key files.
-# Note: torch import check is skipped because CUDA libs in the nvidia packages
-# cause bus error on CPU-only login nodes; the import works fine on GPU nodes.
-if [ -f "$PKG_DIR/torch/__init__.py" ] && \
-   [ -f "$PKG_DIR/torch/lib/libtorch_cpu.so" ]; then
-    echo "Packages already installed at $PKG_DIR (skipping)"
-    du -sh "$PKG_DIR" 2>/dev/null
-    exit 0
+TORCH_OK=0
+if [ -f "$PKG_DIR/torch/version.py" ] && grep -q "2.5.1+cu121" "$PKG_DIR/torch/version.py"; then
+    TORCH_OK=1
+fi
+
+if [ "$TORCH_OK" -ne 1 ]; then
+    echo "Removing stale/incompatible Torch and CUDA wheel packages from $PKG_DIR"
+    rm -rf "$PKG_DIR"/torch "$PKG_DIR"/torch-* "$PKG_DIR"/torchvision "$PKG_DIR"/torchvision-* \
+           "$PKG_DIR"/triton "$PKG_DIR"/triton-* "$PKG_DIR"/nvidia "$PKG_DIR"/nvidia_*
 fi
 
 echo "Pre-installing PyTorch CUDA 12.1 to /home/user/pkgs..."
-"$pycmd" -m pip install --target "$PKG_DIR" \
+"$pycmd" -m pip install --target "$PKG_DIR" --upgrade \
     --no-cache-dir \
     --index-url https://download.pytorch.org/whl/cu121 \
     torch==2.5.1+cu121 torchvision==0.20.1+cu121 2>&1 | tail -5
 
 echo "Pre-installing other dependencies..."
-# CRITICAL: Remove old installations first to avoid version conflicts.
-# transformers 4.46.x + diffusers 0.30.x + tokenizers 0.22.x are compatible with torch 2.5.1.
-# transformers 5.x requires torch 2.6+ (uses AuxRequest from flex_attention).
-# diffusers 0.37.x imports Dinov2WithRegistersConfig which isn't in transformers 4.46.x.
-# Use --upgrade to ensure old versions are replaced.
-"$pycmd" -m pip install --target "$PKG_DIR" --no-cache-dir --upgrade \
+"$pycmd" -m pip install --target "$PKG_DIR" --no-cache-dir --upgrade --no-deps \
     "transformers>=4.46,<4.47" \
     "diffusers>=0.30.0,<0.31.0" \
-    accelerate scipy pillow 2>&1 | tail -5
+    accelerate scipy pillow safetensors requests tqdm pyyaml huggingface-hub tokenizers regex filelock numpy packaging psutil 2>&1 | tail -5
 
 echo "Pre-installation complete."
 du -sh "$PKG_DIR" 2>/dev/null

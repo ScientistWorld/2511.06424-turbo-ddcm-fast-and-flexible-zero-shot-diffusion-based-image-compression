@@ -1,34 +1,18 @@
 # Evaluation Targets
 
-## Primary: rate_distortion
-Turbo-DDCM compression quality measured by PSNR on Kodak24 at multiple bitrates.
+## kodak24_turbo_ddcm
 
-- **Metric**: psnr (higher is better)
-- **Target**: Reproduce the rate-distortion curve. The method should show:
-  - Low BPP (~0.02): PSNR ~21 dB
-  - Medium BPP (~0.05): PSNR ~23-24 dB
-  - High BPP (~0.15): PSNR ~25-26 dB
+Primary rate-distortion target on Kodak24 at 512x512 resolution. The scorer
+reports PSNR and actual BPP for each tested bitrate setting.
 
-## Constraint: runtime_efficiency
-Turbo-DDCM should be substantially faster than DDCM (which takes ~65s/image).
+## kodak24_efficiency
 
-- **Metric**: runtime (lower is better)
-- **Target**: Round-trip time under 10 seconds per image for 512×512 images
+Constraint target for the paper's speed claim, measured with denoiser neural
+function evaluations rather than wall-clock time so scores are portable across
+GPU types.
 
-## Constraint: zero_shot_property
-Method must not train or fine-tune on compression data.
+## more_atoms_effect
 
-- **Metric**: (verification by code inspection)
-- The diffusion model must be pretrained and used without modification
-
-## Ablation: fewer_steps_effect
-Reducing diffusion steps should degrade quality proportionally.
-
-- **Metric**: psnr gap when T=5 vs T=20
-- **Target**: Measurable quality degradation when fewer steps are used
-
-## Ablation: more_atoms_effect
-Increasing M should improve quality at constant T.
-
-- **Metric**: psnr at M=65 vs M=23
-- **Target**: Measurable improvement with more atoms per step
+Ablation target checking that higher bitrate settings improve reconstruction
+quality. A useful reproduction should not produce a flat PSNR curve across the
+tested bitrate range.

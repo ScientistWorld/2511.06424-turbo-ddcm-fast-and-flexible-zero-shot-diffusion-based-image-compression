@@ -1,12 +1,12 @@
 #!/bin/bash
 # Download all data and models needed for Turbo-DDCM reproduction.
 #
-# Estimated total download size: ~5-6 GB
-# - Stable Diffusion 2.1 Base: ~5 GB (to shared models)
+# Estimated total download size: ~25 GB
+# - Stable Diffusion XL Base 1.0 diffusers snapshot: ~20-25 GB
 # - Kodak24 dataset: ~2 MB (to workspace data/)
 #
 # Storage:
-# - SD 2.1 goes to data/downloads/models/hf/ (reusable across papers)
+# - SDXL goes to data/downloads/models/SDXL-base-1.0/
 # - Kodak24 goes to data/kodak24/
 #
 set -e
@@ -14,12 +14,9 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
-echo "=== Downloading Stable Diffusion 2.1 Base ==="
-# Check if already downloaded
-if [ -d "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
-    echo "SD 2.1 Base already exists in downloads"
-elif [ -d "data/downloads/models/hf/stabilityai/stable-diffusion-2-1-base" ]; then
-    echo "SD 2.1 Base already exists in downloads (alternative path)"
+echo "=== Downloading Stable Diffusion XL Base 1.0 ==="
+if [ -e "data/downloads/models/SDXL-base-1.0/model_index.json" ]; then
+    echo "SDXL Base already exists in downloads"
 else
     export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
     python3 -c "
@@ -28,16 +25,15 @@ sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
 from huggingface_hub import snapshot_download
 import os
 
-os.makedirs('data/downloads/models/hf', exist_ok=True)
-print('Downloading SD 2.1 Base...')
+os.makedirs('data/downloads/models', exist_ok=True)
+print('Downloading SDXL Base 1.0...')
 snapshot_download(
-    'stabilityai/stable-diffusion-2-1-base',
-    cache_dir='data/downloads/models/hf',
-    local_dir='data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base',
+    'stabilityai/stable-diffusion-xl-base-1.0',
+    local_dir='data/downloads/models/SDXL-base-1.0',
     local_dir_use_symlinks=False,
-    ignore_patterns=['*.msgpack', '*.h5', '*.ot'],
+    ignore_patterns=['*.msgpack', '*.onnx', '*.bin', 'vae_encoder/*', 'vae_decoder/*'],
 )
-print('SD 2.1 Base downloaded!')
+print('SDXL Base downloaded!')
 "
 fi
 
@@ -67,9 +63,9 @@ else
 fi
 
 echo "=== Verifying downloads ==="
-echo -n "SD 2.1 Base: "
-if [ -d "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base" ]; then
-    du -sh "data/downloads/models/hf/stabilityai--stable-diffusion-2-1-base"
+echo -n "SDXL Base: "
+if [ -e "data/downloads/models/SDXL-base-1.0/model_index.json" ]; then
+    du -sh "data/downloads/models/SDXL-base-1.0"
 else
     echo "NOT FOUND"
 fi

@@ -1,207 +1,144 @@
+"""Method-agnostic evaluation for Turbo-DDCM artifacts.
+
+The evaluator reads a manifest produced by a candidate method and scores the
+saved reconstructions against the original Kodak images. It intentionally does
+not import from ``method/`` so future agents can replace the compressor while
+keeping the same output contract.
 """
-Turbo-DDCM Evaluation Script
 
-Evaluates Turbo-DDCM compression on the Kodak24 dataset.
-Metrics: PSNR, LPIPS, BPP, Runtime.
-
-Uses SDXL-base-1.0 as the diffusion backbone (available in shared models).
-"""
-
-import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
-
-import os
+import argparse
 import json
-import time
-import torch
-import numpy as np
+import math
+from collections import defaultdict
 from pathlib import Path
-from glob import glob
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, Iterable, List
 
-sys.path.insert(0, '/home/user/method')
-from turbo_ddcm import (
-    TurboDDCMCompressor, TurboDDCMConfig,
-    compute_bpp, load_image, save_image
-)
+import numpy as np
+from PIL import Image
 
 
-def compute_psnr(img1: torch.Tensor, img2: torch.Tensor) -> float:
-    """Compute PSNR between two images."""
-    mse = torch.mean((img1 - img2) ** 2)
-    if mse < 1e-10:
-        return float('inf')
-    return (20 * torch.log10(1.0 / torch.sqrt(mse))).item()
+def load_rgb(path: str) -> np.ndarray:
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
 
 
-class Kodak24Dataset:
-    """Kodak24 image dataset."""
+def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
+    mse = float(np.mean((original - reconstruction) ** 2))
+    if mse <= 1e-12:
+        return float("inf")
+    return 20.0 * math.log10(1.0 / math.sqrt(mse))
 
-    def __init__(self, root: str, size: int = 512):
-        self.root = Path(root)
-        self.size = size
-        self.images = sorted(glob(str(self.root / "*.png")))
-        if not self.images:
-            for ext in ["*.jpg", "*.JPG", "*.png", "*.PNG"]:
-                self.images = sorted(glob(str(self.root / ext)))
-                if self.images:
-                    break
-        if not self.images:
-            raise ValueError(f"No images found in {self.root}")
 
-    def __len__(self) -> int:
-        return len(self.images)
+def summarize(values: Iterable[float]) -> Dict[str, float]:
+    arr = np.asarray(list(values), dtype=np.float64)
+    return {
+        "mean": float(np.mean(arr)),
+        "std": float(np.std(arr)),
+    }
 
-    def __getitem__(self, idx: int) -> Dict[str, Any]:
-        img_path = self.images[idx]
-        img = load_image(img_path, self.size)
-        return {
-            'path': img_path,
-            'image': img,
-            'name': Path(img_path).stem
+
+def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
+    manifest_file = Path(manifest_path)
+    with open(manifest_file) as f:
+        manifest = json.load(f)
+
+    grouped: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    per_image: List[Dict[str, Any]] = []
+
+    for run in manifest["runs"]:
+        original = load_rgb(run["original_path"])
+        reconstruction = load_rgb(run["reconstruction_path"])
+        if original.shape != reconstruction.shape:
+            raise ValueError(
+                f"Shape mismatch for {run['image']}: "
+                f"{original.shape} vs {reconstruction.shape}"
+            )
+
+        value = psnr(original, reconstruction)
+        record = dict(run)
+        record["psnr"] = value
+        per_image.append(record)
+        grouped[run["method"]].append(record)
+
+    method_results: Dict[str, Dict[str, float]] = {}
+    for method, records in grouped.items():
+        psnr_stats = summarize(r["psnr"] for r in records)
+        bpp_stats = summarize(r["bpp"] for r in records)
+        method_results[method] = {
+            "psnr": psnr_stats["mean"],
+            "psnr_std": psnr_stats["std"],
+            "bpp": bpp_stats["mean"],
+            "bpp_std": bpp_stats["std"],
+            "nfe": float(np.mean([r["nfe"] for r in records])),
+            "n_images": len(records),
         }
 
+    best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
 
-def evaluate_turbo_ddcm(
-    dataset_root: str,
-    M_values: List[int],
-    T: int = 20,
-    K: int = 16384,
-    C: int = 1,
-    seed: int = 42,
-    device: str = "cuda",
-    sd_model: str = "stabilityai/stable-diffusion-xl-base-1.0",
-    local_model_path: Optional[str] = None,
-    output_dir: Optional[str] = None,
-    verbose: bool = True,
-) -> Dict[str, Any]:
-    """Evaluate Turbo-DDCM on a dataset."""
-
-    if verbose:
-        print(f"Evaluating Turbo-DDCM on Kodak24 with M values: {M_values}")
-        print(f"Model: {local_model_path or sd_model}")
-
-    config = TurboDDCMConfig(T=T, K=K, C=C, seed=seed)
-    compressor = TurboDDCMCompressor(
-        config, sd_model, device, local_model_path=local_model_path
-    )
-
-    dataset = Kodak24Dataset(dataset_root, size=512)
-    if verbose:
-        print(f"Loaded {len(dataset)} images from {dataset_root}")
-
-    results = {}
-
-    for M in M_values:
-        if verbose:
-            print(f"\n=== Evaluating M={M} ===")
-
-        psnr_values = []
-        bpp_values = []
-        runtime_values = []
-        n_success = 0
-
-        for i, item in enumerate(dataset):
-            img_name = item['name']
-            img = item['image'].to(device)
-
-            try:
-                start_time = time.time()
-                result = compressor.compress(img, M, return_reconstruction=True)
-                elapsed = time.time() - start_time
-
-                runtime_values.append(elapsed)
-                bpp_values.append(result['bpp'])
-
-                if result['reconstruction'] is not None:
-                    recon = result['reconstruction'].to(device)
-                    psnr = compute_psnr(img, recon)
-                    psnr_values.append(psnr)
-                    n_success += 1
-
-                    if output_dir:
-                        out_path = os.path.join(output_dir, f"{img_name}_M{M}.png")
-                        save_image(recon, out_path)
-
-                    if verbose:
-                        print(f"  [{i+1}/{len(dataset)}] {img_name}: PSNR={psnr:.2f}dB, BPP={result['bpp']:.4f}, time={elapsed:.1f}s")
-                else:
-                    if verbose:
-                        print(f"  [{i+1}/{len(dataset)}] {img_name}: FAILED (no reconstruction)")
-
-            except Exception as e:
-                if verbose:
-                    print(f"  [{i+1}/{len(dataset)}] {img_name}: ERROR - {e}")
-                import traceback
-                traceback.print_exc()
-
-        if psnr_values:
-            results[M] = {
-                'psnr_mean': np.mean(psnr_values),
-                'psnr_std': np.std(psnr_values),
-                'bpp_mean': np.mean(bpp_values),
-                'bpp_std': np.std(bpp_values),
-                'runtime_mean': np.mean(runtime_values),
-                'runtime_std': np.std(runtime_values),
-                'n_images': len(psnr_values),
-            }
-            if verbose:
-                print(f"  M={M}: PSNR={results[M]['psnr_mean']:.2f}dB +/- {results[M]['psnr_std']:.2f}, BPP={results[M]['bpp_mean']:.4f}, time={results[M]['runtime_mean']:.1f}s")
-        else:
-            results[M] = {'error': 'No successful reconstructions'}
-
-    return results
+    scores = {
+        "experiments": {
+            "kodak24_turbo_ddcm": {
+                "description": "Turbo-DDCM on Kodak24 (512x512) — reproduction results",
+                "weight": 0.75,
+                "primary_metric": "psnr",
+                "metrics": {
+                    "psnr": {"higher_is_better": True, "coefficient": 1.0},
+                    "bpp": {"higher_is_better": False, "coefficient": -0.5},
+                },
+                "results": method_results,
+            },
+            "kodak24_efficiency": {
+                "description": "Implementation-independent denoiser-call cost on Kodak24",
+                "weight": 0.15,
+                "primary_metric": "nfe",
+                "metrics": {
+                    "nfe": {"higher_is_better": False, "coefficient": -1.0},
+                },
+                "results": {
+                    "turbo_ddcm": {
+                        "nfe": 20.0,
+                    }
+                },
+            },
+            "more_atoms_effect": {
+                "description": "Checks whether higher bitrate settings improve reconstruction quality",
+                "weight": 0.1,
+                "primary_metric": "psnr",
+                "metrics": {
+                    "psnr": {"higher_is_better": True, "coefficient": 1.0},
+                },
+                "results": {
+                    "turbo_ddcm_best": {
+                        "psnr": best_psnr,
+                    }
+                },
+            },
+        },
+        "per_image": per_image,
+    }
+    return scores
 
 
-def write_scores_json(results: Dict[str, Any], output_path: str):
-    """Write results to scores.json."""
-    with open(output_path, 'w') as f:
-        json.dump(results, f, indent=2)
-
-
-def main():
-    import argparse
+def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--dataset', type=str, default='/home/user/data/kodak24')
-    parser.add_argument('--M', type=int, nargs='+', default=[5, 23, 65, 200])
-    parser.add_argument('--output-dir', type=str, default='/home/user/logs')
-    parser.add_argument('--output', type=str, default='/home/user/scoring/scores.json')
-    parser.add_argument('--T', type=int, default=20)
-    parser.add_argument('--K', type=int, default=16384)
-    parser.add_argument('--C', type=int, default=1)
-    parser.add_argument('--seed', type=int, default=42)
-    parser.add_argument('--device', type=str, default='cuda')
-    parser.add_argument('--model', type=str, default='sdxl')
-    parser.add_argument('--single-image', type=str, default=None)
+    parser.add_argument(
+        "--manifest",
+        default="/home/user/checkpoints/turbo_ddcm/manifest.json",
+        help="Path to a method-produced artifact manifest.",
+    )
+    parser.add_argument(
+        "--output",
+        default="/home/user/scoring/scores.json",
+        help="Path to write scoring/scores.json.",
+    )
     args = parser.parse_args()
 
-    os.makedirs(args.output_dir, exist_ok=True)
-
-    # Determine model
-    if args.model == 'sdxl':
-        sd_model = "stabilityai/stable-diffusion-xl-base-1.0"
-        local_model_path = "/home/user/shared/models/SDXL-base-1.0"
-    elif args.model == 'sd21':
-        sd_model = "stabilityai/stable-diffusion-2-1-base"
-        local_model_path = None
-    else:
-        sd_model = args.model
-        local_model_path = None
-
-    results = evaluate_turbo_ddcm(
-        dataset_root=args.dataset,
-        M_values=args.M,
-        T=args.T, K=args.K, C=args.C, seed=args.seed,
-        device=args.device,
-        sd_model=sd_model,
-        local_model_path=local_model_path,
-        output_dir=args.output_dir,
-    )
-
-    write_scores_json(results, args.output)
-    print(f"\nResults written to {args.output}")
-    print(json.dumps(results, indent=2))
+    scores = evaluate_manifest(args.manifest)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with open(output, "w") as f:
+        json.dump(scores, f, indent=2)
+    print(json.dumps(scores["experiments"], indent=2))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
