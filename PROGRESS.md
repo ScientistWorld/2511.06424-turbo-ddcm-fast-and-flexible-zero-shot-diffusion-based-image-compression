@@ -58,6 +58,8 @@ Continuation audit on 2026-05-17 found that the previous code normalized each Ga
 
 The corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts in `checkpoints/turbo_ddcm/manifest.json` and refreshed `scoring/scores.json`. The aggregate PSNR/BPP/NFE values match the validated corrected-transition sweep above, and `python3 validate.py --compare` passes. A follow-up audit found that the new `uv --system` setup path was not exercised by that run, so `environment/container.def` now installs `uv` explicitly and the next submitted job is a CPU-only setup/evaluation smoke test.
 
+CPU job `c84c6a8c-eef` completed the packaging/evaluation smoke test with exit code `0`. The container build installed Python 3.12 and `uv`, `setup.sh` installed the required Python packages through `uv pip install --system`, and the job imported `torch 2.5.1+cu121`, `numpy 2.4.4`, `diffusers 0.30.3`, and `transformers 4.46.3` inside the container. It then ran standalone `scripts/evaluate.sh` and `python3 validate.py --compare`; all scoring and structure checks passed. This closes the packaging issue found during continuation audit and keeps the workspace at `majority`.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
@@ -86,6 +88,7 @@ The corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts in `che
 - Job `6bd2278e-f00` completed the full corrected-transition sweep and refreshed `scoring/scores.json` with the repaired algorithm's results.
 - Continuation audit found and fixed a paper-fidelity issue: codebook atoms were unit-normalized before top-M thresholding, while the paper specifies i.i.d. Gaussian atoms and relies on high-dimensional norm concentration.
 - Continuation audit found that `setup.sh` required `uv` but `container.def` did not install it explicitly; this has been fixed and is being smoke-tested without using GPU budget.
+- CPU job `c84c6a8c-eef` verified the explicit `uv` install, setup overlay, standalone evaluation, and validation path inside the container.
 
 ## Deviations from Paper
 

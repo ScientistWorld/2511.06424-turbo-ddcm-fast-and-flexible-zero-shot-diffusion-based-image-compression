@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 test: true
 milestone: majority
-notes: "CPU-only smoke test for the fixed container/setup path and standalone evaluation against the completed corrected Gaussian-codebook manifest."
+notes: "Restored majority after auditing and fixing the Turbo-DDCM reproduction; full Kodak24 sweep, standalone evaluation, validation, and container/setup smoke test all pass."
