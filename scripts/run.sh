@@ -20,7 +20,7 @@ rm -rf /home/user/checkpoints/turbo_ddcm_smoke
 
 bash scripts/method.sh \
     --output-dir /home/user/checkpoints/turbo_ddcm_smoke \
-    --M 23 65 200 \
+    --M 23 200 \
     --max-images 1
 
 bash scripts/evaluate.sh \

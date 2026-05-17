@@ -6,12 +6,14 @@
 - Kodak24 images are available in `data/kodak24`.
 - SDXL Base 1.0 is available through `data/downloads/models/SDXL-base-1.0` on this node, with `scripts/download.sh` containing the corresponding Hugging Face fetch for fresh clones.
 - The method code now implements the recognizable Turbo-DDCM computation: reproducible Gaussian codebooks, Eq. 13 signed top-M thresholding on the full latent residual, normalized multi-atom noise, Eq. 15 BPP accounting, canonical combination ranks, and decoder-only final steps.
+- The compression artifact path now scores a real decoder output: encoder and decoder share deterministic initial noise, the decoder regenerates atoms from transmitted indices, and reconstruction is produced from the emitted bitstream rather than the encoder's internal latent.
+- The Gaussian codebook is streamed in deterministic chunks, so the method still searches the full `K=16384` dictionary without materializing all atoms for every diffusion step.
 - `eval/` is method-agnostic and scores saved reconstruction artifacts rather than importing or rerunning `method/`.
 - `python3 validate.py --compare` passes before job submission.
 
 ## Results Achieved
 
-No corrected GPU run has completed yet. The next submitted job is a one-image smoke test for `M=23,65,200` to establish `method_runs` and check whether PSNR increases with bitrate.
+No corrected GPU run has completed yet. The next submitted job is a one-image smoke test for `M=23,200` to establish `method_runs` and check whether PSNR increases with bitrate.
 
 ## What Remains
 
@@ -25,6 +27,7 @@ No corrected GPU run has completed yet. The next submitted job is a one-image sm
 - The previous implementation computed `N` for BPP but still transmitted all denoising steps.
 - The previous evaluator imported `method/`, violating the separation rule.
 - The previous SDXL latent scaling was inverted, likely causing the flat low-PSNR curve.
+- A second audit found two additional integrity problems and fixed them before submission: initial encoder/decoder noise was not shared, and the scored reconstruction did not exercise the decoder's bitstream path.
 
 ## Deviations from Paper
 

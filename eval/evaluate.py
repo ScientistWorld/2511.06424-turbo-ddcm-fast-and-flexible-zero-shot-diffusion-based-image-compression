@@ -73,6 +73,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         }
 
     best_psnr = max((v["psnr"] for v in method_results.values()), default=float("nan"))
+    mean_nfe = float(np.mean([v["nfe"] for v in method_results.values()])) if method_results else float("nan")
 
     scores = {
         "experiments": {
@@ -95,7 +96,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
                 },
                 "results": {
                     "turbo_ddcm": {
-                        "nfe": 20.0,
+                        "nfe": mean_nfe,
                     }
                 },
             },
