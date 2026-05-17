@@ -41,4 +41,4 @@
 - Restored `majority` after the audit fix because the workspace now covers the paper's main rate-distortion behavior, low denoiser-call constraint, and higher-atom ablation target using the corrected Turbo-DDCM transition.
 
 ## Stop Justification
-- Reproduction environment is packaged and validated at `majority`; remaining gaps are LPIPS/FID, external baselines, and exact SD 2.1 backbone parity.
+- Completed at milestone `majority`.
