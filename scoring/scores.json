@@ -1,7 +1,7 @@
 {
   "experiments": {
-    "kodak24_turbo_ddcm": {
-      "description": "Turbo-DDCM on Kodak24 (512x512) \u2014 reproduction results",
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on Kodak24 (512x512) \u2014 reproduction results",
       "weight": 0.75,
       "primary_metric": "psnr",
       "metrics": {

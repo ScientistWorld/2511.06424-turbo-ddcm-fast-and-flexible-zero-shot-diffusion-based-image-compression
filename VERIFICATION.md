@@ -2,28 +2,28 @@
 
 ## Initial Assessment
 
-The workspace claimed `majority` and that claim was broadly justified. The method artifacts cover the full Kodak24 three-rate sweep, `scoring/scores.json` includes the main rate-distortion curve plus NFE and bitrate constraints, and the train/test split artifacts are present and structurally valid. `python3 validate.py --compare` passed before and after the verification edits.
+The workspace contained a functioning reproduction of the paper's base compression algorithm on Kodak24, with completed artifacts and passing validation. The previously claimed `majority` milestone was not justified: the implemented and scored work covers the central rate-distortion/efficiency claim, but not the paper's priority-aware variant, distortion-control variant, perceptual metrics, DIV2K results, or external baselines.
 
 ## Issues Found
 
-- **Minor:** Files intended for from-scratch agents contained paper-method details that could leak the solution direction.
-- **Minor:** The evaluator's NFE path was tied to the reproduced schedule fields unless a method used the same metadata shape.
-- **Cosmetic:** A throwaway `test_torch.py` file was tracked at the workspace root.
-- **Residual:** Pre-existing system-managed root artifacts (`README.md`, `manifest.json`, and deleted `trajectory/` logs) remain dirty in git status but were not part of the gym surface and were not modified by this verification.
+- **Critical:** `majority` over-claimed the reproduced scope. The available results support `core_claim_plus`, not most of the paper.
+- **Minor:** The main experiment key and a few public scoring descriptions used the paper method name, which leaked solution identity into otherwise method-agnostic scoring guidance.
+- **Minor:** A generated root `__pycache__` directory was present.
 
 ## Fixes Applied
 
-- Rewrote `briefing/problem.md`, `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` to describe the task, scoring, constraints, and research direction without exposing the paper's algorithm.
-- Renamed the public bitrate-scaling experiment key from a method-specific label to `bitrate_scale_effect` across reference scores, reproduced scores, train/test scores, and evaluator outputs.
-- Updated full, train, and test evaluators to accept an explicit generic `nfe` value and to use method-neutral public descriptions, while preserving fallback support for the existing manifest fields.
-- Moved the root throwaway test file to `tmp/test_torch.py`.
-- Verified `scripts/download.sh` URLs, checked there are no committed `shared/` references in method/eval/baseline/scripts/data, and reran `python3 validate.py --compare`.
+- Kept `MILESTONES.md` and `action.yaml` at `core_claim_plus` and documented why `majority` was downgraded.
+- Renamed the main scored experiment to `kodak24_low_bitrate_compression` across `eval/`, `method/`, `reference.json`, `scores.json`, train/test scores, and scoring documentation.
+- Reworded evaluator/scoring descriptions to describe the compression task rather than the paper method.
+- Removed the generated root `__pycache__` directory.
+- Verified the download URLs used by `scripts/download.sh` return HTTP 200 responses for the HuggingFace model index and Kodak image files.
+- Ran `python3 validate.py --compare`; validation passes after the edits.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym in both improve and from-scratch modes. The public problem and evaluation materials are now method-agnostic, evaluation reads method outputs rather than regenerating experiments, train/test scoring is wired correctly, and the scoring rubric captures both reconstruction quality and resource/bitrate constraints. The main limitation is that the reproduction uses an SDXL backbone substitute and omits LPIPS/FID, so `majority` is the appropriate milestone rather than `near_complete`.
+The workspace is ready for gym use at the corrected milestone. Improve-mode agents can build on the implemented paper method and completed Kodak24 artifacts. From-scratch agents can use the problem definition, data, and evaluator without importing or depending on `method/`. The main limitation is scope: this is a solid core-claim gym, not a majority reproduction of every reported paper result.
 
-- Milestone: majority
+- Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: medium
-- Key limitation: SDXL backbone substitute and PSNR/BPP/NFE-only scoring
+- Key limitation: base Kodak24 PSNR/BPP/NFE reproduction only; paper variants, perceptual metrics, DIV2K, and external baselines are not reproduced.

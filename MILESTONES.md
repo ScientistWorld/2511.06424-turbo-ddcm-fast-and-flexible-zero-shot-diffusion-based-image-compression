@@ -36,5 +36,11 @@
 - Corrected the reported milestone from `majority` to `core_claim_plus` to avoid over-claiming beyond the reproduced core rate-distortion/efficiency evidence.
 - Patched `eval/evaluate.py` to accept generic compressed-size metadata and compute the bitrate-scale check from the evaluated curve instead of hard-coded method names; a CPU container smoke job is being submitted.
 
+### [2026-05-17 09:48] - core_claim_plus
+- Completed final verification of the packaged gym after the milestone correction.
+- Verified the declared download URLs return HTTP 200 responses, `python3 validate.py --compare` passes, and train/test method keys remain synchronized.
+- Neutralized the main experiment key and descriptions so public scoring guidance stays method-agnostic while preserving the paper-method result identifiers for reference comparison.
+- Removed a generated root `__pycache__` directory and wrote `VERIFICATION.md`.
+
 ## Stop Justification
-- Not stopped; submitting a CPU verification job for the evaluator patch.
+- Final verification complete. The workspace is usable as a gym for the reproduced base low-bitrate compression claim, but the previous `majority` milestone was too high because several paper variants, perceptual metrics, alternate datasets, and external baselines remain unreproduced.

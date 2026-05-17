@@ -18,8 +18,8 @@
     "/home/user/checkpoints/turbo_ddcm/manifest.json"
   ],
   "experiments": {
-    "kodak24_turbo_ddcm": {
-      "description": "Turbo-DDCM on the held-out Kodak24 test slice",
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on the held-out Kodak24 test slice",
       "slice": "test",
       "weight": 0.75,
       "primary_metric": "psnr",
@@ -765,7 +765,7 @@
     "kodak24_efficiency": [
       "turbo_ddcm"
     ],
-    "kodak24_turbo_ddcm": [
+    "kodak24_low_bitrate_compression": [
       "turbo_ddcm_M200",
       "turbo_ddcm_M23",
       "turbo_ddcm_M65"

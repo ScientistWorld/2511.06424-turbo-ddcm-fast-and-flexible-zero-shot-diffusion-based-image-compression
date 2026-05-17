@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim_plus
-notes: "CPU smoke test: rerun standalone evaluation and validation after making the main evaluator more method-agnostic and correcting the reported milestone."
+notes: "Final verification complete: workspace is gym-ready for the corrected core_claim_plus scope; majority overclaim documented."

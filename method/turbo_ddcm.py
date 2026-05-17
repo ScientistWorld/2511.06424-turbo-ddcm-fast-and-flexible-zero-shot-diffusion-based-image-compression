@@ -621,7 +621,7 @@ def run_dataset(
         runs = list(existing_manifest.get("runs", []))
 
     manifest = {
-        "experiment": "kodak24_turbo_ddcm",
+        "experiment": "kodak24_low_bitrate_compression",
         "dataset_root": dataset_root,
         "runs": runs,
     }

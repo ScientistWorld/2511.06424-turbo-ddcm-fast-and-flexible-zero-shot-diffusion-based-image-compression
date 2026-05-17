@@ -66,6 +66,8 @@ Final verification on 2026-05-17 kept the workspace at `majority`. The verifier 
 
 Follow-up audit on 2026-05-17 corrected the milestone to `core_claim_plus`. The implementation and results support the base Turbo-DDCM claim over a full Kodak24 three-rate sweep with BPP/NFE constraints, but the workspace does not reproduce the paper's priority-aware variant, distortion-control variant, perceptual metrics, DIV2K results, or external baselines. The main evaluator was patched to accept generic `bitstream_path`, `compressed_bits`, or `compressed_bytes` metadata and to compute the bitrate-scale effect from the evaluated curve rather than hard-coded Turbo-DDCM method names. A CPU container job is being submitted to rerun standalone evaluation and validation with this patch.
 
+Final verification on 2026-05-17 confirmed the corrected `core_claim_plus` milestone. The checked download URLs returned HTTP 200, `python3 validate.py --compare` passes, train/test method keys are synchronized, and the main scored experiment key was renamed to a method-neutral identifier. No additional GPU work was needed.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.

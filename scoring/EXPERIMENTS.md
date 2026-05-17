@@ -1,6 +1,6 @@
 # Experiment Overview
 
-## kodak24_turbo_ddcm
+## kodak24_low_bitrate_compression
 
 Measures rate-distortion performance on natural images at several low-bitrate
 settings. A useful method should obtain higher PSNR as bitrate increases while

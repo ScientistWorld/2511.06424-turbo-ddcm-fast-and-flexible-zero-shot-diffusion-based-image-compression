@@ -18,8 +18,8 @@
     "/home/user/checkpoints/turbo_ddcm/manifest.json"
   ],
   "experiments": {
-    "kodak24_turbo_ddcm": {
-      "description": "Turbo-DDCM on the visible Kodak24 train slice",
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on the visible Kodak24 train slice",
       "slice": "train",
       "weight": 0.75,
       "primary_metric": "psnr",

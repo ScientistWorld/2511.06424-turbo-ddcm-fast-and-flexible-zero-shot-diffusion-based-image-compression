@@ -35,7 +35,7 @@ def measured_bpp(run: Dict[str, Any], num_pixels: int) -> float:
     """Recompute bitrate from transmitted metadata.
 
     Candidate methods should provide an explicit bitstream size when possible.
-    Turbo-DDCM artifacts may instead expose the paper's schedule/protocol
+    Structured compression artifacts may instead expose schedule/protocol
     fields, from which this scorer recomputes the theoretical bit count. The
     scorer does not trust manifest-reported ``bpp`` because bitrate is a
     constraint metric that future methods might otherwise underreport.
@@ -157,7 +157,7 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
 
     scores = {
         "experiments": {
-            "kodak24_turbo_ddcm": {
+            "kodak24_low_bitrate_compression": {
                 "description": "Low-bitrate image compression on Kodak24 (512x512) — reproduction results",
                 "weight": 0.75,
                 "primary_metric": "psnr",

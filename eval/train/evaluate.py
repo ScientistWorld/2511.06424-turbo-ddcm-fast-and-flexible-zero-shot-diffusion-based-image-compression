@@ -307,7 +307,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
         "slice_images": sorted(SLICE_IMAGES),
         "manifests": manifests,
         "experiments": {
-            "kodak24_turbo_ddcm": {
+            "kodak24_low_bitrate_compression": {
                 "description": "Low-bitrate image compression on the visible Kodak24 train slice",
                 "slice": SLICE_NAME,
                 "weight": 0.75,

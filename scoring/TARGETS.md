@@ -1,6 +1,6 @@
 # Evaluation Targets
 
-## kodak24_turbo_ddcm
+## kodak24_low_bitrate_compression
 
 Primary rate-distortion target on Kodak24 at 512 by 512 resolution. The scorer
 reports reconstruction PSNR, actual BPP, and BPP variation for each tested
