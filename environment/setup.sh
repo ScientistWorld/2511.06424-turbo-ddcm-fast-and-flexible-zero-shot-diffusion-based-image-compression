@@ -66,12 +66,15 @@ echo "Pre-installing PyTorch CUDA 12.1 to /home/user/pkgs..."
     torch==2.5.1+cu121 torchvision==0.20.1+cu121 2>&1 | tail -5
 
 echo "Pre-installing other dependencies..."
-# Upgrade tokenizers first (required by transformers 4.46.x but old 5.x has older version)
+# CRITICAL: Remove old installations first to avoid version conflicts.
+# transformers 4.46.x + diffusers 0.30.x + tokenizers 0.22.x are compatible with torch 2.5.1.
+# transformers 5.x requires torch 2.6+ (uses AuxRequest from flex_attention).
+# diffusers 0.37.x imports Dinov2WithRegistersConfig which isn't in transformers 4.46.x.
+# Use --upgrade to ensure old versions are replaced.
 "$pycmd" -m pip install --target "$PKG_DIR" --no-cache-dir --upgrade \
-    "tokenizers>=0.22.0,<0.23.0" 2>&1 | tail -3
-# Then install transformers 4.46.x (compatible with torch 2.5.1) and others
-"$pycmd" -m pip install --target "$PKG_DIR" --no-cache-dir --upgrade \
-    "transformers>=4.46,<4.47" diffusers accelerate scipy pillow 2>&1 | tail -5
+    "transformers>=4.46,<4.47" \
+    "diffusers>=0.30.0,<0.31.0" \
+    accelerate scipy pillow 2>&1 | tail -5
 
 echo "Pre-installation complete."
 du -sh "$PKG_DIR" 2>/dev/null
