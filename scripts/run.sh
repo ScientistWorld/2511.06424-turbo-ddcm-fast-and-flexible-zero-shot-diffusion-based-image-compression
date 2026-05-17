@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full Kodak24 Turbo-DDCM reproduction job.
+# Turbo-DDCM corrected-transition smoke job.
 set -euo pipefail
 
 cd /home/user
@@ -7,7 +7,7 @@ cd /home/user
 export LD_LIBRARY_PATH="/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH"
 export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method:/home/user/eval:$PYTHONPATH
 
-echo "=== Turbo-DDCM full Kodak24 reproduction job ==="
+echo "=== Turbo-DDCM corrected-transition smoke job ==="
 date
 python3 - <<'PY'
 import torch
@@ -16,6 +16,12 @@ if torch.cuda.is_available():
     print("gpu", torch.cuda.get_device_name(0))
 PY
 
-bash scripts/reproduce.sh
-python3 validate.py --compare
+rm -rf /home/user/checkpoints/turbo_ddcm_ddpm_smoke
+bash scripts/method.sh \
+    --output-dir /home/user/checkpoints/turbo_ddcm_ddpm_smoke \
+    --max-images 1 \
+    --M 23 200
+bash scripts/evaluate.sh \
+    --manifest /home/user/checkpoints/turbo_ddcm_ddpm_smoke/manifest.json \
+    --output /home/user/tmp/turbo_ddcm_ddpm_smoke_scores.json
 date

@@ -9,6 +9,7 @@
 - The compression artifact path now scores a real decoder output: encoder and decoder share deterministic initial noise, the decoder regenerates atoms from transmitted indices, and reconstruction is produced from the emitted bitstream rather than the encoder's internal latent.
 - The Gaussian codebook is streamed in deterministic chunks, so the method still searches the full `K=16384` dictionary without materializing all atoms for every diffusion step.
 - `eval/` is method-agnostic and scores saved reconstruction artifacts rather than importing or rerunning `method/`.
+- The evaluator recomputes BPP and round-trip NFE from each artifact's declared protocol fields instead of trusting method-reported constraint values.
 - `python3 validate.py --compare` passes before job submission.
 
 ## Results Achieved
@@ -39,11 +40,14 @@ GPU job `e740078c-e7e` resumed only the missing `M=200` images and completed the
 
 This completes every experiment currently listed in `scoring/reference.json`: the main Kodak24 rate-distortion curve, the NFE efficiency constraint, and the higher-atom ablation target. `python3 validate.py --compare` passes on the completed `scoring/scores.json`.
 
+Continuation audit on 2026-05-17 found and fixed a packaging issue where `scripts/evaluate.sh` defaulted to a stale manifest path. The script now evaluates the packaged full Kodak24 sweep by default when no fresh `checkpoints/turbo_ddcm/manifest.json` exists. The same audit also tightened scoring honesty: BPP and round-trip NFE are recomputed by `eval/` from protocol metadata, and the NFE reference was clarified to use the same round-trip definition.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
 - Add external codec/DDCM baselines if pursuing a broader comparison suite. The gym already exposes the same artifact interface future methods can target.
 - Exact SD 2.1 Base reproduction remains unavailable in this workspace, so the packaged reproduction uses SDXL Base 1.0 as the open latent diffusion backbone.
+- The corrected coded reverse transition now uses the DDPM/DDCM posterior-mean form from the paper, but it still needs GPU validation before the prior full-sweep milestone can be restored.
 
 ## Issues Encountered
 
@@ -60,6 +64,8 @@ This completes every experiment currently listed in `scoring/reference.json`: th
 - Job `bce3aab0-d22` was an infrastructure/runtime failure before artifacts were created; it did not change the milestone.
 - Job `731d45d4-873` confirmed that incremental manifests work and left a usable partial full-sweep result despite another orphaned actor.
 - Job `e740078c-e7e` completed the missing resumed artifacts and validated the full Kodak24 sweep.
+- Continuation audit found that standalone `scripts/evaluate.sh` failed on the packaged workspace because the default manifest path did not point at the completed full sweep; this has been fixed.
+- Continuation audit found that the evaluator trusted manifest-reported BPP and NFE; this has been fixed by recomputing both constraint metrics from protocol metadata.
 
 ## Deviations from Paper
 
@@ -68,3 +74,4 @@ This completes every experiment currently listed in `scoring/reference.json`: th
 | Diffusion model | SD 2.1 Base for Kodak24 | SDXL Base 1.0 | SD 2.1 access was unavailable in this workspace; SDXL is an open latent diffusion backbone with the same VAE/UNet structure. |
 | Evaluation metrics | PSNR, LPIPS, FID, runtime | PSNR, BPP, NFE | NFE is used instead of wall-clock for portable scoring; LPIPS/FID remain future extensions. |
 | Scale | Full Kodak24 sweep | Full Kodak24 three-rate sweep | The packaged run now covers all 24 Kodak images at the three paper bitrate settings. |
+| Reverse transition | DDPM-style reverse update with selected noise, plus decoder-only DDIM tail | Updated to use the paper-aligned posterior-mean update for coded steps, with DDIM only for the untransmitted tail | This correction is pending GPU validation. |

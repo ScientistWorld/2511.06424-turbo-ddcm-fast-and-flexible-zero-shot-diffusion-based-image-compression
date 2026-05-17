@@ -8,7 +8,8 @@ settings while improving reconstruction fidelity as more bits are allocated.
 ## kodak24_efficiency
 
 Checks whether the system reaches the low denoiser-call regime that motivates
-the paper's practical speed claim.
+the paper's practical speed claim, including both compression-side atom
+selection calls and decompression-side sampler calls.
 
 ## more_atoms_effect
 

@@ -16,6 +16,20 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+if [[ ! -f "$MANIFEST" && "$MANIFEST" == "/home/user/checkpoints/turbo_ddcm/manifest.json" ]]; then
+    # The packaged full Kodak24 sweep is stored here. A fresh reproduce run
+    # writes checkpoints/turbo_ddcm/manifest.json, which remains preferred.
+    if [[ -f "/home/user/checkpoints/turbo_ddcm_full/manifest.json" ]]; then
+        MANIFEST="/home/user/checkpoints/turbo_ddcm_full/manifest.json"
+    fi
+fi
+
+if [[ ! -f "$MANIFEST" ]]; then
+    echo "Manifest not found: $MANIFEST" >&2
+    echo "Run scripts/method.sh first or pass --manifest /path/to/manifest.json" >&2
+    exit 1
+fi
+
 export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/eval:$PYTHONPATH
 
 python3 /home/user/eval/evaluate.py \

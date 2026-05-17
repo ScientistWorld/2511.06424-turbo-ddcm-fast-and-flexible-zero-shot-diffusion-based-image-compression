@@ -31,6 +31,38 @@ def psnr(original: np.ndarray, reconstruction: np.ndarray) -> float:
     return 20.0 * math.log10(1.0 / math.sqrt(mse))
 
 
+def turbo_ddcm_bpp(run: Dict[str, Any], num_pixels: int) -> float:
+    """Recompute Turbo-DDCM BPP from transmitted metadata.
+
+    Candidate methods must declare the protocol parameters they used. The
+    scorer does not trust manifest-reported BPP because bitrate is a constraint
+    metric that future methods might otherwise underreport.
+    """
+    required = ["T", "K", "M", "C", "N"]
+    missing = [field for field in required if field not in run]
+    if missing:
+        raise ValueError(f"Cannot recompute BPP for {run.get('image')}: missing {missing}")
+    effective_steps = int(run["T"]) - int(run["N"]) - 1
+    if effective_steps <= 0:
+        return 0.0
+    bits_per_step = math.ceil(math.log2(math.comb(int(run["K"]), int(run["M"])))) + int(run["M"]) * int(run["C"])
+    return effective_steps * bits_per_step / num_pixels
+
+
+def turbo_ddcm_roundtrip_nfe(run: Dict[str, Any]) -> int:
+    """Compute round-trip denoiser calls from the declared protocol.
+
+    Encoding selects atoms for the transmitted steps; decoding runs the full
+    T-step sampler, including the final untransmitted DDIM tail. This matches
+    the paper's round-trip NFE comparison better than trusting a manifest field.
+    """
+    required = ["T", "N"]
+    missing = [field for field in required if field not in run]
+    if missing:
+        raise ValueError(f"Cannot recompute NFE for {run.get('image')}: missing {missing}")
+    return max(0, int(run["T"]) - int(run["N"]) - 1) + int(run["T"])
+
+
 def summarize(values: Iterable[float]) -> Dict[str, float]:
     arr = np.asarray(list(values), dtype=np.float64)
     return {
@@ -58,6 +90,8 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
             )
 
         value = psnr(original, reconstruction)
+        bpp_value = turbo_ddcm_bpp(run, original.shape[0] * original.shape[1])
+        nfe_value = turbo_ddcm_roundtrip_nfe(run)
         keep_fields = [
             "method",
             "image",
@@ -74,6 +108,8 @@ def evaluate_manifest(manifest_path: str) -> Dict[str, Any]:
         ]
         record = {field: run[field] for field in keep_fields if field in run}
         record["psnr"] = value
+        record["bpp"] = bpp_value
+        record["nfe"] = nfe_value
         per_image.append(record)
         grouped[run["method"]].append(record)
 

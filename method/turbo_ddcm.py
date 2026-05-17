@@ -384,21 +384,40 @@ class TurboDDCMCompressor:
     ) -> torch.Tensor:
         """Reverse transition on the selected coarse schedule.
 
-        Turbo-DDCM transmits a codebook approximation to the stochastic noise
-        component for coded steps. For the final untransmitted tail, fall back
-        to the model-implied DDIM noise.
+        For coded Turbo-DDCM steps, use the DDCM/DDPM posterior-mean update
+        from Eqs. 3 and 11 of the paper, replacing the stochastic Gaussian
+        sample with the transmitted multi-atom codebook noise. For the final
+        untransmitted tail, fall back to deterministic DDIM sampling.
         """
         x_t_f32 = x_t.float()
         x0_pred_f32 = x0_pred.float()
-        alpha_t = self._scheduler.alphas_cumprod[timestep].to(self.device, dtype=torch.float32)
+        alpha_bar_t = self._scheduler.alphas_cumprod[timestep].to(self.device, dtype=torch.float32)
         if prev_timestep <= 0:
-            alpha_prev = torch.tensor(1.0, device=self.device, dtype=torch.float32)
+            alpha_bar_prev = torch.tensor(1.0, device=self.device, dtype=torch.float32)
         else:
-            alpha_prev = self._scheduler.alphas_cumprod[prev_timestep].to(self.device, dtype=torch.float32)
+            alpha_bar_prev = self._scheduler.alphas_cumprod[prev_timestep].to(self.device, dtype=torch.float32)
 
-        eps_pred = (x_t_f32 - alpha_t.sqrt() * x0_pred_f32) / (1.0 - alpha_t).sqrt().clamp(min=1e-8)
-        noise_component = eps_pred if z_star is None else z_star.to(device=self.device, dtype=torch.float32)
-        x_prev = alpha_prev.sqrt() * x0_pred_f32 + (1.0 - alpha_prev).sqrt() * noise_component
+        eps_pred = (x_t_f32 - alpha_bar_t.sqrt() * x0_pred_f32) / (1.0 - alpha_bar_t).sqrt().clamp(min=1e-8)
+        if z_star is None:
+            x_prev = alpha_bar_prev.sqrt() * x0_pred_f32 + (1.0 - alpha_bar_prev).sqrt() * eps_pred
+        else:
+            alpha_step = (alpha_bar_t / alpha_bar_prev.clamp(min=1e-8)).clamp(max=1.0)
+            mean_x0_coeff = (
+                alpha_bar_prev.sqrt()
+                * (1.0 - alpha_step)
+                / (1.0 - alpha_bar_t).clamp(min=1e-8)
+            )
+            mean_xt_coeff = (
+                alpha_step.sqrt()
+                * (1.0 - alpha_bar_prev)
+                / (1.0 - alpha_bar_t).clamp(min=1e-8)
+            )
+            sigma_step = (1.0 - alpha_step).sqrt()
+            x_prev = (
+                mean_x0_coeff * x0_pred_f32
+                + mean_xt_coeff * x_t_f32
+                + sigma_step * z_star.to(device=self.device, dtype=torch.float32)
+            )
         if not torch.isfinite(x_prev).all():
             raise FloatingPointError(
                 f"Non-finite latent after reverse step t={timestep}, prev_t={prev_timestep}"

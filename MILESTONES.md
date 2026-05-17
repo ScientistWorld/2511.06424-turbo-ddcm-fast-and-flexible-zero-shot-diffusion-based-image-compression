@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -25,5 +25,10 @@
 - Reproduced the main rate-distortion trend, the low denoiser-call efficiency constraint, and the higher-atom ablation target listed in `scoring/reference.json`.
 - `python3 validate.py --compare` passes.
 
+### [2026-05-17 08:10] - core_claim_plus
+- Continuation audit found that the coded reverse step used a DDIM-style transition rather than the paper's DDCM/DDPM posterior-mean update.
+- Updated coded steps to use the paper-aligned posterior-mean update and kept DDIM only for the final untransmitted tail.
+- Downgraded the active milestone to `core_claim_plus` until the corrected transition is validated by a GPU smoke job.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Continuing with a corrected-transition validation job.

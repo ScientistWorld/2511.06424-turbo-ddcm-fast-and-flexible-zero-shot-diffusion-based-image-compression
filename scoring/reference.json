@@ -15,14 +15,14 @@
       }
     },
     "kodak24_efficiency": {
-      "description": "Implementation-independent denoiser-call cost; Turbo-DDCM uses 20 steps versus hundreds for prior DDCM",
+      "description": "Implementation-independent round-trip denoiser-call cost derived from the paper's 20-step Turbo-DDCM schedule versus hundreds for prior DDCM",
       "weight": 0.15,
       "primary_metric": "nfe",
       "metrics": {
         "nfe": {"higher_is_better": false, "coefficient": -1.0}
       },
       "results": {
-        "turbo_ddcm": {"type": "proposed", "nfe": 20},
+        "turbo_ddcm": {"type": "proposed", "nfe": 37},
         "ddcm": {"type": "baseline", "nfe": 1000}
       }
     },

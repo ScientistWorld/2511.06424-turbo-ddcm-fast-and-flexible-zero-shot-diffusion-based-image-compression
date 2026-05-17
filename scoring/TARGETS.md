@@ -7,9 +7,10 @@ reports PSNR and actual BPP for each tested bitrate setting.
 
 ## kodak24_efficiency
 
-Constraint target for the paper's speed claim, measured with denoiser neural
-function evaluations rather than wall-clock time so scores are portable across
-GPU types.
+Constraint target for the paper's speed claim, measured with round-trip
+denoiser neural function evaluations rather than wall-clock time so scores are
+portable across GPU types. The evaluator recomputes this from the declared
+Turbo-DDCM protocol instead of trusting a method-reported value.
 
 ## more_atoms_effect
 
