@@ -1,6 +1,6 @@
-# Split evaluation is complete.
-action: done
+# CPU-only evaluator completeness smoke test.
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: majority
-notes: "Packaged SDXL fetch to use Hugging Face CLI/Python fallback without local pkgs dependency and removed commented fetch-looking Kodak check."
+notes: "Rerun patched scripts/evaluate.sh and validate.py --compare inside the packaged container after adding bpp_std, psnr_per_nfe, psnr_gain, and bpp_gain to reproduced scores."
