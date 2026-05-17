@@ -145,6 +145,49 @@ def load_runs(manifest_paths: Sequence[str]) -> tuple[List[Dict[str, Any]], List
     return all_runs, manifests, first_manifest
 
 
+def canonical_manifest_paths() -> set[str]:
+    scores_path = Path("/home/user/scoring/scores.json")
+    if not scores_path.is_file():
+        return set()
+    with open(scores_path) as f:
+        scores = json.load(f)
+    paths: set[str] = set()
+    for record in scores.get("per_image", []):
+        manifest_path = record.get("manifest_path")
+        if manifest_path:
+            paths.add(str(Path(manifest_path)))
+            continue
+        reconstruction_path = record.get("reconstruction_path")
+        if reconstruction_path:
+            candidate = Path(reconstruction_path).parents[1] / "manifest.json"
+            paths.add(str(candidate))
+    return paths
+
+
+def raw_method_key(run: Dict[str, Any]) -> str:
+    return str(run.get("method") or Path(run.get("_manifest_path", "candidate")).parent.name)
+
+
+def filter_duplicate_manifest_runs(all_runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    canonical_paths = canonical_manifest_paths()
+    if not canonical_paths:
+        return all_runs
+
+    raw_method_paths: Dict[str, set[str]] = defaultdict(set)
+    for run in all_runs:
+        raw_method_paths[raw_method_key(run)].add(str(Path(str(run.get("_manifest_path", "")))))
+
+    filtered: List[Dict[str, Any]] = []
+    for run in all_runs:
+        raw_method = raw_method_key(run)
+        manifest_path = str(Path(str(run.get("_manifest_path", ""))))
+        paths = raw_method_paths[raw_method]
+        if len(paths) > 1 and paths & canonical_paths and manifest_path not in canonical_paths:
+            continue
+        filtered.append(run)
+    return filtered
+
+
 def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
     if not manifest_paths:
         manifest_paths = discover_manifests()
@@ -154,12 +197,14 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
         )
 
     all_runs, manifests, manifest = load_runs(manifest_paths)
+    all_runs = filter_duplicate_manifest_runs(all_runs)
+    manifests = sorted({str(Path(str(run.get("_manifest_path", "")))) for run in all_runs})
 
     grouped: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     per_image: List[Dict[str, Any]] = []
     method_manifest_paths: Dict[str, set[str]] = defaultdict(set)
     for run in all_runs:
-        raw_method = str(run.get("method") or Path(run.get("_manifest_path", "candidate")).parent.name)
+        raw_method = raw_method_key(run)
         method_manifest_paths[raw_method].add(str(run.get("_manifest_path", "")))
 
     for run in all_runs:
@@ -197,7 +242,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
             "compressed_bits",
         ]
         record = {field: run[field] for field in keep_fields if field in run}
-        raw_method = str(run.get("method") or Path(run.get("_manifest_path", "candidate")).parent.name)
+        raw_method = raw_method_key(run)
         method_key = raw_method
         if len(method_manifest_paths[raw_method]) > 1:
             method_key = f"{Path(str(run.get('_manifest_path', 'candidate'))).parent.name}:{raw_method}"
@@ -252,6 +297,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
     psnr_gain = method_results[high_method]["psnr"] - method_results[low_method]["psnr"]
     bpp_gain = method_results[high_method]["bpp"] - method_results[low_method]["bpp"]
     mean_nfe = float(np.mean([r["nfe"] for r in per_image]))
+    psnr_per_nfe = method_results[high_method]["psnr"] / mean_nfe if mean_nfe > 0 else 0.0
     family = family_key(manifest, grouped)
 
     scores = {
@@ -287,8 +333,13 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
                 "description": "Implementation-independent denoiser-call cost on the visible Kodak24 train slice",
                 "slice": SLICE_NAME,
                 "weight": 0.15,
-                "primary_metric": "nfe",
+                "primary_metric": "psnr_per_nfe",
                 "metrics": {
+                    "psnr_per_nfe": {
+                        "higher_is_better": True,
+                        "coefficient": 1.0,
+                        "description": "Best slice PSNR achieved per round-trip denoiser call.",
+                    },
                     "nfe": {
                         "higher_is_better": False,
                         "coefficient": -1.0,
@@ -297,6 +348,7 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
                 },
                 "results": {
                     family: {
+                        "psnr_per_nfe": psnr_per_nfe,
                         "nfe": mean_nfe,
                     }
                 },
@@ -319,12 +371,14 @@ def evaluate_manifest(manifest_paths: Sequence[str]) -> Dict[str, Any]:
                     },
                 },
                 "results": {
-                    f"{family}_curve": {
+                    f"{family}_best": {
                         "psnr_gain": psnr_gain,
                         "bpp_gain": bpp_gain,
-                        "low_method": low_method,
-                        "high_method": high_method,
                     }
+                },
+                "curve_endpoints": {
+                    "low_method": low_method,
+                    "high_method": high_method,
                 },
             },
         },

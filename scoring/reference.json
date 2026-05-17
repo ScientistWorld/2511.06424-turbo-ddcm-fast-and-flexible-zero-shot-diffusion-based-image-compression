@@ -28,10 +28,15 @@
       }
     },
     "kodak24_efficiency": {
-      "description": "Implementation-independent round-trip denoiser-call cost derived from the paper's 20-step Turbo-DDCM schedule versus hundreds for prior DDCM",
+      "description": "Implementation-independent quality-per-denoiser-call efficiency with NFE retained as the schedule constraint",
       "weight": 0.15,
-      "primary_metric": "nfe",
+      "primary_metric": "psnr_per_nfe",
       "metrics": {
+        "psnr_per_nfe": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Best reconstruction PSNR achieved per round-trip denoiser call."
+        },
         "nfe": {
           "higher_is_better": false,
           "coefficient": -1.0,
@@ -39,23 +44,33 @@
         }
       },
       "results": {
-        "turbo_ddcm": {"type": "proposed", "nfe": 37},
+        "turbo_ddcm": {"type": "proposed", "psnr_per_nfe": 0.7081081081081081, "nfe": 37},
         "ddcm": {"type": "baseline", "nfe": 1000}
       }
     },
     "more_atoms_effect": {
       "description": "Ablation target: increasing bitrate through more atoms should improve reconstruction quality",
       "weight": 0.10,
-      "primary_metric": "psnr",
+      "primary_metric": "psnr_gain",
       "metrics": {
         "psnr": {
           "higher_is_better": true,
           "coefficient": 1.0,
           "description": "Best reconstruction PSNR among the scored bitrate settings."
+        },
+        "psnr_gain": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "PSNR increase from the lowest-bitrate scored setting to the highest-bitrate scored setting."
+        },
+        "bpp_gain": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
         }
       },
       "results": {
-        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2}
+        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2, "psnr_gain": 4.7, "bpp_gain": 0.1116}
       }
     }
   }

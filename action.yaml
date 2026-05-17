@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: majority
-notes: "Run scripts/evaluate_train.sh and scripts/evaluate_test.sh on complete discovered checkpoint manifests; populate split scores."
+notes: "Re-run split evaluators after schema alignment: canonical duplicate-manifest filtering, psnr_per_nfe efficiency primary, numeric PSNR-gain ablation."
