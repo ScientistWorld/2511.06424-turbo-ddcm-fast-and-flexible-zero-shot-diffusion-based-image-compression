@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke job for corrected Turbo-DDCM decoder path: run one Kodak image at M=23 and M=200, write artifacts, evaluate PSNR/BPP/NFE, and validate scores."
+notes: "Retry GPU smoke after fixing Kodak24 files, evaluator schema, and fp32 diffusion math: one real Kodak image at M=23 and M=200, then evaluate and validate."
