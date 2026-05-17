@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Run the full Kodak24 three-rate Turbo-DDCM sweep (M=23,65,200) after the 3-image validation confirmed the monotonic rate-distortion trend."
+notes: "Retry the full Kodak24 three-rate sweep on a normal GPU node after test job bce3aab0-d22 was orphaned; method now writes manifest incrementally."

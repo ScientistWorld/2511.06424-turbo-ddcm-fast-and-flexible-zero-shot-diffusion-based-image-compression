@@ -45,5 +45,10 @@
 - The result reproduces the core rate-distortion trend on additional settings, so the milestone advances to `core_claim_plus`.
 - Submitting the same three-rate protocol on the full Kodak24 set to strengthen coverage toward the main reported curve.
 
+### [2026-05-17 06:57] - core_claim_plus
+- GPU job `bce3aab0-d22` was orphaned with exit code `-9` before the method produced artifacts, so the milestone remains `core_claim_plus`.
+- Added incremental manifest writing and unbuffered method execution so future interruptions preserve completed reconstructions and logs.
+- Resubmitting the full Kodak24 sweep on a normal GPU node rather than the test queue.
+
 ## Stop Justification
 - Not stopped.

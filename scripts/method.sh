@@ -21,7 +21,7 @@ done
 
 export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method:$PYTHONPATH
 
-python3 /home/user/method/turbo_ddcm.py \
+python3 -u /home/user/method/turbo_ddcm.py \
     --dataset "$DATASET" \
     --output-dir "$OUTPUT_DIR" \
     --M "${M_VALUES[@]}" \

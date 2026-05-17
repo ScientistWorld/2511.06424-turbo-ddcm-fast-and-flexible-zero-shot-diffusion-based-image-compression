@@ -23,7 +23,9 @@ GPU job `4f24b32d-8aa` confirmed the fix on one real Kodak image. Residuals are 
 
 GPU job `386e53bb-3f7` expanded the run to three Kodak images and all paper bitrate settings. It passed validation and reproduced a monotonic rate-distortion curve: `18.82` dB at `0.016` bpp, `20.09` dB at `0.044` bpp, and `21.55` dB at `0.127` bpp. This establishes `core_claim_plus`.
 
-The next submitted job runs the same three-rate protocol on the full Kodak24 set to strengthen the main rate-distortion result.
+GPU job `bce3aab0-d22` attempted the full Kodak24 sweep on a test GPU node but was orphaned with exit code `-9` before any method artifacts were written. To make retries more robust, the method now writes `manifest.json` incrementally after each reconstructed image and uses unbuffered Python/progress prints.
+
+The next submitted job runs the same full Kodak24 three-rate protocol on a normal GPU node.
 
 ## What Remains
 
@@ -43,6 +45,7 @@ The next submitted job runs the same three-rate protocol on the full Kodak24 set
 - Job `fcb5f491-f46` isolated the immediate cause of the flat black outputs: non-finite residuals entered the top-M thresholding step, making both bitrate settings select deterministic prefix atoms.
 - Job `4f24b32d-8aa` fixed that numerical path with fp32 VAE encode/decode and showed a real bitrate-sensitive reconstruction on the smoke image.
 - Job `386e53bb-3f7` confirmed the rate-distortion trend across multiple Kodak images and all three reference bitrates.
+- Job `bce3aab0-d22` was an infrastructure/runtime failure before artifacts were created; it did not change the milestone.
 
 ## Deviations from Paper
 

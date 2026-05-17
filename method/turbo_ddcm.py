@@ -597,6 +597,19 @@ def run_dataset(
         image_paths = image_paths[:max_images]
 
     runs = []
+    manifest = {
+        "experiment": "kodak24_turbo_ddcm",
+        "dataset_root": dataset_root,
+        "runs": runs,
+    }
+
+    def write_manifest() -> None:
+        manifest_tmp = out / "manifest.json.tmp"
+        with open(manifest_tmp, "w") as f:
+            json.dump(manifest, f, indent=2, allow_nan=False)
+        manifest_tmp.replace(out / "manifest.json")
+
+    write_manifest()
     for M in M_values:
         for img_path in image_paths:
             name = Path(img_path).stem
@@ -624,16 +637,11 @@ def run_dataset(
             })
             print(
                 f"{name} M={M}: bpp={result['bpp']:.4f}, "
-                f"N={result['N']}, nfe={result['nfe']}, time={elapsed:.2f}s"
+                f"N={result['N']}, nfe={result['nfe']}, time={elapsed:.2f}s",
+                flush=True,
             )
+            write_manifest()
 
-    manifest = {
-        "experiment": "kodak24_turbo_ddcm",
-        "dataset_root": dataset_root,
-        "runs": runs,
-    }
-    with open(out / "manifest.json", "w") as f:
-        json.dump(manifest, f, indent=2, allow_nan=False)
     return manifest
 
 
