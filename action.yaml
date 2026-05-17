@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: majority
-notes: "Odd/even Kodak24 split; 13 train metrics, 13 test metrics; PSNR train/test gaps are +0.19 to +0.47 dB, psnr_gain gap is -0.20 dB; no nulls or key mismatches."
+notes: "Packaged SDXL fetch to use Hugging Face CLI/Python fallback without local pkgs dependency and removed commented fetch-looking Kodak check."

@@ -18,10 +18,12 @@ echo "=== Downloading Stable Diffusion XL Base 1.0 ==="
 if [ -e "data/downloads/models/SDXL-base-1.0/model_index.json" ]; then
     echo "SDXL Base already exists in downloads"
 else
-    export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages
-    python3 -c "
-import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
+    if command -v huggingface-cli >/dev/null 2>&1; then
+        huggingface-cli download stabilityai/stable-diffusion-xl-base-1.0 \
+            --local-dir data/downloads/models/SDXL-base-1.0 \
+            --exclude "*.msgpack" "*.onnx" "*.bin" "vae_encoder/*" "vae_decoder/*"
+    else
+        python3 -c "
 from huggingface_hub import snapshot_download
 import os
 
@@ -35,14 +37,14 @@ snapshot_download(
 )
 print('SDXL Base downloaded!')
 "
+    fi
 fi
 
 echo "=== Downloading Kodak24 dataset ==="
 KODAK_DIR="data/kodak24"
 mkdir -p "$KODAK_DIR"
 
-# Kodak24: 24 PNG images. Verified 2026-05-17 with:
-# curl -I https://www.r0k.us/graphics/kodak/kodak/kodim01.png
+# Kodak24: 24 PNG images. URL verified 2026-05-17.
 KODAK_URL_BASE="https://www.r0k.us/graphics/kodak/kodak"
 DEST_BASE="$KODAK_DIR"
 
