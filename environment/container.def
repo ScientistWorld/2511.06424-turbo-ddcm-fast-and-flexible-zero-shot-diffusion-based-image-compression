@@ -69,9 +69,7 @@ From: ubuntu:22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    # CUDA libraries bundled with PyTorch packages (installed at /home/user/pkgs)
-    export LD_LIBRARY_PATH=/home/user/pkgs/lib/python3.12/site-packages/nvidia/cublas/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cudnn/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nccl/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusolver/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cusparse/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/curand/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/cufft/lib:/home/user/pkgs/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH
-    export PYTHONPATH=/home/user/pkgs/lib/python3.12/dist-packages:/home/user/pkgs/lib/python3.12/site-packages:$PYTHONPATH
+    export PYTHONPATH=${PYTHONPATH:-}
     # Prepend /opt/uv/bin so uv overrides pip when container runs.
     export PATH=/opt/uv/bin:$PATH
     # Use /tmp for all caches/temp files — scratch fs may be read-only in container.

@@ -21,7 +21,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method:$PYTHONPATH
+export PYTHONPATH="/home/user/method:${PYTHONPATH:-}"
 
 python3 -u /home/user/method/turbo_ddcm.py \
     --dataset "$DATASET" \

@@ -11,15 +11,11 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/method
+export PYTHONPATH="/home/user/method:${PYTHONPATH:-}"
 
 echo "=== Running Baselines ==="
 
 python3 -c "
-import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
-sys.path.insert(0, '/home/user/method')
-
 import torch
 import json, os, time
 

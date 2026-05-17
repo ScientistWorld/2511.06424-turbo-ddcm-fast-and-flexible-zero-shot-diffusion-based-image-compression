@@ -11,9 +11,6 @@ This module implements the Turbo-DDCM compression algorithm:
 4. Reconstruct during decompression
 """
 
-import sys
-sys.path.insert(0, '/home/user/pkgs/lib/python3.12/site-packages')
-
 import math
 import torch
 from pathlib import Path
@@ -48,18 +45,16 @@ class GaussianCodebook:
         return self.config.seed + int(timestep) * 1_000_003 + int(start) * 9_176
 
     def get_atoms(self, timestep: int, start: int, count: int) -> torch.Tensor:
-        """Generate a deterministic, column-normalized atom chunk."""
+        """Generate a deterministic i.i.d. Gaussian atom chunk."""
         gen = torch.Generator(device=self.device)
         gen.manual_seed(self._chunk_seed(timestep, start))
-        atoms = torch.randn(
+        return torch.randn(
             self.latent_dim,
             count,
             generator=gen,
             device=self.device,
             dtype=torch.float32,
         )
-        atoms = atoms / (torch.norm(atoms, dim=0, keepdim=True) + 1e-10)
-        return atoms
 
     def iter_chunks(self, timestep: int):
         """Yield deterministic chunks of the K-atom Gaussian codebook."""
@@ -244,23 +239,23 @@ class TurboDDCMCompressor:
 
         device = self.device
 
-        # Load tokenizer
-        tokenizer_path = self.local_model_path
-        if tokenizer_path and not self.sd_model_name.endswith("-base"):
-            # For SDXL, use the local path
-            pass
-
+        model_path = Path(model_to_load)
+        has_sdxl_conditioning = (
+            (model_path.exists() and (model_path / "tokenizer_2").exists())
+            or "xl" in str(model_to_load).lower()
+        )
         self._tokenizer = CLIPTokenizer.from_pretrained(model_to_load, subfolder="tokenizer")
-        self._tokenizer_2 = CLIPTokenizer.from_pretrained(model_to_load, subfolder="tokenizer_2")
+        if has_sdxl_conditioning:
+            self._tokenizer_2 = CLIPTokenizer.from_pretrained(model_to_load, subfolder="tokenizer_2")
 
         self._text_encoder = CLIPTextModel.from_pretrained(
             model_to_load, subfolder="text_encoder", torch_dtype=self._torch_dtype
         ).to(device)
 
-        # Load second text encoder for SDXL
-        self._text_encoder_2 = CLIPTextModelWithProjection.from_pretrained(
-            model_to_load, subfolder="text_encoder_2", torch_dtype=self._torch_dtype
-        ).to(device)
+        if has_sdxl_conditioning:
+            self._text_encoder_2 = CLIPTextModelWithProjection.from_pretrained(
+                model_to_load, subfolder="text_encoder_2", torch_dtype=self._torch_dtype
+            ).to(device)
 
         # Keep the VAE in fp32. SDXL VAE encode/decode can produce NaNs in
         # fp16 on some inputs, which silently collapses atom selection.
@@ -293,17 +288,19 @@ class TurboDDCMCompressor:
             "", return_tensors="pt",
             padding="max_length", max_length=77, truncation=True
         ).input_ids.to(device)
-        null_tokens_2 = self._tokenizer_2(
-            "", return_tensors="pt",
-            padding="max_length", max_length=77, truncation=True
-        ).input_ids.to(device)
+        if self._tokenizer_2 is not None:
+            null_tokens_2 = self._tokenizer_2(
+                "", return_tensors="pt",
+                padding="max_length", max_length=77, truncation=True
+            ).input_ids.to(device)
+        else:
+            null_tokens_2 = None
 
         with torch.no_grad():
             self._null_emb = self._text_encoder(null_tokens)[0]
 
-            # For SDXL: need concatenated embeddings from both text encoders
-            # SDXL UNet expects encoder_hidden_states of shape (B, 77, 2048) = 768 + 1280
-            if self._text_encoder_2 is not None:
+            # SDXL needs concatenated embeddings from both text encoders.
+            if self._text_encoder_2 is not None and null_tokens_2 is not None:
                 text_2 = self._text_encoder_2(null_tokens_2)
                 emb2 = text_2.last_hidden_state
                 self._null_emb = torch.cat([self._null_emb, emb2], dim=-1)

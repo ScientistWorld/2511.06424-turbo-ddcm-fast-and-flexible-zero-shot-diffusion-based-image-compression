@@ -30,7 +30,7 @@ if [[ ! -f "$MANIFEST" ]]; then
     exit 1
 fi
 
-export PYTHONPATH=/home/user/pkgs/lib/python3.12/site-packages:/home/user/eval:$PYTHONPATH
+export PYTHONPATH="/home/user/eval:${PYTHONPATH:-}"
 
 python3 /home/user/eval/evaluate.py \
     --manifest "$MANIFEST" \

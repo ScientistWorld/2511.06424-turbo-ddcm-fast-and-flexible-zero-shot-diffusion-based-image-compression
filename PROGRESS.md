@@ -5,7 +5,7 @@
 - Paper analysis and briefing files are present.
 - Kodak24 images are available in `data/kodak24`.
 - SDXL Base 1.0 is available through `data/downloads/models/SDXL-base-1.0` on this node, with `scripts/download.sh` containing the corresponding Hugging Face fetch for fresh clones.
-- The method code now implements the recognizable Turbo-DDCM computation: reproducible Gaussian codebooks, Eq. 13 signed top-M thresholding on the full latent residual, normalized multi-atom noise, Eq. 15 BPP accounting, canonical combination ranks, and decoder-only final steps.
+- The method code now implements the recognizable Turbo-DDCM computation: reproducible i.i.d. Gaussian codebooks, Eq. 13 signed top-M thresholding on the full latent residual, normalized multi-atom noise, Eq. 15 BPP accounting, canonical combination ranks, and decoder-only final steps.
 - The compression artifact path now scores a real decoder output: encoder and decoder share deterministic initial noise, the decoder regenerates atoms from transmitted indices, and reconstruction is produced from the emitted bitstream rather than the encoder's internal latent.
 - The Gaussian codebook is streamed in deterministic chunks, so the method still searches the full `K=16384` dictionary without materializing all atoms for every diffusion step.
 - `eval/` is method-agnostic and scores saved reconstruction artifacts rather than importing or rerunning `method/`.
@@ -54,6 +54,8 @@ GPU job `6bd2278e-f00` completed the full corrected-transition Kodak24 sweep on 
 
 The curve remains monotonic with bitrate, the evaluator recomputes BPP and NFE independently, and `python3 validate.py --compare` passes. This restores the repaired workspace to `majority`: it reproduces the paper's central Turbo-DDCM computation, the main Kodak24 rate-distortion trend, the low-NFE constraint, and the higher-atom ablation target. Scores are lower than the paper's figure-estimated SD 2.1 numbers, likely due to the documented SDXL backbone substitution and remaining implementation-scale differences.
 
+Continuation audit on 2026-05-17 found that the previous code normalized each Gaussian codebook atom before Eq. 13 selection. The method has been corrected to use literal i.i.d. Gaussian atoms as described in the paper, and a fresh full rerun is being submitted to refresh these scores.
+
 ## What Remains
 
 - Add LPIPS/FID if pursuing `near_complete`; the current reusable scorer focuses on the paper's core rate-distortion and low-NFE claims.
@@ -80,6 +82,7 @@ The curve remains monotonic with bitrate, the evaluator recomputes BPP and NFE i
 - Continuation audit found that the evaluator trusted manifest-reported BPP and NFE; this has been fixed by recomputing both constraint metrics from protocol metadata.
 - Job `efb083b3-df6` validated that the paper-aligned coded reverse update runs without numerical failure and remains bitrate-sensitive on a smoke image.
 - Job `6bd2278e-f00` completed the full corrected-transition sweep and refreshed `scoring/scores.json` with the repaired algorithm's results.
+- Continuation audit found and fixed a paper-fidelity issue: codebook atoms were unit-normalized before top-M thresholding, while the paper specifies i.i.d. Gaussian atoms and relies on high-dimensional norm concentration.
 
 ## Deviations from Paper
 
