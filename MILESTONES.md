@@ -4,6 +4,14 @@
 
 ## Progress Log
 
+### [2026-12-10] - core_claim_plus (hardening iteration)
+- Evaluation rebuilt: the evaluator runs the codec (`scripts/codec.sh`) in sealed encode/decode phases at three fixed per-image byte budgets (the paper's 0.0155 / 0.0437 / 0.1271 bpp) on 50 hidden DIV2K crops. It scores PSNR, LPIPS and patch FID, with a measured-FLOPs compute cap and a realism floor; a failed run gets worst values everywhere. See `HARDENING.md`.
+- Reference moved to the paper's SD 2.1 base backbone, center crops, and the official DDIM posterior variance.
+- Kodak24 subset of the visible slice: 20.68 / 22.60 / 24.36 dB PSNR and 0.310 / 0.185 / 0.121 LPIPS. Paper Fig. 4: 20.85 / 22.6 / 24.35 and 0.31 / 0.19 / 0.12.
+- Hidden DIV2K test: 19.37 / 21.40 / 23.42 dB, LPIPS 0.329 / 0.203 / 0.132. Paper Fig. S4: 18.6 / 20.3 / 22.35 and 0.32 / 0.20 / 0.128.
+- Ablations show the paper's design choices beyond seed noise: thresholding vs random atoms (+9–13 dB), combinatorial vs naive protocol (+0.4–0.7 dB, −0.03 LPIPS).
+- Not reproduced: the DDCM / PSC / DiffC baselines. The compute claim is enforced as a cap, not compared against DDCM.
+
 ### [2026-05-17 07:59] - majority
 - Audited the packaged reproduction after the full Kodak24 sweep.
 - Corrected the codebook generator to use the paper's literal i.i.d. Gaussian atoms rather than unit-normalized atoms.
