@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Short final job (HARDENING_SET=final default): smoke test, reference end to end on hidden test + train (scoring/scores_{test,train}.json) with the codec's new CUDA-init retry, and the four probes that did not finish in job 701fe426 after a transient CUDA error 304 sent one codec process to CPU: random_atoms, naive_protocol, mmse_tail, best_of_2."
+notes: "Final single-lane job: node limits + CUDA-init probe (12 fresh processes each: plain/sandboxed x serial/paired) to diagnose transient CUDA error 304 seen in job 0b220a40; smoke test; reference end to end on hidden test + train (scoring/scores_{test,train}.json); random_atoms probe. naive_protocol/mmse_tail/best_of_2 completed in 0b220a40."
