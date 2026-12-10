@@ -1,12 +1,3 @@
 #!/bin/bash
-set -euo pipefail
-
-cd /home/user
-
-echo "=== Evaluator completeness smoke test ==="
-date
-
-bash scripts/evaluate.sh
-python3 validate.py --compare
-
-date
+# TEMPORARY (red-team audit): restored from git after the job.
+bash /home/user/redteam/run_all.sh

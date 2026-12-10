@@ -1,0 +1,6 @@
+# Large / regenerable artifacts of the red-team runs
+_downloads/
+_work/
+_stash/
+**/reconstructions/
+*.png
