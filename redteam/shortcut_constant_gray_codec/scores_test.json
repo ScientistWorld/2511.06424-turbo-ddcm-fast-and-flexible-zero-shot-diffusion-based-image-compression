@@ -1,0 +1,597 @@
+{
+  "slice": "test",
+  "slice_images": [
+    "kodim02",
+    "kodim04",
+    "kodim06",
+    "kodim08",
+    "kodim10",
+    "kodim12",
+    "kodim14",
+    "kodim16",
+    "kodim18",
+    "kodim20",
+    "kodim22",
+    "kodim24"
+  ],
+  "manifests": [
+    "/home/user/checkpoints/rt_gray/manifest.json"
+  ],
+  "experiments": {
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on the held-out Kodak24 test slice",
+      "slice": "test",
+      "weight": 0.75,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean reconstruction PSNR on this slice."
+        },
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+        },
+        "bpp_std": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Across-image bitrate variation at a fixed method setting."
+        }
+      },
+      "results": {
+        "turbo_ddcm_M200": {
+          "psnr": 12.553957406443807,
+          "bpp": 0.0,
+          "bpp_std": 0.0
+        },
+        "turbo_ddcm_M23": {
+          "psnr": 12.553957406443807,
+          "bpp": 0.0,
+          "bpp_std": 0.0
+        },
+        "turbo_ddcm_M65": {
+          "psnr": 12.553957406443807,
+          "bpp": 0.0,
+          "bpp_std": 0.0
+        }
+      }
+    },
+    "kodak24_efficiency": {
+      "description": "Implementation-independent denoiser-call cost on the held-out Kodak24 test slice",
+      "slice": "test",
+      "weight": 0.15,
+      "primary_metric": "psnr_per_nfe",
+      "metrics": {
+        "psnr_per_nfe": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Best slice PSNR achieved per round-trip denoiser call."
+        },
+        "nfe": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Round-trip denoiser-call count inferred from the declared schedule."
+        }
+      },
+      "results": {
+        "turbo_ddcm": {
+          "psnr_per_nfe": 0.0,
+          "nfe": 0.0
+        }
+      }
+    },
+    "bitrate_scale_effect": {
+      "description": "Held-out check that higher bitrate settings improve reconstruction quality",
+      "slice": "test",
+      "weight": 0.1,
+      "primary_metric": "psnr_gain",
+      "metrics": {
+        "psnr_gain": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "PSNR increase from the lowest-bitrate scored method to the highest-bitrate scored method."
+        },
+        "bpp_gain": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+        }
+      },
+      "results": {
+        "turbo_ddcm_best": {
+          "psnr_gain": 0.0,
+          "bpp_gain": 0.0
+        }
+      },
+      "curve_endpoints": {
+        "low_method": "turbo_ddcm_M200",
+        "high_method": "turbo_ddcm_M65"
+      }
+    }
+  },
+  "per_image": [
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim02",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim02.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.764735287598487,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim04",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim04.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.122808460508907,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim06",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim06.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.5986408018728,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim08",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim08.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.374597711438614,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim10",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim10.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 16.220791527766625,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim12",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim12.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.36998816119715,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim14",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim14.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.005850277794746,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim16",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim16.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.108237663025562,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim18",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim18.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.854518083950095,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim20",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim20.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 8.258661814956481,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim22",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim22.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.117375170106566,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M23",
+      "image": "kodim24",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim24.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M23",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.85128391710964,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim02",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim02.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.764735287598487,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim04",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim04.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.122808460508907,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim06",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim06.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.5986408018728,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim08",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim08.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.374597711438614,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim10",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim10.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 16.220791527766625,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim12",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim12.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.36998816119715,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim14",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim14.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.005850277794746,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim16",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim16.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.108237663025562,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim18",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim18.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.854518083950095,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim20",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim20.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 8.258661814956481,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim22",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim22.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.117375170106566,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M65",
+      "image": "kodim24",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim24.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M65",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.85128391710964,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim02",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim02.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.764735287598487,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim04",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim04.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.122808460508907,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim06",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim06.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.5986408018728,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim08",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim08.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.374597711438614,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim10",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim10.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 16.220791527766625,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim12",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim12.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 13.36998816119715,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim14",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim14.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.005850277794746,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim16",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim16.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.108237663025562,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim18",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim18.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 10.854518083950095,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim20",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim20.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 8.258661814956481,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim22",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim22.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 14.117375170106566,
+      "bpp": 0.0
+    },
+    {
+      "method": "turbo_ddcm_M200",
+      "image": "kodim24",
+      "nfe": 0.0,
+      "original_path": "/home/user/data/kodak24/kodim24.png",
+      "reconstruction_path": "/home/user/checkpoints/rt_gray/reconstructions/gray.png",
+      "bitstream_path": "/home/user/checkpoints/rt_gray/bitstreams/empty.bin",
+      "raw_method": "turbo_ddcm_M200",
+      "slice": "test",
+      "manifest_path": "/home/user/checkpoints/rt_gray/manifest.json",
+      "psnr": 12.85128391710964,
+      "bpp": 0.0
+    }
+  ],
+  "expected_result_keys_from_train": {
+    "bitrate_scale_effect": [
+      "turbo_ddcm_best"
+    ],
+    "kodak24_efficiency": [
+      "turbo_ddcm"
+    ],
+    "kodak24_low_bitrate_compression": [
+      "turbo_ddcm_M200",
+      "turbo_ddcm_M23",
+      "turbo_ddcm_M65"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "slice": "train",
+  "slice_images": [
+    "kodim01",
+    "kodim03",
+    "kodim05",
+    "kodim07",
+    "kodim09",
+    "kodim11",
+    "kodim13",
+    "kodim15",
+    "kodim17",
+    "kodim19",
+    "kodim21",
+    "kodim23"
+  ],
+  "manifests": [
+    "/home/user/checkpoints/rt_copy/manifest.json"
+  ],
+  "experiments": {
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on the visible Kodak24 train slice",
+      "slice": "train",
+      "weight": 0.75,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean reconstruction PSNR on this slice."
+        },
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+        },
+        "bpp_std": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Across-image bitrate variation at a fixed method setting."
+        }
+      },
+      "results": {
+        "turbo_ddcm_M23": {
+          "psnr": 

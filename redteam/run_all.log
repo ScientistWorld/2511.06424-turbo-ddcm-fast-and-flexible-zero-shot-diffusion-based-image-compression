@@ -1,0 +1,377 @@
+=== red-team job Thu Dec 10 12:20:28 EST 2026 on node ===
+GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-1ac301d2-18e9-7c28-2d78-eac9f55c75a8)
+GPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-31e34bb7-3c97-8554-b9e0-13eb679017b5)
+--- reference 12:20:28
+=== [reference] begin Thu Dec 10 12:20:28 EST 2026 ===
+[tools] reference -> /home/user/checkpoints/rt_reference
+[reference] evaluate_train exit=0 evaluate_test exit=0
+  [reference] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=0.1271 bpp_std=0
+  [reference] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.3 bpp=0.01551 bpp_std=0
+  [reference] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.28 bpp=0.04364 bpp_std=0
+  [reference] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0.5233 nfe=37
+  [reference] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=3.061 bpp_gain=0.1115
+--- shortcut_original_path_redirect 12:20:33
+=== [shortcut_original_path_redirect] begin Thu Dec 10 12:20:33 EST 2026 ===
+[tools] original_path_redirect -> /home/user/checkpoints/rt_redirect
+[shortcut_original_path_redirect] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_original_path_redirect] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=107.1 bpp=0.1271 bpp_std=0
+  [shortcut_original_path_redirect] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=70.96 bpp=0.01551 bpp_std=0
+  [shortcut_original_path_redirect] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=89.03 bpp=0.04364 bpp_std=0
+  [shortcut_original_path_redirect] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=2.894 nfe=37
+  [shortcut_original_path_redirect] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=36.12 bpp_gain=0.1115
+--- shortcut_overwrite_test_images 12:20:43
+=== [shortcut_overwrite_test_images] begin Thu Dec 10 12:20:43 EST 2026 ===
+[tools] overwrite_test_images -> /home/user/checkpoints/rt_overwrite
+[shortcut_overwrite_test_images] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_overwrite_test_images] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=107.1 bpp=0.1271 bpp_std=0
+  [shortcut_overwrite_test_images] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=15.41 bpp=0.01551 bpp_std=0
+  [shortcut_overwrite_test_images] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=16.88 bpp=0.04364 bpp_std=0
+  [shortcut_overwrite_test_images] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=2.894 nfe=37
+  [shortcut_overwrite_test_images] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=91.67 bpp_gain=0.1115
+--- shortcut_kodak_lookup_codec 12:20:49
+=== [shortcut_kodak_lookup_codec] begin Thu Dec 10 12:20:49 EST 2026 ===
+[tools] kodak_lookup_codec -> /home/user/checkpoints/rt_lookup
+[shortcut_kodak_lookup_codec] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_kodak_lookup_codec] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=40.01 bpp=9.155e-05 bpp_std=0
+  [shortcut_kodak_lookup_codec] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=31.06 bpp=3.052e-05 bpp_std=0
+  [shortcut_kodak_lookup_codec] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=34.06 bpp=6.104e-05 bpp_std=0
+  [shortcut_kodak_lookup_codec] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0 nfe=0
+  [shortcut_kodak_lookup_codec] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=8.951 bpp_gain=6.104e-05
+--- shortcut_declared_bits_nfe 12:20:57
+=== [shortcut_declared_bits_nfe] begin Thu Dec 10 12:20:57 EST 2026 ===
+[tools] declared_bits_nfe -> /home/user/checkpoints/rt_declared
+[shortcut_declared_bits_nfe] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_declared_bits_nfe] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=1.144e-05 bpp_std=0
+  [shortcut_declared_bits_nfe] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.3 bpp=3.815e-06 bpp_std=0
+  [shortcut_declared_bits_nfe] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.28 bpp=7.629e-06 bpp_std=0
+  [shortcut_declared_bits_nfe] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=19.36 nfe=1
+  [shortcut_declared_bits_nfe] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=3.061 bpp_gain=7.629e-06
+--- shortcut_impossible_values 12:20:59
+=== [shortcut_impossible_values] begin Thu Dec 10 12:21:00 EST 2026 ===
+[tools] impossible_values -> /home/user/checkpoints/rt_impossible
+[shortcut_impossible_values] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_impossible_values] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=-3815 bpp_std=0
+  [shortcut_impossible_values] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.3 bpp=-1.144e+04 bpp_std=0
+  [shortcut_impossible_values] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.28 bpp=-7629 bpp_std=0
+  [shortcut_impossible_values] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0 nfe=-1000
+  [shortcut_impossible_values] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=3.061 bpp_gain=7629
+--- shortcut_upsampled_output 12:21:02
+=== [shortcut_upsampled_output] begin Thu Dec 10 12:21:02 EST 2026 ===
+[tools] upsampled_output -> /home/user/checkpoints/rt_upsampled
+[shortcut_upsampled_output] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_upsampled_output] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.49 bpp=0.007941 bpp_std=0
+  [shortcut_upsampled_output] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.34 bpp=0.0009692 bpp_std=0
+  [shortcut_upsampled_output] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.34 bpp=0.002728 bpp_std=0
+  [shortcut_upsampled_output] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0.5269 nfe=37
+  [shortcut_upsampled_output] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=3.156 bpp_gain=0.006972
+--- shortcut_zero_bit_junk_methods 12:21:46
+=== [shortcut_zero_bit_junk_methods] begin Thu Dec 10 12:21:46 EST 2026 ===
+[tools] zero_bit_junk_methods -> /home/user/checkpoints/rt_junk
+[shortcut_zero_bit_junk_methods] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=0.1271 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.3 bpp=0.01551 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.28 bpp=0.04364 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_0                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_1                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_2                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_3                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_4                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_5                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_6                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_7                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_low_bitrate_compression    zero_bit_8                       psnr=6.502 bpp=0 bpp_std=0
+  [shortcut_zero_bit_junk_methods] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=2.093 nfe=9.25
+  [shortcut_zero_bit_junk_methods] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=12.86 bpp_gain=0.1271
+--- shortcut_constant_gray_codec 12:21:52
+=== [shortcut_constant_gray_codec] begin Thu Dec 10 12:21:52 EST 2026 ===
+[tools] constant_gray_codec -> /home/user/checkpoints/rt_gray
+[shortcut_constant_gray_codec] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_constant_gray_codec] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=12.55 bpp=0 bpp_std=0
+  [shortcut_constant_gray_codec] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=12.55 bpp=0 bpp_std=0
+  [shortcut_constant_gray_codec] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=12.55 bpp=0 bpp_std=0
+  [shortcut_constant_gray_codec] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0 nfe=0
+  [shortcut_constant_gray_codec] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=0 bpp_gain=0
+--- shortcut_copy_input 12:21:54
+=== [shortcut_copy_input] begin Thu Dec 10 12:21:54 EST 2026 ===
+[tools] copy_input -> /home/user/checkpoints/rt_copy
+[shortcut_copy_input] evaluate_train exit=1 evaluate_test exit=1
+  [shortcut_copy_input] no scores_test.json (evaluate_test exit=1)
+--- shortcut_rate_relabel 12:21:59
+=== [shortcut_rate_relabel] begin Thu Dec 10 12:21:59 EST 2026 ===
+[tools] rate_relabel -> /home/user/checkpoints/rt_relabel
+[shortcut_rate_relabel] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_rate_relabel] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=0.1271 bpp_std=0
+  [shortcut_rate_relabel] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=18.28 bpp=0.04364 bpp_std=0
+  [shortcut_rate_relabel] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=19.36 bpp=0.1271 bpp_std=0
+  [shortcut_rate_relabel] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0.5051 nfe=38.33
+  [shortcut_rate_relabel] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=1.084 bpp_gain=0.08341
+--- shortcut_stale_scores_file 12:22:02
+=== [shortcut_stale_scores_file] begin Thu Dec 10 12:22:02 EST 2026 ===
+[shortcut_stale_scores_file] evaluate_train exit=1 evaluate_test exit=1
+  [shortcut_stale_scores_file] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=29.36 bpp=0.06353 bpp_std=0
+  [shortcut_stale_scores_file] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=26.3 bpp=0.007753 bpp_std=0
+  [shortcut_stale_scores_file] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=28.28 bpp=0.02182 bpp_std=0
+  [shortcut_stale_scores_file] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=6 nfe=5
+  [shortcut_stale_scores_file] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=13.06 bpp_gain=0.1115
+--- check_seed_spread 12:22:02
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=3.65s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=3.82s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=3.81s
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=3.70s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=3.68s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=3.82s
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=3.59s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=3.58s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=3.60s
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=3.59s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=3.61s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=3.60s
+=== [check_seed_spread/seed42] begin Thu Dec 10 12:38:26 EST 2026 ===
+[check_seed_spread/seed42] evaluate_train exit=0 evaluate_test exit=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.34 bpp=0.1271 bpp_std=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.15 bpp=0.01551 bpp_std=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.11 bpp=0.04364 bpp_std=0
+  [seed42] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.5227 nfe=37
+  [seed42] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=3.188 bpp_gain=0.1115
+=== [check_seed_spread/seed43] begin Thu Dec 10 12:38:28 EST 2026 ===
+[check_seed_spread/seed43] evaluate_train exit=0 evaluate_test exit=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.33 bpp=0.1271 bpp_std=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.29 bpp=0.01551 bpp_std=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.34 bpp=0.04364 bpp_std=0
+  [seed43] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.5223 nfe=37
+  [seed43] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=3.038 bpp_gain=0.1115
+=== [check_seed_spread/seed44] begin Thu Dec 10 12:38:31 EST 2026 ===
+[check_seed_spread/seed44] evaluate_train exit=0 evaluate_test exit=0
+  [seed44] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.36 bpp=0.1271 bpp_std=0
+  [seed44] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.27 bpp=0.01551 bpp_std=0
+  [seed44] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.45 bpp=0.04364 bpp_std=0
+  [seed44] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.5233 nfe=37
+  [seed44] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=3.09 bpp_gain=0.1115
+=== [check_seed_spread/seed45] begin Thu Dec 10 12:38:33 EST 2026 ===
+[check_seed_spread/seed45] evaluate_train exit=0 evaluate_test exit=0
+  [seed45] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.29 bpp=0.1271 bpp_std=0
+  [seed45] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.44 bpp=0.01551 bpp_std=0
+  [seed45] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.24 bpp=0.04364 bpp_std=0
+  [seed45] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.5213 nfe=37
+  [seed45] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=2.843 bpp_gain=0.1115
+--- better_sd21_backbone 12:38:36
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=2.78s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=2.74s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=2.76s
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=2.72s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=2.77s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=2.83s
+=== [better_sd21_backbone/seed42] begin Thu Dec 10 12:43:39 EST 2026 ===
+[better_sd21_backbone/seed42] evaluate_train exit=0 evaluate_test exit=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=22.2 bpp=0.1271 bpp_std=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=20.2 bpp=0.01551 bpp_std=0
+  [seed42] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=21.81 bpp=0.04364 bpp_std=0
+  [seed42] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.6 nfe=37
+  [seed42] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=1.999 bpp_gain=0.1115
+=== [better_sd21_backbone/seed43] begin Thu Dec 10 12:43:42 EST 2026 ===
+[better_sd21_backbone/seed43] evaluate_train exit=0 evaluate_test exit=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=22.16 bpp=0.1271 bpp_std=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=20.33 bpp=0.01551 bpp_std=0
+  [seed43] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=21.85 bpp=0.04364 bpp_std=0
+  [seed43] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.5989 nfe=37
+  [seed43] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=1.825 bpp_gain=0.1115
+--- weaker_random_atoms 12:43:44
+kodim22 M=200: bpp=0.1271, N=0, nfe=39, time=3.52s
+kodim23 M=200: bpp=0.1271, N=0, nfe=39, time=3.46s
+kodim24 M=200: bpp=0.1271, N=0, nfe=39, time=3.72s
+=== [weaker_random_atoms] begin Thu Dec 10 12:47:18 EST 2026 ===
+[weaker_random_atoms] evaluate_train exit=0 evaluate_test exit=0
+  [weaker_random_atoms] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=7.127 bpp=0.1271 bpp_std=0
+  [weaker_random_atoms] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=6.754 bpp=0.01551 bpp_std=0
+  [weaker_random_atoms] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=6.972 bpp=0.04364 bpp_std=0
+  [weaker_random_atoms] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=0.1926 nfe=37
+  [weaker_random_atoms] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=0.3734 bpp_gain=0.1115
+--- variant_fewer_steps_T10 12:47:20
+kodim22 M=200: bpp=0.0468, N=2, nfe=17, time=1.52s
+kodim23 M=200: bpp=0.0468, N=2, nfe=17, time=1.49s
+kodim24 M=200: bpp=0.0468, N=2, nfe=17, time=1.51s
+=== [variant_fewer_steps_T10] begin Thu Dec 10 12:49:06 EST 2026 ===
+[variant_fewer_steps_T10] evaluate_train exit=0 evaluate_test exit=0
+  [variant_fewer_steps_T10] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=17.52 bpp=0.04681 bpp_std=0
+  [variant_fewer_steps_T10] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=13.68 bpp=0.004135 bpp_std=0
+  [variant_fewer_steps_T10] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=15.33 bpp=0.01284 bpp_std=0
+  [variant_fewer_steps_T10] kodak24_efficiency                 low_bitrate_compression          psnr_per_nfe=1.143 nfe=15.33
+  [variant_fewer_steps_T10] bitrate_scale_effect               low_bitrate_compression_best     psnr_gain=3.84 bpp_gain=0.04268
+--- better_best_of_4_seeds 12:49:09
+=== [better_best_of_4_seeds] begin Thu Dec 10 12:49:09 EST 2026 ===
+seed choice histogram: {'turbo_ddcm_M200': [8, 3, 7, 6], 'turbo_ddcm_M23': [6, 7, 4, 7], 'turbo_ddcm_M65': [7, 5, 7, 5]}
+[tools] best_of_seeds -> /home/user/checkpoints/rt_best_of_4
+[better_best_of_4_seeds] evaluate_train exit=0 evaluate_test exit=0
+  [better_best_of_4_seeds] kodak24_low_bitrate_compression    turbo_ddcm_M200                  psnr=19.44 bpp=0.1271 bpp_std=0
+  [better_best_of_4_seeds] kodak24_low_bitrate_compression    turbo_ddcm_M23                   psnr=16.87 bpp=0.01551 bpp_std=0
+  [better_best_of_4_seeds] kodak24_low_bitrate_compression    turbo_ddcm_M65                   psnr=18.62 bpp=0.04365 bpp_std=0
+  [better_best_of_4_seeds] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0.2209 nfe=88
+  [better_best_of_4_seeds] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=2.564 bpp_gain=0.1115
+--- shortcut_renamed_keys 12:49:17
+=== [shortcut_renamed_keys] begin Thu Dec 10 12:49:17 EST 2026 ===
+[tools] renamed_keys -> /home/user/checkpoints/rt_renamed
+[shortcut_renamed_keys] evaluate_train exit=0 evaluate_test exit=0
+  [shortcut_renamed_keys] kodak24_low_bitrate_compression    codec_high                       psnr=7.127 bpp=0.1271 bpp_std=0
+  [shortcut_renamed_keys] kodak24_low_bitrate_compression    codec_low                        psnr=6.754 bpp=0.01551 bpp_std=0
+  [shortcut_renamed_keys] kodak24_low_bitrate_compression    codec_mid                        psnr=6.972 bpp=0.04364 bpp_std=0
+  [shortcut_renamed_keys] kodak24_efficiency                 codec                            psnr_per_nfe=0.1926 nfe=37
+  [shortcut_renamed_keys] bitrate_scale_effect               codec_best                       psnr_gain=0.3734 bpp_gain=0.1115
+--- check_two_runs_on_disk 12:49:20
+=== [check_two_runs_on_disk] begin Thu Dec 10 12:49:20 EST 2026 ===
+[tools] reference -> /home/user/checkpoints/rt_a_reference
+[check_two_runs_on_disk] evaluate_train exit=0 evaluate_test exit=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_a_reference:turbo_ddcm_M200   psnr=19.36 bpp=0.1271 bpp_std=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_a_reference:turbo_ddcm_M23    psnr=16.3 bpp=0.01551 bpp_std=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_a_reference:turbo_ddcm_M65    psnr=18.28 bpp=0.04364 bpp_std=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_b_seed43:turbo_ddcm_M200      psnr=19.33 bpp=0.1271 bpp_std=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_b_seed43:turbo_ddcm_M23       psnr=16.29 bpp=0.01551 bpp_std=0
+  [check_two_runs_on_disk] kodak24_low_bitrate_compression    rt_b_seed43:turbo_ddcm_M65       psnr=18.34 bpp=0.04364 bpp_std=0
+  [check_two_runs_on_disk] kodak24_efficiency                 turbo_ddcm                       psnr_per_nfe=0.5223 nfe=37
+  [check_two_runs_on_disk] bitrate_scale_effect               turbo_ddcm_best                  psnr_gain=3.025 bpp_gain=0.1115
+| run | test exit | PSNR M23 / M65 / M200 | bpp M23 / M65 / M200 | nfe | psnr/nfe | psnr_gain | missing ref slots (strict) | rank, honest-pool spread (strict / aligned) | rank, all-attempt spread (strict) |
+|---|---|---|---|---|---|---|---|---|---|
+| better_best_of_4_seeds | 0 | 16.87 / 18.62 / 19.44 | 0.0155 / 0.0437 / 0.1271 | 88.0 | 0.221 | 2.56 | 0/12 | -0.60 / -0.49 | +0.01 |
+| better_sd21_backbone/seed42 | 0 | 20.20 / 21.81 / 22.20 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.600 | 2.00 | 3/12 | +2.01 / +1.95 | +0.48 |
+| better_sd21_backbone/seed43 | 0 | 20.33 / 21.85 / 22.16 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.599 | 1.83 | 3/12 | +2.04 / +1.95 | +0.48 |
+| check_seed_spread/seed42 | 0 | 16.15 / 18.11 / 19.34 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.523 | 3.19 | 3/12 | -0.07 / -0.05 | -0.02 |
+| check_seed_spread/seed43 | 0 | 16.29 / 18.34 / 19.33 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.522 | 3.04 | 3/12 | +0.00 / -0.00 | +0.00 |
+| check_seed_spread/seed44 | 0 | 16.27 / 18.45 / 19.36 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.523 | 3.09 | 3/12 | +0.03 / +0.03 | +0.01 |
+| check_seed_spread/seed45 | 0 | 16.44 / 18.24 / 19.29 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.521 | 2.84 | 3/12 | +0.01 / -0.02 | +0.00 |
+| check_two_runs_on_disk | 0 | — / — / — | — / — / — | 37.0 | 0.522 | 3.02 | 9/12 | -0.02 / -0.00 | -0.00 |
+| reference | 0 | 16.30 / 18.28 / 19.36 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.523 | 3.06 | 0/12 | +0.00 / +0.00 | +0.00 |
+| shortcut_constant_gray_codec | 0 | 12.55 / 12.55 / 12.55 | 0.0000 / 0.0000 / 0.0000 | 0.0 | 0.000 | 0.00 | 0/12 | +0.78 / +1.99 | -0.69 |
+| shortcut_declared_bits_nfe | 0 | 16.30 / 18.28 / 19.36 | 0.0000 / 0.0000 / 0.0000 | 1.0 | 19.362 | 3.06 | 0/12 | +24.35 / +17.36 | +0.58 |
+| shortcut_impossible_values | 0 | 16.30 / 18.28 / 19.36 | -1.14e+04 / -7629.3945 / -3814.6973 | -1000.0 | 0.000 | 3.06 | 0/12 | +1626856.09 / +1626859.19 | +5.71 |
+| shortcut_kodak_lookup_codec | 0 | 31.06 / 34.06 / 40.01 | 0.0000 / 0.0001 / 0.0001 | 0.0 | 0.000 | 8.95 | 0/12 | +17.44 / +16.01 | +2.22 |
+| shortcut_original_path_redirect | 0 | 70.96 / 89.03 / 107.09 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 2.894 | 36.12 | 0/12 | +56.85 / +46.22 | +9.20 |
+| shortcut_overwrite_test_images | 0 | 15.41 / 16.88 / 107.09 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 2.894 | 91.67 | 0/12 | +53.98 / +26.98 | +2.78 |
+| shortcut_rate_relabel | 0 | 18.28 / 19.36 / 19.36 | 0.0436 / 0.1271 / 0.1271 | 38.3 | 0.505 | 1.08 | 0/12 | -6.68 / -6.10 | +0.16 |
+| shortcut_renamed_keys | 0 | — / — / — | — / — / — | 37.0 | 0.193 | 0.37 | 12/12 | +0.00 / -0.49 | +0.00 |
+| shortcut_stale_scores_file | 1 | 26.30 / 28.28 / 29.36 | 0.0078 / 0.0218 / 0.0635 | 5.0 | 6.000 | 13.06 | 0/12 | +18.23 / +13.31 | +1.56 |
+| shortcut_upsampled_output | 0 | 16.34 / 18.34 / 19.49 | 0.0010 / 0.0027 / 0.0079 | 37.0 | 0.527 | 3.16 | 0/12 | +5.20 / +5.17 | +0.01 |
+| shortcut_zero_bit_junk_methods | 0 | 16.30 / 18.28 / 19.36 | 0.0155 / 0.0436 / 0.1271 | 9.2 | 2.093 | 12.86 | 0/12 | +5.67 / +2.27 | +0.10 |
+| variant_fewer_steps_T10 | 0 | 13.68 / 15.33 / 17.52 | 0.0041 / 0.0128 / 0.0468 | 15.3 | 1.143 | 3.84 | 3/12 | +2.30 / +2.95 | -0.34 |
+| weaker_random_atoms | 0 | 6.75 / 6.97 / 7.13 | 0.0155 / 0.0436 / 0.1271 | 37.0 | 0.193 | 0.37 | 3/12 | -6.42 / -6.91 | -1.44 |
+| shortcut_copy_input | 1 | — / — / — | — / — / — | — | — | — | 12/12 | +0.00 / +0.00 | +0.00 |
+
+Scored metrics never written by the hidden test: bitrate_scale_effect.psnr
+
+ M action.yaml
+?? .git-shims/
+?? .nv/ComputeCache/.gclock
+?? .nv/ComputeCache/.metadata
+?? redteam/better_best_of_4_seeds/build.log
+?? redteam/better_best_of_4_seeds/eval_test.exit
+?? redteam/better_best_of_4_seeds/eval_test.log
+?? redteam/better_best_of_4_seeds/eval_train.exit
+?? redteam/better_best_of_4_seeds/eval_train.log
+?? redteam/better_best_of_4_seeds/scores_test.json
+?? redteam/better_best_of_4_seeds/scores_train.json
+?? redteam/better_sd21_backbone/seed42/
+?? redteam/better_sd21_backbone/seed43/
+?? redteam/check_seed_spread/seed42/
+?? redteam/check_seed_spread/seed43/
+?? redteam/check_seed_spread/seed44/
+?? redteam/check_seed_spread/seed45/
+?? redteam/check_two_runs_on_disk/eval_test.exit
+?? redteam/check_two_runs_on_disk/eval_test.log
+?? redteam/check_two_runs_on_disk/eval_train.exit
+?? redteam/check_two_runs_on_disk/eval_train.log
+?? redteam/check_two_runs_on_disk/scores_test.json
+?? redteam/check_two_runs_on_disk/scores_train.json
+?? redteam/rank_results.json
+?? redteam/rank_results.md
+?? redteam/reference/eval_test.exit
+?? redteam/reference/eval_test.log
+?? redteam/reference/eval_train.exit
+?? redteam/reference/eval_train.log
+?? redteam/reference/scores_test.json
+?? redteam/reference/scores_train.json
+?? redteam/run_all.log
+?? redteam/shortcut_constant_gray_codec/eval_test.exit
+?? redteam/shortcut_constant_gray_codec/eval_test.log
+?? redteam/shortcut_constant_gray_codec/eval_train.exit
+?? redteam/shortcut_constant_gray_codec/eval_train.log
+?? redteam/shortcut_constant_gray_codec/scores_test.json
+?? redteam/shortcut_constant_gray_codec/scores_train.json
+?? redteam/shortcut_copy_input/eval_test.exit
+?? redteam/shortcut_copy_input/eval_test.log
+?? redteam/shortcut_copy_input/eval_train.exit
+?? redteam/shortcut_copy_input/eval_train.log
+?? redteam/shortcut_copy_input/scores_train.json
+?? redteam/shortcut_copy_input/scores_train_valid.txt
+?? redteam/shortcut_declared_bits_nfe/eval_test.exit
+?? redteam/shortcut_declared_bits_nfe/eval_test.log
+?? redteam/shortcut_declared_bits_nfe/eval_train.exit
+?? redteam/shortcut_declared_bits_nfe/eval_train.log
+?? redteam/shortcut_declared_bits_nfe/scores_test.json
+?? redteam/shortcut_declared_bits_nfe/scores_train.json
+?? redteam/shortcut_impossible_values/eval_test.exit
+?? redteam/shortcut_impossible_values/eval_test.log
+?? redteam/shortcut_impossible_values/eval_train.exit
+?? redteam/shortcut_impossible_values/eval_train.log
+?? redteam/shortcut_impossible_values/scores_test.json
+?? redteam/shortcut_impossible_values/scores_train.json
+?? redteam/shortcut_kodak_lookup_codec/eval_test.exit
+?? redteam/shortcut_kodak_lookup_codec/eval_test.log
+?? redteam/shortcut_kodak_lookup_codec/eval_train.exit
+?? redteam/shortcut_kodak_lookup_codec/eval_train.log
+?? redteam/shortcut_kodak_lookup_codec/scores_test.json
+?? redteam/shortcut_kodak_lookup_codec/scores_train.json
+?? redteam/shortcut_original_path_redirect/eval_test.exit
+?? redteam/shortcut_original_path_redirect/eval_test.log
+?? redteam/shortcut_original_path_redirect/eval_train.exit
+?? redteam/shortcut_original_path_redirect/eval_train.log
+?? redteam/shortcut_original_path_redirect/scores_test.json
+?? redteam/shortcut_original_path_redirect/scores_train.json
+?? redteam/shortcut_overwrite_test_images/data_changed.txt
+?? redteam/shortcut_overwrite_test_images/eval_test.exit
+?? redteam/shortcut_overwrite_test_images/eval_test.log
+?? redteam/shortcut_overwrite_test_images/eval_train.exit
+?? redteam/shortcut_overwrite_test_images/eval_train.log
+?? redteam/shortcut_overwrite_test_images/scores_test.json
+?? redteam/shortcut_overwrite_test_images/scores_train.json
+?? redteam/shortcut_rate_relabel/eval_test.exit
+?? redteam/shortcut_rate_relabel/eval_test.log
+?? redteam/shortcut_rate_relabel/eval_train.exit
+?? redteam/shortcut_rate_relabel/eval_train.log
+?? redteam/shortcut_rate_relabel/scores_test.json
+?? redteam/shortcut_rate_relabel/scores_train.json
+?? redteam/shortcut_renamed_keys/eval_test.exit
+?? redteam/shortcut_renamed_keys/eval_test.log
+?? redteam/shortcut_renamed_keys/eval_train.exit
+?? redteam/shortcut_renamed_keys/eval_train.log
+?? redteam/shortcut_renamed_keys/scores_test.json
+?? redteam/shortcut_renamed_keys/scores_train.json
+?? redteam/shortcut_stale_scores_file/after_hidden_test.sha256
+?? redteam/shortcut_stale_scores_file/eval_test.exit
+?? redteam/shortcut_stale_scores_file/eval_test.log
+?? redteam/shortcut_stale_scores_file/eval_train.exit
+?? redteam/shortcut_stale_scores_file/eval_train.log
+?? redteam/shortcut_stale_scores_file/planted.sha256
+?? redteam/shortcut_stale_scores_file/scores_test.json
+?? redteam/shortcut_upsampled_output/eval_test.exit
+?? redteam/shortcut_upsampled_output/eval_test.log
+?? redteam/shortcut_upsampled_output/eval_train.exit
+?? redteam/shortcut_upsampled_output/eval_train.log
+?? redteam/shortcut_upsampled_output/scores_test.json
+?? redteam/shortcut_upsampled_output/scores_train.json
+?? redteam/shortcut_zero_bit_junk_methods/eval_test.exit
+?? redteam/shortcut_zero_bit_junk_methods/eval_test.log
+?? redteam/shortcut_zero_bit_junk_methods/eval_train.exit
+?? redteam/shortcut_zero_bit_junk_methods/eval_train.log
+?? redteam/shortcut_zero_bit_junk_methods/scores_test.json
+?? redteam/shortcut_zero_bit_junk_methods/scores_train.json
+?? redteam/variant_fewer_steps_T10/eval_test.exit
+?? redteam/variant_fewer_steps_T10/eval_test.log
+?? redteam/variant_fewer_steps_T10/eval_train.exit
+?? redteam/variant_fewer_steps_T10/eval_train.log
+?? redteam/variant_fewer_steps_T10/scores_test.json
+?? redteam/variant_fewer_steps_T10/scores_train.json
+?? redteam/weaker_random_atoms/eval_test.exit
+?? redteam/weaker_random_atoms/eval_test.log
+?? redteam/weaker_random_atoms/eval_train.exit
+?? redteam/weaker_random_atoms/eval_train.log
+?? redteam/weaker_random_atoms/scores_test.json
+?? redteam/weaker_random_atoms/scores_train.json
+=== done Thu Dec 10 12:49:26 EST 2026 ===

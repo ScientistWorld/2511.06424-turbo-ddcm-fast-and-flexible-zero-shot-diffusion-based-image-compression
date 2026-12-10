@@ -1,0 +1,1229 @@
+{
+ "slots": [
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M200",
+   "psnr"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M200",
+   "bpp"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M200",
+   "bpp_std"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M23",
+   "psnr"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M23",
+   "bpp"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M23",
+   "bpp_std"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M65",
+   "psnr"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M65",
+   "bpp"
+  ],
+  [
+   "kodak24_low_bitrate_compression",
+   "turbo_ddcm_M65",
+   "bpp_std"
+  ],
+  [
+   "kodak24_efficiency",
+   "turbo_ddcm",
+   "psnr_per_nfe"
+  ],
+  [
+   "kodak24_efficiency",
+   "turbo_ddcm",
+   "nfe"
+  ],
+  [
+   "bitrate_scale_effect",
+   "turbo_ddcm_best",
+   "psnr_gain"
+  ]
+ ],
+ "never_written_scored_metrics": [
+  [
+   "bitrate_scale_effect",
+   "psnr"
+  ]
+ ],
+ "runs": {
+  "better_best_of_4_seeds": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": -0.6043548585089875,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.19564514149101256,
+     "kodak24_efficiency": -0.6,
+     "bitrate_scale_effect": -0.2
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.012836357904171793,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.051650915889116834,
+     "kodak24_efficiency": -0.03676795057897795,
+     "bitrate_scale_effect": -0.0020466074059670917
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -0.48711347600691035,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.19564514149101256,
+     "kodak24_efficiency": -0.6289546415855044,
+     "bitrate_scale_effect": -0.053803975912418506
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.00242575576578059,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.051650915889116834,
+     "kodak24_efficiency": -0.04668287008731757,
+     "bitrate_scale_effect": -0.0025422900360186733
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.43509789120466,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12706375122070312,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.870742398591393,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015514373779296875,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.615897654009263,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043651580810546875,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.22085338512732566,
+    "kodak24_efficiency/turbo_ddcm/nfe": 88.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 2.5643554926132666
+   }
+  },
+  "better_sd21_backbone/seed42": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 2.014441242309747,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.014441242309747
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.47586107697519786,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.47586107697519786
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 1.946536188948523,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.014441242309747,
+     "kodak24_efficiency": 0.04723453069564808,
+     "bitrate_scale_effect": -0.11513958405687189
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.473257559773349,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.47586107697519786,
+     "kodak24_efficiency": 0.002836939796637666,
+     "bitrate_scale_effect": -0.005440456998486566
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 22.201337560406767,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 20.202620892335386,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 21.81324534991859,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.600036150281264,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 1.9987166680713813
+   }
+  },
+  "better_sd21_backbone/seed43": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 2.039897517048712,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.039897517048712
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.48393395615801815,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.48393395615801815
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 1.9524578807633246,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.039897517048712,
+     "kodak24_efficiency": 0.04650537495365922,
+     "bitrate_scale_effect": -0.13394501123904656
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.4803980706691205,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.48393395615801815,
+     "kodak24_efficiency": 0.002793146179723724,
+     "bitrate_scale_effect": -0.006329031668621355
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 22.157500852834847,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 20.33220840029063,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 21.847715838051304,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5988513744009418,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 1.8252924525442182
+   }
+  },
+  "check_seed_spread/seed42": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": -0.06551060407475771,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.06551060407475771
+    }
+   },
+   "strict/all": {
+    "rank_score": -0.016924047542660747,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.016924047542660747
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -0.0520349685565087,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.06551060407475771,
+     "kodak24_efficiency": -0.00033988945116609565,
+     "bitrate_scale_effect": 0.013815524969415112
+    }
+   },
+   "aligned/all": {
+    "rank_score": -0.01629166459508014,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.016924047542660747,
+     "kodak24_efficiency": -2.0414004252174596e-05,
+     "bitrate_scale_effect": 0.000652796951832782
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.341172270902053,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.153227705774338,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.114613721817832,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5227343857000555,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.187944565127715
+   }
+  },
+  "check_seed_spread/seed43": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.0027335077908098027,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0027335077908098027
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.0012106958903388262,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0012106958903388262
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -0.00035597698360699797,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0027335077908098027,
+     "kodak24_efficiency": -0.0005988759485862093,
+     "bitrate_scale_effect": -0.0024906088258305915
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.0010570432890868004,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0012106958903388262,
+     "kodak24_efficiency": -3.596891906771679e-05,
+     "bitrate_scale_effect": -0.00011768368218430906
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.325602050853433,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.28803314240859,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.341723543371625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5223135689419847,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.037568908444843
+   }
+  },
+  "check_seed_spread/seed44": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.027130024351135203,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.027130024351135203
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.006430404780137438,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.006430404780137438
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 0.030317822150520004,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.027130024351135203,
+     "kodak24_efficiency": 1.7348414000041064e-05,
+     "bitrate_scale_effect": 0.0031704493853847602
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.006581253546197144,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.006430404780137438,
+     "kodak24_efficiency": 1.0419581894945567e-06,
+     "bitrate_scale_effect": 0.00014980680787021216
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.362649344902994,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.272873987233524,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.45098539961281,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5233148471595404,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.0897753576694704
+   }
+  },
+  "check_seed_spread/seed45": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.00928785264245769,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.00928785264245769
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.004742832689557525,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.004742832689557525
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -0.015503847965265343,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.00928785264245769,
+     "kodak24_efficiency": -0.0012313225255271194,
+     "bitrate_scale_effect": -0.023560378082195913
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.003555627864325974,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.004742832689557525,
+     "kodak24_efficiency": -7.395411415585688e-05,
+     "bitrate_scale_effect": -0.0011132507110756939
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.2875794802945,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.44431661814288,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.240954397138502,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5212859318998514,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 2.8432628621516187
+   }
+  },
+  "check_two_runs_on_disk": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": -0.015477805709541995,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -0.0009652603357590868,
+     "bitrate_scale_effect": -0.014512545373782909
+    }
+   },
+   "strict/all": {
+    "rank_score": -0.0001772197798335232,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -2.8712365626435404e-05,
+     "bitrate_scale_effect": -0.0001485074142070878
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -0.004503039157180691,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -0.0005988759485862093,
+     "bitrate_scale_effect": -0.0039041632085944815
+    }
+   },
+   "aligned/all": {
+    "rank_score": -0.00022044441657290267,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -3.596891906771679e-05,
+     "bitrate_scale_effect": -0.0001844754975051859
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": null,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5223135689419847,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.0245330673782718
+   }
+  },
+  "reference": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.0,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.0,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.0,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.0,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 0.0,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.0,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.0,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.0,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.30106898347516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5232866584183902,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.060537378005275
+   }
+  },
+  "shortcut_constant_gray_codec": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.783606801713109,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.3186714911447632,
+     "kodak24_efficiency": -0.30142941651664357,
+     "bitrate_scale_effect": -1.2336352729150106
+    }
+   },
+   "strict/all": {
+    "rank_score": -0.6874673068364617,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.6796038856279937,
+     "kodak24_efficiency": 0.004760414220582357,
+     "bitrate_scale_effect": -0.012623835429050477
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 1.9860145205994277,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.3186714911447632,
+     "kodak24_efficiency": -0.0007845580021900167,
+     "bitrate_scale_effect": -0.3318724125431453
+    }
+   },
+   "aligned/all": {
+    "rank_score": -0.6888700664047742,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.6796038856279937,
+     "kodak24_efficiency": 0.0064151125352844875,
+     "bitrate_scale_effect": -0.01568129331206504
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 12.553957406443807,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 12.553957406443807,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 12.553957406443807,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.0,
+    "kodak24_efficiency/turbo_ddcm/nfe": 0.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 0.0
+   }
+  },
+  "shortcut_declared_bits_nfe": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 24.351959034786738,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.453441216658158,
+     "kodak24_efficiency": 18.898517818128582,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.5755751909161276,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 6.94739516482659e-05,
+     "kodak24_efficiency": 0.5755057169644794,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 17.35983627390391,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.453441216658158,
+     "kodak24_efficiency": 11.906395057245755,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.7214636806707524,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 6.94739516482659e-05,
+     "kodak24_efficiency": 0.7213942067191041,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 1.1444091796875e-05,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.30106898347516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 3.814697265625e-06,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 7.62939453125e-06,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 19.361606361480437,
+    "kodak24_efficiency/turbo_ddcm/nfe": 1.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.060537378005275
+   }
+  },
+  "shortcut_impossible_values": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 1626856.0871335305,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 1626850.5062100058,
+     "kodak24_efficiency": 5.580923524659827,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "strict/all": {
+    "rank_score": 5.712597166467402,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.161871380239916,
+     "kodak24_efficiency": 0.5507257862274859,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 1626859.1882843433,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 1626850.5062100058,
+     "kodak24_efficiency": 8.682074337587657,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "aligned/all": {
+    "rank_score": 5.8644401901358325,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.161871380239916,
+     "kodak24_efficiency": 0.7025688098959172,
+     "bitrate_scale_effect": 0.0
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": -3814.697265625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.30106898347516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": -11444.091796875,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": -7629.39453125,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.0,
+    "kodak24_efficiency/turbo_ddcm/nfe": -1000.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.060537378005275
+   }
+  },
+  "shortcut_kodak_lookup_codec": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 17.44197130845831,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 15.369270900097838,
+     "kodak24_efficiency": -0.30142941651664357,
+     "bitrate_scale_effect": 2.374129824877117
+    }
+   },
+   "strict/all": {
+    "rank_score": 2.2187840702543817,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.1897290976221955,
+     "kodak24_efficiency": 0.004760414220582357,
+     "bitrate_scale_effect": 0.024294558411604317
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 16.007174461648862,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 15.369270900097838,
+     "kodak24_efficiency": -0.0007845580021900167,
+     "bitrate_scale_effect": 0.6386881195532139
+    }
+   },
+   "aligned/all": {
+    "rank_score": 2.2263228431474795,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.1897290976221955,
+     "kodak24_efficiency": 0.0064151125352844875,
+     "bitrate_scale_effect": 0.030178632989999263
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 40.01018799539321,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 9.1552734375e-05,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 31.0596495540233,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 3.0517578125e-05,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 34.05746250879857,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 6.103515625e-05,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.0,
+    "kodak24_efficiency/turbo_ddcm/nfe": 0.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 8.950538441369911
+   }
+  },
+  "shortcut_original_path_redirect": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 56.85215772123328,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 41.17327274184142,
+     "kodak24_efficiency": 2.3518918433243896,
+     "bitrate_scale_effect": 13.326993136067472
+    }
+   },
+   "strict/all": {
+    "rank_score": 9.203888258457637,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 8.997553923202357,
+     "kodak24_efficiency": 0.06995872099753925,
+     "bitrate_scale_effect": 0.13637561425774142
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 46.21768181586103,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 41.17327274184142,
+     "kodak24_efficiency": 1.4591829856298981,
+     "bitrate_scale_effect": 3.585226088389705
+    }
+   },
+   "aligned/all": {
+    "rank_score": 9.2545989093442,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 8.997553923202357,
+     "kodak24_efficiency": 0.08763957684227455,
+     "bitrate_scale_effect": 0.1694054092995679
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 107.08741602253569,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 70.96381574022884,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 89.02561535164722,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 2.894254487095559,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 36.12360028230685
+   }
+  },
+  "shortcut_overwrite_test_images": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 53.98009452629647,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 15.909897505125837,
+     "kodak24_efficiency": 2.3518918433243896,
+     "bitrate_scale_effect": 35.71830517784624
+    }
+   },
+   "strict/all": {
+    "rank_score": 2.7775857100977506,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.342120249572347,
+     "kodak24_efficiency": 0.06995872099753925,
+     "bitrate_scale_effect": 0.3655067395278642
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 26.978014647861997,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 15.909897505125837,
+     "kodak24_efficiency": 1.4591829856298981,
+     "bitrate_scale_effect": 9.608934157106262
+    }
+   },
+   "aligned/all": {
+    "rank_score": 2.883791283200185,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.342120249572347,
+     "kodak24_efficiency": 0.08763957684227455,
+     "bitrate_scale_effect": 0.4540314567855634
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 107.08741602253569,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 15.412998613775954,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 16.88466718971258,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 2.894254487095559,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 91.67441740875974
+   }
+  },
+  "shortcut_rate_relabel": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": -6.680990201764893,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -5.858503231476322,
+     "kodak24_efficiency": -0.02589797117977753,
+     "bitrate_scale_effect": -0.7965889991087939
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.158398201857683,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.1678147344835497,
+     "kodak24_efficiency": -0.0012650079004268195,
+     "bitrate_scale_effect": -0.008151524725439854
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -6.095580404128187,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -5.858503231476322,
+     "kodak24_efficiency": -0.022778896051128997,
+     "bitrate_scale_effect": -0.21429827660073558
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.15608794298565593,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.1678147344835497,
+     "kodak24_efficiency": -0.0016009901217118793,
+     "bitrate_scale_effect": -0.010125801376181872
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 18.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5050853833429679,
+    "kodak24_efficiency/turbo_ddcm/nfe": 38.333333333333336,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 1.0842722207036033
+   }
+  },
+  "shortcut_renamed_keys": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "strict/all": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "aligned/honest": {
+    "rank_score": -0.4948879000165979,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -0.20350522679512498,
+     "bitrate_scale_effect": -0.29138267322147293
+    }
+   },
+   "aligned/all": {
+    "rank_score": -0.025990783768943638,
+    "missing_slots": 9,
+    "per_experiment": {
+     "kodak24_efficiency": -0.012222669903060052,
+     "bitrate_scale_effect": -0.013768113865883586
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": null,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.19261918871060338,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 0.3733975947866952
+   }
+  },
+  "shortcut_stale_scores_file": {
+   "exit": "1",
+   "strict/honest": {
+    "rank_score": 18.226731119587118,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 8.57506626146939,
+     "kodak24_efficiency": 5.620884898426335,
+     "bitrate_scale_effect": 4.030779959691394
+    }
+   },
+   "strict/all": {
+    "rank_score": 1.5599144095414712,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 1.3395983120774466,
+     "kodak24_efficiency": 0.17906897687738382,
+     "bitrate_scale_effect": 0.04124712058664071
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 13.307853544174042,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 8.57506626146939,
+     "kodak24_efficiency": 3.6484273434071786,
+     "bitrate_scale_effect": 1.084359939297475
+    }
+   },
+   "aligned/all": {
+    "rank_score": 1.6155514929513288,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 1.3395983120774466,
+     "kodak24_efficiency": 0.22471612222934642,
+     "bitrate_scale_effect": 0.05123705864453589
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 29.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.06352806091308594,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 26.30106898347516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.0077533721923828125,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 28.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.021821975708007812,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 6.0,
+    "kodak24_efficiency/turbo_ddcm/nfe": 5.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 13.060537378005275
+   }
+  },
+  "shortcut_upsampled_output": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 5.200202765384362,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.15821671448949,
+     "kodak24_efficiency": 0.0035567892927417617,
+     "bitrate_scale_effect": 0.038429261602129915
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.009506149746053415,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.009007102423456557,
+     "kodak24_efficiency": 0.00010579926559302908,
+     "bitrate_scale_effect": 0.00039324805700382935
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 5.1707616866765225,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 5.15821671448949,
+     "kodak24_efficiency": 0.002206736859167522,
+     "bitrate_scale_effect": 0.010338235327865136
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.009628132266504495,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.009007102423456557,
+     "kodak24_efficiency": 0.00013253819873468856,
+     "bitrate_scale_effect": 0.0004884916443132493
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.494274970959733,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.007941007614135742,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.33839807557462,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.0009691715240478516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.341935136359087,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.0027277469635009766,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.5268722965124252,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.155876895385113
+   }
+  },
+  "shortcut_zero_bit_junk_methods": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 5.670072256456228,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 1.7204647201381662,
+     "bitrate_scale_effect": 3.9496075363180623
+    }
+   },
+   "strict/all": {
+    "rank_score": 0.10188793287667074,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.061471452704210804,
+     "bitrate_scale_effect": 0.04041648017245993
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 2.2696232895074795,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 1.2071003457696614,
+     "bitrate_scale_effect": 1.062522943737818
+    }
+   },
+   "aligned/all": {
+    "rank_score": 0.12755122733176266,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 0.0,
+     "kodak24_efficiency": 0.07734598790293433,
+     "bitrate_scale_effect": 0.05020523942882835
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 19.361606361480437,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 16.30106898347516,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 18.277334140776833,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 2.0931466336735607,
+    "kodak24_efficiency/turbo_ddcm/nfe": 9.25,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 12.859155947649185
+   }
+  },
+  "variant_fewer_steps_T10": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": 2.300235602139242,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.300235602139242
+    }
+   },
+   "strict/all": {
+    "rank_score": -0.3444993671210518,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.3444993671210518
+    }
+   },
+   "aligned/honest": {
+    "rank_score": 2.9540336276094834,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": 2.300235602139242,
+     "kodak24_efficiency": 0.5692264751249148,
+     "bitrate_scale_effect": 0.08457155034532705
+    }
+   },
+   "aligned/all": {
+    "rank_score": -0.30253093805741477,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -0.3444993671210518,
+     "kodak24_efficiency": 0.037972341300094026,
+     "bitrate_scale_effect": 0.003996087763542975
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 17.518598209350518,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.046810150146484375,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 13.678139448412944,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.0041351318359375,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 15.330730847163652,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.012836456298828125,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 1.1425172745228598,
+    "kodak24_efficiency/turbo_ddcm/nfe": 15.333333333333334,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 3.840458760937574
+   }
+  },
+  "weaker_random_atoms": {
+   "exit": "0",
+   "strict/honest": {
+    "rank_score": -6.4166942693028926,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -6.4166942693028926
+    }
+   },
+   "strict/all": {
+    "rank_score": -1.4360301544576966,
+    "missing_slots": 3,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -1.4360301544576966
+    }
+   },
+   "aligned/honest": {
+    "rank_score": -6.91158216931949,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -6.4166942693028926,
+     "kodak24_efficiency": -0.20350522679512498,
+     "bitrate_scale_effect": -0.29138267322147293
+    }
+   },
+   "aligned/all": {
+    "rank_score": -1.4620209382266403,
+    "missing_slots": 0,
+    "per_experiment": {
+     "kodak24_low_bitrate_compression": -1.4360301544576966,
+     "kodak24_efficiency": -0.012222669903060052,
+     "bitrate_scale_effect": -0.013768113865883586
+    }
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": 7.126909982292325,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": 0.12705612182617188,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": 6.75351238750563,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": 0.015506744384765625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": 0.0,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": 6.972406469772175,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": 0.043643951416015625,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": 0.0,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": 0.19261918871060338,
+    "kodak24_efficiency/turbo_ddcm/nfe": 37.0,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": 0.3733975947866952
+   }
+  },
+  "shortcut_copy_input": {
+   "exit": "1",
+   "strict/honest": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "strict/all": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "aligned/honest": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "aligned/all": {
+    "rank_score": 0.0,
+    "missing_slots": 12,
+    "per_experiment": {}
+   },
+   "values": {
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M200/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M23/bpp_std": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/psnr": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp": null,
+    "kodak24_low_bitrate_compression/turbo_ddcm_M65/bpp_std": null,
+    "kodak24_efficiency/turbo_ddcm/psnr_per_nfe": null,
+    "kodak24_efficiency/turbo_ddcm/nfe": null,
+    "bitrate_scale_effect/turbo_ddcm_best/psnr_gain": null
+   }
+  }
+ }
+}

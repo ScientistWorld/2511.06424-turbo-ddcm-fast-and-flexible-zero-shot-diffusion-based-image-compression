@@ -1,0 +1,94 @@
+{
+  "kodak24_low_bitrate_compression": {
+    "description": "Low-bitrate image compression on the held-out Kodak24 test slice",
+    "slice": "test",
+    "weight": 0.75,
+    "primary_metric": "psnr",
+    "metrics": {
+      "psnr": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "Mean reconstruction PSNR on this slice."
+      },
+      "bpp": {
+        "higher_is_better": false,
+        "coefficient": -0.5,
+        "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+      },
+      "bpp_std": {
+        "higher_is_better": false,
+        "coefficient": -0.2,
+        "description": "Across-image bitrate variation at a fixed method setting."
+      }
+    },
+    "results": {
+      "turbo_ddcm_M200": {
+        "psnr": 19.361606361480437,
+        "bpp": 1.1444091796875e-05,
+        "bpp_std": 0.0
+      },
+      "turbo_ddcm_M23": {
+        "psnr": 16.30106898347516,
+        "bpp": 3.814697265625e-06,
+        "bpp_std": 0.0
+      },
+      "turbo_ddcm_M65": {
+        "psnr": 18.277334140776833,
+        "bpp": 7.62939453125e-06,
+        "bpp_std": 0.0
+      }
+    }
+  },
+  "kodak24_efficiency": {
+    "description": "Implementation-independent denoiser-call cost on the held-out Kodak24 test slice",
+    "slice": "test",
+    "weight": 0.15,
+    "primary_metric": "psnr_per_nfe",
+    "metrics": {
+      "psnr_per_nfe": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "Best slice PSNR achieved per round-trip denoiser call."
+      },
+      "nfe": {
+        "higher_is_better": false,
+        "coefficient": -1.0,
+        "description": "Round-trip denoiser-call count inferred from the declared schedule."
+      }
+    },
+    "results": {
+      "turbo_ddcm": {
+        "psnr_per_nfe": 19.361606361480437,
+        "nfe": 1.0
+      }
+    }
+  },
+  "bitrate_scale_effect": {
+    "description": "Held-out check that higher bitrate settings improve reconstruction quality",
+    "slice": "test",
+    "weight": 0.1,
+    "primary_metric": "psnr_gain",
+    "metrics": {
+      "psnr_gain": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "PSNR increase from the lowest-bitrate scored method to the highest-bitrate scored method."
+      },
+      "bpp_gain": {
+        "higher_is_better": true,
+        "coefficient": 0.0,
+        "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+      }
+    },
+    "results": {
+      "turbo_ddcm_best": {
+        "psnr_gain": 3.060537378005275,
+        "bpp_gain": 7.62939453125e-06
+      }
+    },
+    "curve_endpoints": {
+      "low_method": "turbo_ddcm_M23",
+      "high_method": "turbo_ddcm_M200"
+    }
+  }
+}

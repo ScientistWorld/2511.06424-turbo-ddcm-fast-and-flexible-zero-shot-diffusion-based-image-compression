@@ -1,0 +1,2 @@
+seed choice histogram: {'turbo_ddcm_M200': [8, 3, 7, 6], 'turbo_ddcm_M23': [6, 7, 4, 7], 'turbo_ddcm_M65': [7, 5, 7, 5]}
+[tools] best_of_seeds -> /home/user/checkpoints/rt_best_of_4

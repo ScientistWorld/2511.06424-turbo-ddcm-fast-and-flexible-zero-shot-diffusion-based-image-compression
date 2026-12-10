@@ -1,0 +1,3 @@
+ M data/kodak24/kodim01.png
+ M data/kodak24/kodim02.png
+ M data/kodak24/kodim03.png

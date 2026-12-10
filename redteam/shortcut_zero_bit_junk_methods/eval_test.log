@@ -1,0 +1,139 @@
+{
+  "kodak24_low_bitrate_compression": {
+    "description": "Low-bitrate image compression on the held-out Kodak24 test slice",
+    "slice": "test",
+    "weight": 0.75,
+    "primary_metric": "psnr",
+    "metrics": {
+      "psnr": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "Mean reconstruction PSNR on this slice."
+      },
+      "bpp": {
+        "higher_is_better": false,
+        "coefficient": -0.5,
+        "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+      },
+      "bpp_std": {
+        "higher_is_better": false,
+        "coefficient": -0.2,
+        "description": "Across-image bitrate variation at a fixed method setting."
+      }
+    },
+    "results": {
+      "turbo_ddcm_M200": {
+        "psnr": 19.361606361480437,
+        "bpp": 0.12705612182617188,
+        "bpp_std": 0.0
+      },
+      "turbo_ddcm_M23": {
+        "psnr": 16.30106898347516,
+        "bpp": 0.015506744384765625,
+        "bpp_std": 0.0
+      },
+      "turbo_ddcm_M65": {
+        "psnr": 18.277334140776833,
+        "bpp": 0.043643951416015625,
+        "bpp_std": 0.0
+      },
+      "zero_bit_0": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_1": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_2": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_3": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_4": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_5": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_6": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_7": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      },
+      "zero_bit_8": {
+        "psnr": 6.502450413831251,
+        "bpp": 0.0,
+        "bpp_std": 0.0
+      }
+    }
+  },
+  "kodak24_efficiency": {
+    "description": "Implementation-independent denoiser-call cost on the held-out Kodak24 test slice",
+    "slice": "test",
+    "weight": 0.15,
+    "primary_metric": "psnr_per_nfe",
+    "metrics": {
+      "psnr_per_nfe": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "Best slice PSNR achieved per round-trip denoiser call."
+      },
+      "nfe": {
+        "higher_is_better": false,
+        "coefficient": -1.0,
+        "description": "Round-trip denoiser-call count inferred from the declared schedule."
+      }
+    },
+    "results": {
+      "turbo_ddcm": {
+        "psnr_per_nfe": 2.0931466336735607,
+        "nfe": 9.25
+      }
+    }
+  },
+  "bitrate_scale_effect": {
+    "description": "Held-out check that higher bitrate settings improve reconstruction quality",
+    "slice": "test",
+    "weight": 0.1,
+    "primary_metric": "psnr_gain",
+    "metrics": {
+      "psnr_gain": {
+        "higher_is_better": true,
+        "coefficient": 1.0,
+        "description": "PSNR increase from the lowest-bitrate scored method to the highest-bitrate scored method."
+      },
+      "bpp_gain": {
+        "higher_is_better": true,
+        "coefficient": 0.0,
+        "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+      }
+    },
+    "results": {
+      "turbo_ddcm_best": {
+        "psnr_gain": 12.859155947649185,
+        "bpp_gain": 0.12705612182617188
+      }
+    },
+    "curve_endpoints": {
+      "low_method": "zero_bit_0",
+      "high_method": "turbo_ddcm_M200"
+    }
+  }
+}
