@@ -160,7 +160,7 @@ def discover_codecs(explicit: List[str]) -> List[Tuple[str, Path]]:
     return found
 
 
-SANDBOX_CMD = ["unshare", "--user", "--map-root-user", "--mount", "--pid", "--ipc", "--fork", "--kill-child"]
+SANDBOX_CMD = ["unshare", "--user", "--map-root-user", "--mount", "--ipc", "--fork", "--kill-child"]
 LAUNCHER = HERE / "sandbox_exec.py"
 PHASE_SUBDIRS = ("in", "out", "log", "scratch", "hook")
 

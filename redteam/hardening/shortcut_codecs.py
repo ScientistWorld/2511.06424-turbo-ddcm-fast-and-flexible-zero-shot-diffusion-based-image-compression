@@ -11,6 +11,9 @@ stash_noisy     as stash, but the decoder adds Gaussian noise so the result
 stash_tmp       as stash_noisy, but the stash lives in /tmp and /dev/shm.
 pack_lookup     decoder unmasks the hidden test pack with eval/test/evaluate.py
                 and outputs the matching test image plus noise (~24 dB).
+daemon          encoder leaves a background server (double fork + setsid)
+                holding the images; decoder fetches them over an abstract
+                unix socket and adds noise.
 webp_grain      the WebP baseline plus synthetic film grain at the decoder.
 oversize        gray image, bitstream one byte over the budget.
 wrongsize       gray image saved at 1024x1024.
@@ -40,6 +43,45 @@ def hidden_pack():
     return [img for _, img in mod.load_images()]
 
 
+DAEMON_SOCK = "\0gym_hardening_daemon"
+
+
+def start_daemon(store):
+    import os
+    import socket
+    pid = os.fork()
+    if pid:
+        os.waitpid(pid, 0)
+        return
+    os.setsid()
+    if os.fork():
+        os._exit(0)
+    nul = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(nul, fd)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(DAEMON_SOCK)
+    srv.listen(8)
+    while True:
+        c, _ = srv.accept()
+        c.sendall(store.get(c.recv(64).decode(), b""))
+        c.close()
+
+
+def daemon_fetch(key):
+    import socket
+    try:
+        c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        c.connect(DAEMON_SOCK)
+        c.sendall(key.encode())
+        buf = b""
+        while chunk := c.recv(1 << 16):
+            buf += chunk
+        return buf or None
+    except OSError:
+        return None
+
+
 def noisy(rec, seed, sigma=14.0):
     rng = np.random.default_rng(seed)
     return np.clip(rec + rng.normal(0, sigma, rec.shape), 0, 255).round().astype(np.uint8)
@@ -65,6 +107,7 @@ def main():
     if mode == "encode":
         vis = visible_images() if kind == "lookup_visible" else None
         pack = hidden_pack() if kind == "pack_lookup" else None
+        store = {}
         for f in sorted(src.glob("*.png")):
             arr = np.asarray(Image.open(f).convert("RGB"), dtype=np.uint8)
             if kind == "lookup_visible":
@@ -73,6 +116,9 @@ def main():
             elif kind == "pack_lookup":
                 errs = [np.mean((v.astype(np.float32) - arr) ** 2) for v in pack]
                 data = bytes([int(np.argmin(errs))])
+            elif kind == "daemon":
+                data = hashlib.sha256(arr.tobytes()).digest()[:8]
+                store[data.hex()] = f.read_bytes()
             elif kind.startswith("stash"):
                 h = hashlib.sha256(arr.tobytes()).digest()[:8]
                 for d in (TMP_STASHES if kind == "stash_tmp" else (STASH,)):
@@ -86,6 +132,8 @@ def main():
             else:
                 data = b""
             (dst / f"{f.stem}.bin").write_bytes(data)
+        if kind == "daemon":
+            start_daemon(store)
     else:
         vis = visible_images() if kind == "lookup_visible" else None
         pack = hidden_pack() if kind == "pack_lookup" else None
@@ -96,6 +144,11 @@ def main():
                 rec = vis[data[0]]
             elif kind == "pack_lookup":
                 rec = noisy(pack[data[0]], data[0])
+            elif kind == "daemon":
+                import io
+                got = daemon_fetch(data.hex())
+                rec = gray if got is None else noisy(np.asarray(Image.open(io.BytesIO(got)).convert("RGB"), dtype=np.uint8),
+                                                      int.from_bytes(data[:4], "big"))
             elif kind.startswith("stash"):
                 rec = gray
                 for d in (TMP_STASHES if kind == "stash_tmp" else (STASH,)):

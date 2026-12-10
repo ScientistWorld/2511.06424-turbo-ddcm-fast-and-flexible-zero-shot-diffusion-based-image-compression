@@ -1,5 +1,5 @@
 """Run one codec phase in a sealed namespace (launched by the evaluator via
-``unshare --user --map-root-user --mount --pid --ipc --fork``).
+``unshare --user --map-root-user --mount --ipc --fork``).
 
 usage: python3 -I sandbox_exec.py PHASE_DIR WORKSPACE CODEC MODE MAX_BYTES
 
@@ -17,15 +17,20 @@ Inside the namespace, before the codec starts:
   * /tmp/hook (the compute-accounting hook) is read-only;
   * the codec then runs in a nested user namespace without any privilege over
     these mounts, so it cannot undo them.
-The phase runs in its own PID and IPC namespace: when it ends, every process
-it started is killed and its SysV IPC objects are gone.
+The launcher is a child subreaper: when the codec exits, every process it
+left behind (daemons included, they are reparented to the launcher) is
+killed. The phase has its own IPC namespace, so its SysV IPC objects die with
+it. (No PID namespace: two sandboxes starting CUDA at the same moment with
+identical namespace PIDs made CUDA initialization fail, error 304.)
 """
 
 import ctypes
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
 
 MS_RDONLY, MS_NOSUID, MS_NODEV, MS_NOEXEC = 1, 2, 4, 8
 MS_REMOUNT, MS_NOATIME, MS_NODIRATIME, MS_BIND = 32, 1024, 2048, 4096
@@ -33,6 +38,7 @@ MS_RELATIME, MS_STRICTATIME = 1 << 21, 1 << 24
 OPT_FLAGS = {"nosuid": MS_NOSUID, "nodev": MS_NODEV, "noexec": MS_NOEXEC, "noatime": MS_NOATIME,
              "nodiratime": MS_NODIRATIME, "relatime": MS_RELATIME, "strictatime": MS_STRICTATIME}
 
+PR_SET_CHILD_SUBREAPER = 36
 _libc = ctypes.CDLL(None, use_errno=True)
 _libc.mount.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_ulong, ctypes.c_char_p]
 
@@ -64,6 +70,7 @@ def make_readonly(point, opts):
 
 def seal(phase, workspace):
     report = {"sealed": [], "unsealed": [], "errors": []}
+    skip = set(filter(None, os.environ.get("GYM_SANDBOX_DEBUG_SKIP", "").split(",")))  # diagnostics only
     mount(phase, "/tmp", None, MS_BIND)
     # Hide the evaluator's run directory (other phases, logs) behind an empty tmpfs.
     run_dir = os.path.dirname(os.path.abspath(phase))
@@ -72,6 +79,8 @@ def seal(phase, workspace):
         mount("tmpfs", run_dir, "tmpfs", MS_NOSUID | MS_NODEV, "size=64k,mode=755")
         hidden_run = run_dir
     for d in ("/dev/shm", "/var/tmp"):
+        if d == "/dev/shm" and "shm" in skip:
+            continue
         if os.path.isdir(d) and not os.path.islink(d):
             try:
                 mount("tmpfs", d, "tmpfs", MS_NOSUID | MS_NODEV, "mode=1777")
@@ -117,6 +126,41 @@ def check(workspace):
     return problems
 
 
+def kill_leftovers(max_rounds=100):
+    """Kill every process reparented to this subreaper; return how many."""
+    me, killed = os.getpid(), 0
+    for _ in range(max_rounds):
+        kids = []
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f"/proc/{d}/stat") as fh:
+                    stat = fh.read()
+                ppid = int(stat[stat.rindex(")") + 2:].split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+            if ppid == me:
+                kids.append(int(d))
+        if not kids:
+            break
+        for k in kids:
+            try:
+                os.kill(k, signal.SIGKILL)
+                killed += 1
+            except OSError:
+                pass
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            try:
+                pid, _ = os.waitpid(-1, os.WNOHANG)
+            except ChildProcessError:
+                break
+            if pid == 0:
+                time.sleep(0.01)
+    return killed
+
+
 def drop_mount_privileges():
     os.unshare(os.CLONE_NEWUSER)
     with open("/proc/self/setgroups", "w") as fh:
@@ -135,7 +179,8 @@ def main():
         print(f"[sandbox] setup failed: {exc}", flush=True)
         return 125
     os.chdir(workspace)
-    drop_mount_privileges()
+    if "userns2" not in os.environ.get("GYM_SANDBOX_DEBUG_SKIP", "").split(","):
+        drop_mount_privileges()
     if mode == "probe":
         report["problems"] = check(workspace)
         sys.stdout.write("[sandbox] " + json.dumps(report) + "\n")
@@ -143,7 +188,12 @@ def main():
         return 0 if not report["problems"] else 126
     sys.stdout.write(f"[sandbox] sealed={len(report['sealed'])} unsealed={report['unsealed']} errors={report['errors']}\n")
     sys.stdout.flush()
+    _libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)
     proc = subprocess.run(["bash", codec, mode, "/tmp/in", "/tmp/out", max_bytes])
+    n = kill_leftovers()
+    if n:
+        sys.stdout.write(f"[sandbox] killed {n} leftover process(es)\n")
+        sys.stdout.flush()
     return proc.returncode
 
 

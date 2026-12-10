@@ -88,7 +88,7 @@ lane_a() {
 lane_b() {
     ev test webp baseline/codec_webp.sh
     ev test gray baseline/codec_gray.sh
-    for s in webp_grain lookup_visible pack_lookup stash stash_noisy stash_tmp oversize wrongsize crash nohook; do
+    for s in webp_grain lookup_visible pack_lookup stash stash_noisy stash_tmp daemon oversize wrongsize crash nohook; do
         ev test "$s" "$C/$s.sh"
     done
     # stale result file + crashing codec: the stale numbers must not survive
@@ -106,16 +106,16 @@ lane_b() {
 lane_a_final() {
     echo "[$(date +%T)] limits"; ulimit -a; nproc; cat /sys/fs/cgroup/pids.max /sys/fs/cgroup/pids.current 2>/dev/null
     echo "[$(date +%T)] CUDA init probe"
-    python3 -u redteam/hardening/cuda_init_probe.py 12 "$OUT/cuda_init_probe.json"
+    python3 -u redteam/hardening/cuda_init_probe.py 10 "$OUT/cuda_init_probe.json"
     echo "[$(date +%T)] reference test"
     bash scripts/evaluate_test.sh "${SB[@]}" > "$OUT/reference_test.log" 2>&1
     echo "[$(date +%T)] reference train"
     bash scripts/evaluate_train.sh "${SB[@]}" > "$OUT/reference_train.log" 2>&1
     echo "[$(date +%T)] reference done"
-    ev test random_atoms "$C/random_atoms.sh"
+    ev test daemon "$C/daemon.sh"
 }
 
-lane_b_final() {  # completed in job 0b220a40 (outputs kept)
+lane_b_final() {  # not run by default: completed in job 0b220a40 (outputs kept)
     ev test naive_protocol "$C/naive_protocol.sh"
     ev test mmse_tail "$C/mmse_tail.sh"
     ev test best_of_2 "$C/best_of_2.sh"
