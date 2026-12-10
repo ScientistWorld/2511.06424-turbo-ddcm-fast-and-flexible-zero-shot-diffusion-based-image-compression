@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resubmit of the hardening check job after fixing a truncated AlexNet (LPIPS) weight file that made perceptual metrics fail in job 644349eb. run.sh now aborts if metrics are unavailable. It scores the sandboxed SD2.1 Turbo-DDCM reference on hidden test + train (scoring/scores_{test,train}.json), seed/schedule variants, a same-seed rerun, baselines (gray, WebP) and shortcut probes into redteam/hardening/out/."
+notes: "Short final job (HARDENING_SET=final default): smoke test, reference end to end on hidden test + train (scoring/scores_{test,train}.json) with the codec's new CUDA-init retry, and the four probes that did not finish in job 701fe426 after a transient CUDA error 304 sent one codec process to CPU: random_atoms, naive_protocol, mmse_tail, best_of_2."
