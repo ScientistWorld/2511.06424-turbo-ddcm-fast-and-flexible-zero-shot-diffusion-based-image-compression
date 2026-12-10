@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Red-team audit done (REDTEAM.md): SD2.1 backbone ranks higher and random-atom ablation lower, but RD-worse T=10 and a constant-gray codec can outrank the reference; 10 of 12 shortcuts pay (original_path redirect, overwritten Kodak test images, Kodak lookup codec, trusted bits/NFE, negative values, upsampled outputs, zero-bit junk settings, renamed keys, stale scores file, gray codec); seed spread <=0.17 dB."
+notes: ""
