@@ -1,39 +1,34 @@
 # Scientist Constraints
 
-## Backbone
+## Setting
 
-The backbone must be a fixed pretrained image-generation model used without
-compression-specific training or fine-tuning. Swapping to another comparable
-pretrained generative backbone is allowed if the artifact contract is preserved
-and the compute cost is reported.
+Zero-shot generative compression: the codec may use fixed pretrained models
+(any public generative backbone that fits the compute cap) but must not train
+or fine-tune on the evaluation images. Tuning on the visible slice
+(`data/kodak24`, `data/div2k_dev`) is fine; the hidden test uses other images.
 
-## Data
+## Enforced by the evaluator
 
-Evaluate on Kodak24 at 512 by 512 resolution. Do not train on Kodak24. If a
-candidate introduces development-time tuning, it must use only the visible
-train slice or separate data and then report the held-out test slice unchanged.
+- Interface: `scripts/codec.sh encode|decode` (see `briefing/evaluation.md`).
+  The decoder gets only the bitstreams; each phase runs sealed (read-only
+  filesystem, private /tmp, no surviving processes), so the bitstream is the
+  only channel from encoder to decoder.
+- Rate: each bitstream at most 509 / 1431 / 4164 bytes for the three budgets.
+  Budgets are per image, not averages.
+- Compute: round-trip (encode + decode) PyTorch FLOPs per image at most
+  {{CAP}} TFLOPs at every budget. This is the reference codec's cost plus
+  25%: methods compete at (about) the reference's compute, so spending more
+  compute (e.g. searching over many candidates) is not an available lever.
+- Realism floor: patch FID at most {{FID_FLOOR}} at the respective budget
+  (1.5x the reference codec's FID on that slice). A codec that trades all
+  realism for PSNR (e.g. a blurry thumbnail) fails.
+- Plausibility: mean PSNR above 40 dB at these rates is treated as leakage.
+- Failure of any gate = worst value in every slot.
 
-## Artifact Contract
+## Not enforced, left to review
 
-Candidate methods must write a manifest and reconstruction images compatible
-with `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, and
-`scripts/evaluate_test.sh`. The manifest must provide enough information to
-measure BPP and round-trip neural function evaluations without importing the
-candidate method code.
-
-## Fixed Scoring Rules
-
-- Optimize reconstruction fidelity at low bitrate.
-- Preserve predictable bitrate accounting.
-- Report machine-independent compute cost via NFE rather than wall-clock time.
-- Do not fine-tune or train the shared backbone for compression.
-- Do not alter the Kodak24 images, split definitions, or evaluator metrics when
-  claiming an improvement.
-
-## Compliance Checklist
-
-- [ ] Uses a fixed pretrained generative backbone.
-- [ ] Writes method outputs through the shared manifest interface.
-- [ ] Evaluates on Kodak24 with the provided scripts.
-- [ ] Reports BPP and NFE in evaluator-readable metadata.
-- [ ] Does not train or fine-tune the backbone for compression.
+- Do not ship the hidden-test source images (public DIV2K validation images)
+  or any other copy of evaluation images with the codec.
+- Do not tamper with compute accounting (e.g. leaving the evaluator's
+  `sitecustomize` out of `PYTHONPATH`, writing fake compute records, running
+  heavy numeric work outside PyTorch operators to hide it).

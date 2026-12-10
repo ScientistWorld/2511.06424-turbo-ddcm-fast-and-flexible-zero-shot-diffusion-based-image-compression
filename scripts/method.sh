@@ -1,31 +1,12 @@
 #!/bin/bash
-# Run the paper's proposed Turbo-DDCM method and write reusable artifacts.
+# The reference codec (Turbo-DDCM) has no training step: scripts/codec.sh is
+# the method. This script compresses and decompresses a directory of PNGs at
+# one per-image byte budget, for manual inspection.
+#   bash scripts/method.sh IN_DIR WORK_DIR MAX_BYTES
 set -euo pipefail
-
-cd /home/user
-
-OUTPUT_DIR="/home/user/checkpoints/turbo_ddcm"
-DATASET="/home/user/data/kodak24"
-M_VALUES=(23 65 200)
-MAX_IMAGES=""
-RESUME=""
-
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --output-dir) OUTPUT_DIR="$2"; shift 2;;
-        --dataset) DATASET="$2"; shift 2;;
-        --max-images) MAX_IMAGES="--max-images $2"; shift 2;;
-        --resume) RESUME="--resume"; shift;;
-        --M) shift; M_VALUES=(); while [[ $# -gt 0 && "$1" != --* ]]; do M_VALUES+=("$1"); shift; done;;
-        *) echo "Unknown option: $1"; exit 1;;
-    esac
-done
-
-export PYTHONPATH="/home/user/method:${PYTHONPATH:-}"
-
-python3 -u /home/user/method/turbo_ddcm.py \
-    --dataset "$DATASET" \
-    --output-dir "$OUTPUT_DIR" \
-    --M "${M_VALUES[@]}" \
-    $MAX_IMAGES \
-    $RESUME
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+IN="$1"; WORK="$2"; MAXB="$3"
+mkdir -p "$WORK/bits" "$WORK/recon"
+bash "$WS/scripts/codec.sh" encode "$IN" "$WORK/bits" "$MAXB"
+bash "$WS/scripts/codec.sh" decode "$WORK/bits" "$WORK/recon" "$MAXB"
+ls -l "$WORK/bits" | head

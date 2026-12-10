@@ -1,19 +1,19 @@
-# Experiment Overview
+# Experiments
 
-## kodak24_low_bitrate_compression
+## distortion_at_fixed_rate
 
-Measures rate-distortion performance on natural images at several low-bitrate
-settings. A useful method should obtain higher PSNR as bitrate increases while
-keeping the measured bitrate close to the intended setting.
+Establishes how faithful a zero-shot generative codec can be at a fixed rate:
+the decoder's reconstruction is compared pixel by pixel (PSNR) with the
+original, at three per-image budgets from 0.0155 to 0.1271 bits per pixel on
+held-out 512x512 natural images. Rate, compute and realism are held fixed by
+the evaluator, so a higher value means a genuinely better codec rather than a
+different operating point.
 
-## kodak24_efficiency
+## perception_at_fixed_rate
 
-Measures image quality relative to a machine-independent compute budget. This
-experiment rewards methods that achieve good reconstruction quality with few
-round-trip neural function evaluations.
-
-## bitrate_scale_effect
-
-Checks that the bitrate-control surface is meaningful. The high-bitrate setting
-should reconstruct images better than the low-bitrate setting, so a method with
-a flat or disconnected control knob should not score well.
+Establishes how perceptually close and how realistic the reconstructions are
+at the same budgets: LPIPS measures perceptual distance to the original image,
+patch FID measures whether the reconstructions are distributed like real image
+content. Together with the distortion experiment it captures the
+rate-distortion-perception claim: good fidelity and realism at once, not one
+bought by sacrificing the other.

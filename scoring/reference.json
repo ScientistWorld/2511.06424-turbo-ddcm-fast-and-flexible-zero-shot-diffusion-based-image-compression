@@ -1,76 +1,103 @@
 {
+  "_note": "Numbers reported by the paper (arXiv 2511.06424), read from its rate-distortion-perception figures at the three bitrates the gym uses (0.0155 / 0.0437 / 0.1271 bpp = 509 / 1431 / 4164 bytes per 512x512 image). Main keys: DIV2K validation images at 512x512 (Fig. S4), the dataset family of the hidden test. FID is the paper's patch FID over its full evaluation set; the gym's patch FID is computed over 50 images and is not on the same scale, so paper FIDs are kept only under '_' keys. '_paper_kodak24_*' are the paper's Kodak24 (Fig. 4) numbers. Values read from plots: +-0.2 dB, +-0.01 LPIPS.",
   "experiments": {
-    "kodak24_low_bitrate_compression": {
-      "description": "Low-bitrate image compression on Kodak24 (512x512) — main rate-distortion curve estimated from Fig. 4",
-      "weight": 0.75,
+    "distortion_at_fixed_rate": {
+      "description": "Mean PSNR of decoder reconstructions on held-out 512x512 natural images at three fixed per-image byte budgets, under a fixed round-trip compute cap",
+      "weight": 0.5,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Mean reconstruction PSNR on Kodak24."
-        },
-        "bpp": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
-        },
-        "bpp_std": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Across-image bitrate variation at a fixed method setting; catches variable-rate shortcuts against the constant-bitrate claim."
+          "description": "Mean per-image PSNR (dB, 8-bit RGB) of the decoded image against the original."
         }
       },
       "results": {
-        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.5, "bpp": 0.0155, "bpp_std": 0.0},
-        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.8, "bpp": 0.0436, "bpp_std": 0.0},
-        "turbo_ddcm_M200": {"type": "proposed", "psnr": 26.2, "bpp": 0.1271, "bpp_std": 0.0}
+        "bpp_0.0155": {
+          "type": "proposed",
+          "psnr": 18.6
+        },
+        "_paper_kodak24_bpp_0.0155": {
+          "type": "proposed",
+          "psnr": 20.85
+        },
+        "bpp_0.0437": {
+          "type": "proposed",
+          "psnr": 20.3
+        },
+        "_paper_kodak24_bpp_0.0437": {
+          "type": "proposed",
+          "psnr": 22.6
+        },
+        "bpp_0.1271": {
+          "type": "proposed",
+          "psnr": 22.35
+        },
+        "_paper_kodak24_bpp_0.1271": {
+          "type": "proposed",
+          "psnr": 24.35
+        }
       }
     },
-    "kodak24_efficiency": {
-      "description": "Implementation-independent quality-per-denoiser-call efficiency with NFE retained as the schedule constraint",
-      "weight": 0.15,
-      "primary_metric": "psnr_per_nfe",
+    "perception_at_fixed_rate": {
+      "description": "Perceptual distance and realism of decoder reconstructions on the same held-out images and budgets",
+      "weight": 0.5,
+      "primary_metric": "lpips",
       "metrics": {
-        "psnr_per_nfe": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Best reconstruction PSNR achieved per round-trip denoiser call."
-        },
-        "nfe": {
+        "lpips": {
           "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Round-trip denoiser-call count inferred from the declared compression schedule."
+          "coefficient": 1.0,
+          "description": "Mean per-image LPIPS (AlexNet) between reconstruction and original."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "FID between 64x64 patches of reconstructions and originals (non-overlapping grid plus half-shifted grid)."
         }
       },
       "results": {
-        "turbo_ddcm": {"type": "proposed", "psnr_per_nfe": 0.7081081081081081, "nfe": 37},
-        "ddcm": {"type": "baseline", "nfe": 1000}
-      }
-    },
-    "bitrate_scale_effect": {
-      "description": "Ablation target: increasing bitrate should improve reconstruction quality",
-      "weight": 0.10,
-      "primary_metric": "psnr_gain",
-      "metrics": {
-        "psnr": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Best reconstruction PSNR among the scored bitrate settings."
+        "bpp_0.0155": {
+          "type": "proposed",
+          "lpips": 0.32
         },
-        "psnr_gain": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "PSNR increase from the lowest-bitrate scored setting to the highest-bitrate scored setting."
+        "_paper_div2k512_fid_bpp_0.0155": {
+          "type": "proposed",
+          "lpips": 0.32,
+          "fid": 52.0
         },
-        "bpp_gain": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+        "_paper_kodak24_bpp_0.0155": {
+          "type": "proposed",
+          "lpips": 0.31,
+          "fid": 43.3
+        },
+        "bpp_0.0437": {
+          "type": "proposed",
+          "lpips": 0.2
+        },
+        "_paper_div2k512_fid_bpp_0.0437": {
+          "type": "proposed",
+          "lpips": 0.2,
+          "fid": 35.4
+        },
+        "_paper_kodak24_bpp_0.0437": {
+          "type": "proposed",
+          "lpips": 0.19,
+          "fid": 29.4
+        },
+        "bpp_0.1271": {
+          "type": "proposed",
+          "lpips": 0.128
+        },
+        "_paper_div2k512_fid_bpp_0.1271": {
+          "type": "proposed",
+          "lpips": 0.128,
+          "fid": 29.7
+        },
+        "_paper_kodak24_bpp_0.1271": {
+          "type": "proposed",
+          "lpips": 0.12,
+          "fid": 24.1
         }
-      },
-      "results": {
-        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2, "psnr_gain": 4.7, "bpp_gain": 0.1116}
       }
     }
   }

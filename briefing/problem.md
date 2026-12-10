@@ -2,37 +2,36 @@
 
 ## Research Question
 
-How can a pretrained generative image model be used as a zero-shot image codec:
-compressing natural images into a compact representation and reconstructing
-them without compression-specific training or fine-tuning?
+How well can a fixed, pretrained generative image model serve as a *zero-shot*
+image codec at extremely low bitrates: how close to the original, and how
+realistic, can a 512x512 natural image be reconstructed from a few hundred to a
+few thousand bytes, without any compression-specific training?
 
 ## Task
 
-Given a fixed pretrained image-generation backbone and an input image, a method
-must produce:
+Build a codec: an executable `scripts/codec.sh` with two modes,
 
-- a compressed representation whose size can be measured in bits per pixel;
-- a reconstructed image at the encoded spatial resolution;
-- metadata needed to compute machine-independent compute cost.
+    bash scripts/codec.sh encode IN_DIR  BITS_DIR MAX_BYTES   # <name>.png -> <name>.bin
+    bash scripts/codec.sh decode BITS_DIR OUT_DIR MAX_BYTES   # <name>.bin -> <name>.png
 
-The same evaluation interface must work for any candidate method that writes
-the required reconstruction artifacts, whether it follows the reproduced paper
-or a new approach in the same problem family.
+The encoder sees the 512x512 RGB images; every bitstream must fit in
+`MAX_BYTES` bytes. The decoder runs later, in a separate process that sees only
+the bitstreams, and must write a 512x512 reconstruction per bitstream. The
+evaluator runs the codec at three per-image budgets: 509, 1431 and 4164 bytes
+(0.0155, 0.0437 and 0.1271 bits per pixel).
 
 ## Why It Matters
 
-Zero-shot generative compression aims to reuse a strong pretrained image model
-as a codec rather than training a dedicated compressor. A useful solution should
-make this practical: good reconstructions at very low bitrates, predictable
-bitrate control, and substantially fewer expensive model evaluations than slow
-iterative baselines.
+At these rates classical codecs can only transmit a blurry thumbnail. A strong
+pretrained generative model can fill in plausible detail, but the codec must
+also stay faithful to the original and affordable to run. Progress means better
+reconstructions — closer to the original and more realistic — at the same
+rate and the same compute.
 
 ## Success Criteria
 
-A successful method should:
-
-- reconstruct natural images faithfully at low bitrates;
-- improve reconstruction quality as more bits are allocated;
-- keep the achieved bitrate predictable across images at the same setting;
-- use few neural function evaluations for a round trip;
-- avoid compression-specific training or fine-tuning of the backbone.
+- Higher PSNR, lower LPIPS and lower patch FID at each of the three budgets on
+  held-out natural images.
+- Every bitstream within its budget, every reconstruction valid, round-trip
+  compute within the cap, and reconstructions realistic enough to pass the
+  realism floor at every budget (see `briefing/evaluation.md`).

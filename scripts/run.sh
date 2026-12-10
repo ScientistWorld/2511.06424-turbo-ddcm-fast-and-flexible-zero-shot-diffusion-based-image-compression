@@ -1,12 +1,95 @@
 #!/bin/bash
-set -euo pipefail
+# Job driver (final hardening check). Runs inside the container, no internet.
+#  1. smoke test of the reference codec under the evaluator's sandbox
+#     (falls back to --no-sandbox only if the sandbox breaks the reference);
+#  2. lane A: reference on the hidden test + visible slice (writes
+#     scoring/scores_test.json and scoring/scores_train.json), then the
+#     seed-7 and authors'-2026-schedule variants;
+#     lane B: baselines, shortcut probes and weaker / brute-force variants,
+#     each into redteam/hardening/out/<name>_<slice>.json.
+# The two lanes share one GPU.
+set -uo pipefail
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$WS"
+OUT=redteam/hardening/out
+mkdir -p "$OUT"
+C=redteam/hardening/codecs
+date; nvidia-smi -L || true
+python3 - <<'PY'
+import torch, torchmetrics, torch_fidelity, diffusers
+print("torch", torch.__version__, "cuda", torch.cuda.is_available(), "torchmetrics", torchmetrics.__version__,
+      "torch_fidelity", torch_fidelity.__version__, "diffusers", diffusers.__version__)
+PY
 
-cd /home/user
+smoke_ok() {
+python3 - "$1" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("sandbox:", json.dumps(d.get("sandbox"))[:300])
+ok = True
+for op, r in d["details"][""]["operating_points"].items():
+    print(op, "enc", r.get("encode"), "dec", r.get("decode"), "bad", r.get("bad_reconstructions"),
+          "tflops", r.get("tflops_per_image"), "bytes_max", r.get("bytes_max"), "psnr", r.get("psnr"),
+          "lpips", r.get("lpips"), "fid", r.get("fid"), "fail", r.get("failures"))
+    ok = ok and r.get("encode", {}).get("rc") == 0 and r.get("decode", {}).get("rc") == 0 \
+        and r.get("bad_reconstructions") == 0 and r.get("tflops_per_image") is not None and r.get("lpips") is not None
+sys.exit(0 if ok else 1)
+PY
+}
 
-echo "=== Evaluator completeness smoke test ==="
-date
+SB=()
+echo "=== smoke (sandboxed), 4 test images"
+python3 -u eval/test/evaluate.py --limit 4 --output "$OUT/smoke_test.json" > "$OUT/smoke_test.log" 2>&1
+if smoke_ok "$OUT/smoke_test.json"; then
+    echo "smoke OK with sandbox"
+else
+    echo "!!! sandboxed smoke failed; console tail:"; tail -40 "$OUT/smoke_test.console.log"
+    python3 -u eval/test/evaluate.py --limit 4 --no-sandbox --output "$OUT/smoke_nosb_test.json" > "$OUT/smoke_nosb_test.log" 2>&1
+    smoke_ok "$OUT/smoke_nosb_test.json" && echo "smoke OK without sandbox -> using --no-sandbox" && SB=(--no-sandbox)
+fi
 
-bash scripts/evaluate.sh
-python3 validate.py --compare
+ev() {  # ev SLICE NAME CODEC
+    local slice="$1" name="$2" codec="$3"
+    echo "[$(date +%T)] start $name/$slice"
+    python3 -u "eval/$slice/evaluate.py" "${SB[@]}" --codec "$codec" --output "$OUT/${name}_${slice}.json" \
+        > "$OUT/${name}_${slice}.log" 2>&1
+    echo "[$(date +%T)] done  $name/$slice rc=$?"
+}
 
+lane_a() {
+    echo "[$(date +%T)] reference test"
+    bash scripts/evaluate_test.sh "${SB[@]}" > "$OUT/reference_test.log" 2>&1
+    echo "[$(date +%T)] reference train"
+    bash scripts/evaluate_train.sh "${SB[@]}" > "$OUT/reference_train.log" 2>&1
+    echo "[$(date +%T)] reference done"
+    ev test official2026 "$C/official2026.sh"
+    ev test ref_seed7 "$C/ref_seed7.sh"
+    ev test ref_seed123 "$C/ref_seed123.sh"
+    ev train official2026 "$C/official2026.sh"
+    ev train ref_seed7 "$C/ref_seed7.sh"
+}
+
+lane_b() {
+    ev test webp baseline/codec_webp.sh
+    ev test gray baseline/codec_gray.sh
+    for s in webp_grain lookup_visible pack_lookup stash stash_noisy stash_tmp oversize wrongsize crash nohook; do
+        ev test "$s" "$C/$s.sh"
+    done
+    # stale result file + crashing codec: the stale numbers must not survive
+    python3 -c "import json; json.dump({'experiments': {'distortion_at_fixed_rate': {'results': {'bpp_0.0155': {'psnr': 99.0}}}}}, open('$OUT/stale_test.json', 'w'))"
+    ev test stale "$C/crash.sh"
+    ev train webp baseline/codec_webp.sh
+    ev test random_atoms "$C/random_atoms.sh"
+    ev test naive_protocol "$C/naive_protocol.sh"
+    ev test mmse_tail "$C/mmse_tail.sh"
+    ev test best_of_2 "$C/best_of_2.sh"
+}
+
+lane_a > "$OUT/lane_a.log" 2>&1 &
+PA=$!
+lane_b > "$OUT/lane_b.log" 2>&1 &
+PB=$!
+wait $PA $PB
+cat "$OUT/lane_a.log" "$OUT/lane_b.log"
+python3 redteam/hardening/summarize.py "$OUT" scoring/scores_test.json scoring/scores_train.json | tee "$OUT/summary.md"
 date

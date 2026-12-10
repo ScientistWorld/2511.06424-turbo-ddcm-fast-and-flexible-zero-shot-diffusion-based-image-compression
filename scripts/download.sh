@@ -1,82 +1,55 @@
 #!/bin/bash
-# Download all data and models needed for Turbo-DDCM reproduction.
-#
-# Estimated total download size: ~25 GB
-# - Stable Diffusion XL Base 1.0 diffusers snapshot: ~20-25 GB
-# - Kodak24 dataset: ~2 MB (to workspace data/)
-#
-# Storage:
-# - SDXL goes to data/downloads/models/SDXL-base-1.0/
-# - Kodak24 goes to data/kodak24/
-#
-set -e
+# Fetch every external artifact the gym needs (run on a node with internet).
+# Idempotent: each file is downloaded only if it is missing.
+#   - Stable Diffusion 2.1 base (diffusers layout, fp32 safetensors)
+#       -> data/downloads/models/sd-2-1-base
+#   - torchvision AlexNet + torch-fidelity InceptionV3 weights used by the
+#     evaluators' LPIPS / FID -> data/downloads/torch_home/hub/checkpoints
+#   - Kodak24 (data/kodak24, tracked) and the visible DIV2K crops
+#     (data/div2k_dev, tracked; regenerated from the DIV2K validation set)
+set -euo pipefail
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$WS"
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-cd "$SCRIPT_DIR/.."
+fetch() {  # fetch URL DEST
+    local url="$1" dest="$2"
+    if [ -s "$dest" ]; then echo "ok      $dest"; return; fi
+    mkdir -p "$(dirname "$dest")"
+    echo "fetch   $url"
+    curl -fL --retry 5 --retry-delay 5 -o "$dest.part" "$url"
+    mv "$dest.part" "$dest"
+}
 
-echo "=== Downloading Stable Diffusion XL Base 1.0 ==="
-if [ -e "data/downloads/models/SDXL-base-1.0/model_index.json" ]; then
-    echo "SDXL Base already exists in downloads"
-else
-    if command -v huggingface-cli >/dev/null 2>&1; then
-        huggingface-cli download stabilityai/stable-diffusion-xl-base-1.0 \
-            --local-dir data/downloads/models/SDXL-base-1.0 \
-            --exclude "*.msgpack" "*.onnx" "*.bin" "vae_encoder/*" "vae_decoder/*"
-    else
-        python3 -c "
-from huggingface_hub import snapshot_download
-import os
+# --- Stable Diffusion 2.1 base -------------------------------------------------
+SD_URL="https://huggingface.co/sd2-community/stable-diffusion-2-1-base/resolve/main"
+SD_DIR="data/downloads/models/sd-2-1-base"
+for f in model_index.json \
+         scheduler/scheduler_config.json \
+         feature_extractor/preprocessor_config.json \
+         text_encoder/config.json text_encoder/model.safetensors \
+         tokenizer/merges.txt tokenizer/special_tokens_map.json tokenizer/tokenizer_config.json tokenizer/vocab.json \
+         unet/config.json unet/diffusion_pytorch_model.safetensors \
+         vae/config.json vae/diffusion_pytorch_model.safetensors; do
+    fetch "$SD_URL/$f" "$SD_DIR/$f"
+done
 
-os.makedirs('data/downloads/models', exist_ok=True)
-print('Downloading SDXL Base 1.0...')
-snapshot_download(
-    'stabilityai/stable-diffusion-xl-base-1.0',
-    local_dir='data/downloads/models/SDXL-base-1.0',
-    local_dir_use_symlinks=False,
-    ignore_patterns=['*.msgpack', '*.onnx', '*.bin', 'vae_encoder/*', 'vae_decoder/*'],
-)
-print('SDXL Base downloaded!')
-"
-    fi
+# --- Metric network weights (TORCH_HOME used by eval/) ------------------------
+CK="data/downloads/torch_home/hub/checkpoints"
+fetch "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" "$CK/alexnet-owt-7be5be79.pth"
+fetch "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth" \
+      "$CK/weights-inception-2015-12-05-6726825d.pth"
+
+# --- Kodak24 ------------------------------------------------------------------
+for i in $(seq -w 1 24); do
+    fetch "https://www.r0k.us/graphics/kodak/kodak/kodim${i}.png" "data/kodak24/kodim${i}.png"
+done
+
+# --- Visible DIV2K crops (0801-0850) -----------------------------------------
+if [ "$(ls data/div2k_dev/*.png 2>/dev/null | wc -l)" -lt 50 ]; then
+    fetch "https://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip" "data/downloads/DIV2K_valid_HR.zip"
+    rm -rf data/downloads/DIV2K_valid_HR
+    (cd data/downloads && python3 -m zipfile -e DIV2K_valid_HR.zip .)
+    python3 data/prepare_div2k_dev.py data/downloads/DIV2K_valid_HR data/div2k_dev
 fi
-
-echo "=== Downloading Kodak24 dataset ==="
-KODAK_DIR="data/kodak24"
-mkdir -p "$KODAK_DIR"
-
-# Kodak24: 24 PNG images. URL verified 2026-05-17.
-KODAK_URL_BASE="https://www.r0k.us/graphics/kodak/kodak"
-DEST_BASE="$KODAK_DIR"
-
-if [ ! -f "${DEST_BASE}/kodim01.png" ]; then
-    echo "Downloading Kodak24 images..."
-    for i in $(seq -w 1 24); do
-        if [ ! -f "${DEST_BASE}/kodim${i}.png" ]; then
-            wget -q --timeout=30 -nc "${KODAK_URL_BASE}/kodim${i}.png" \
-                -O "${DEST_BASE}/kodim${i}.png" || \
-            echo "Warning: Could not download kodim${i}.png"
-            echo -n "."
-        fi
-    done
-    echo ""
-    echo "Kodak24 download complete."
-else
-    echo "Kodak24 already exists"
-fi
-
-echo "=== Verifying downloads ==="
-echo -n "SDXL Base: "
-if [ -e "data/downloads/models/SDXL-base-1.0/model_index.json" ]; then
-    du -sh "data/downloads/models/SDXL-base-1.0"
-else
-    echo "NOT FOUND"
-fi
-
-echo -n "Kodak24: "
-if [ -d "$KODAK_DIR" ]; then
-    echo "$(ls "$KODAK_DIR"/*.png 2>/dev/null | wc -l) images"
-else
-    echo "NOT FOUND"
-fi
-
-echo "=== Download complete ==="
+echo "kodak24: $(ls data/kodak24/*.png | wc -l) images, div2k_dev: $(ls data/div2k_dev/*.png | wc -l) images"
+echo "=== download complete ==="

@@ -1,0 +1,77 @@
+{
+  "experiments": {
+    "kodak24_low_bitrate_compression": {
+      "description": "Low-bitrate image compression on Kodak24 (512x512) — main rate-distortion curve estimated from Fig. 4",
+      "weight": 0.75,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean reconstruction PSNR on Kodak24."
+        },
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Measured bits per pixel, recomputed from bitstream size or declared protocol parameters."
+        },
+        "bpp_std": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Across-image bitrate variation at a fixed method setting; catches variable-rate shortcuts against the constant-bitrate claim."
+        }
+      },
+      "results": {
+        "turbo_ddcm_M23":  {"type": "proposed", "psnr": 21.5, "bpp": 0.0155, "bpp_std": 0.0},
+        "turbo_ddcm_M65":  {"type": "proposed", "psnr": 23.8, "bpp": 0.0436, "bpp_std": 0.0},
+        "turbo_ddcm_M200": {"type": "proposed", "psnr": 26.2, "bpp": 0.1271, "bpp_std": 0.0}
+      }
+    },
+    "kodak24_efficiency": {
+      "description": "Implementation-independent quality-per-denoiser-call efficiency with NFE retained as the schedule constraint",
+      "weight": 0.15,
+      "primary_metric": "psnr_per_nfe",
+      "metrics": {
+        "psnr_per_nfe": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Best reconstruction PSNR achieved per round-trip denoiser call."
+        },
+        "nfe": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Round-trip denoiser-call count inferred from the declared compression schedule."
+        }
+      },
+      "results": {
+        "turbo_ddcm": {"type": "proposed", "psnr_per_nfe": 0.7081081081081081, "nfe": 37},
+        "ddcm": {"type": "baseline", "nfe": 1000}
+      }
+    },
+    "bitrate_scale_effect": {
+      "description": "Ablation target: increasing bitrate should improve reconstruction quality",
+      "weight": 0.10,
+      "primary_metric": "psnr_gain",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Best reconstruction PSNR among the scored bitrate settings."
+        },
+        "psnr_gain": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "PSNR increase from the lowest-bitrate scored setting to the highest-bitrate scored setting."
+        },
+        "bpp_gain": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Measured bitrate span used to contextualize the PSNR-gain check."
+        }
+      },
+      "results": {
+        "turbo_ddcm_best": {"type": "proposed", "psnr": 26.2, "psnr_gain": 4.7, "bpp_gain": 0.1116}
+      }
+    }
+  }
+}

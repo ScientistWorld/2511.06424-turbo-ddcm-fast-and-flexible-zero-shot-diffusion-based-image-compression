@@ -2,29 +2,26 @@
 
 ## Research Problem
 
-Improve zero-shot image compression with pretrained generative models. The goal
-is to obtain better low-bitrate reconstructions while keeping bitrate control
-predictable and compute cost low.
+Improve zero-shot image compression with pretrained generative models at
+extremely low bitrates: better fidelity (PSNR) and perceptual quality (LPIPS,
+patch FID) at fixed per-image byte budgets, at about the same compute.
 
 ## Scope
 
-Scientists may explore methods that stay within the zero-shot generative
-compression setting:
-
-- better ways to choose compact latent or sampling-side representations;
-- improved bitrate allocation and control;
-- lower-NFE reconstruction procedures;
-- alternative fixed pretrained generative backbones;
-- perceptual-quality improvements that do not hide bitrate or compute cost.
+- how to choose and code the transmitted information (what is sent, and how
+  bits are spent across the generation process);
+- entropy coding / bit protocols that fit more information into the budget;
+- sampling schedules and bit-free refinement at the decoder;
+- different pretrained backbones within the compute cap;
+- trading distortion against perception within the realism floor.
 
 ## Out of Bounds
 
-- Training or fine-tuning the backbone for compression.
-- Replacing the task with a conventional supervised learned codec.
-- Changing the dataset, train/test split, or evaluator to make the benchmark
-  easier.
-- Optimizing wall-clock runtime as a scored metric instead of reporting
-  hardware-independent compute.
+- Training or fine-tuning on evaluation images; shipping evaluation images.
+- Gaining by breaking the protocol: exceeding budgets, using more compute than
+  the cap, passing information outside the bitstream.
 
-Future work should make genuine progress on the same problem: practical,
-low-bitrate, zero-shot compression using pretrained generative models.
+## Expected Better Results
+
+At every budget: higher PSNR, lower LPIPS and lower patch FID than the
+reference codec on the hidden test, with all gates passing.

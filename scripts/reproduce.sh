@@ -1,21 +1,8 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/method.sh to run Turbo-DDCM.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-set -e
-
-cd /home/user
-
-echo "=== Reproducing Turbo-DDCM ==="
-
-bash scripts/method.sh
-bash scripts/evaluate.sh --manifest /home/user/checkpoints/turbo_ddcm/manifest.json
-
-echo "=== Reproduction complete ==="
+# Reproduce the reference end to end: score scripts/codec.sh (Turbo-DDCM) on
+# the visible slice and on the hidden test, exactly as the gym does.
+set -euo pipefail
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$WS"
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

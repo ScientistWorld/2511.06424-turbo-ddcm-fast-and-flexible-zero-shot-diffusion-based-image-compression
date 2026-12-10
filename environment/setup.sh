@@ -50,10 +50,20 @@ python3 --version
     packaging \
     psutil
 
+# Evaluation metrics (LPIPS / FID as in the paper). Installed without
+# touching the pinned torch build.
+"$UVCMD" pip install --system \
+    "torchmetrics==1.6.1" \
+    "torch-fidelity==0.3.0" \
+    "lightning-utilities>=0.11"
+
 python3 - <<'PY'
 import diffusers
 import torch
+import torch_fidelity
+import torchmetrics
 import transformers
+print("torchmetrics", torchmetrics.__version__, "torch_fidelity", torch_fidelity.__version__)
 
 print("torch", torch.__version__, "cuda_available", torch.cuda.is_available())
 print("diffusers", diffusers.__version__)

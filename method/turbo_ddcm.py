@@ -1,716 +1,492 @@
+"""Turbo-DDCM codec (Vaisman et al., "Turbo-DDCM: Fast and Flexible Zero-Shot
+Diffusion-Based Image Compression", arXiv 2511.06424).
+
+This is the reference method of the gym. It follows the paper (Sec. 4,
+App. A) and the authors' paper-era code release (Nov. 2025):
+
+* backbone: Stable Diffusion 2.1 Base (unconditional, empty prompt),
+  512x512 images, 4x64x64 latent;
+* T = 20 diffusion steps on the DDIM "linspace" grid
+  [999, 946, ..., 53, 0]; the reverse step is DDIM with eta = 1 (the DDPM
+  posterior with variance beta_tilde) whose Gaussian noise is replaced by the
+  transmitted codebook noise z* (Eqs. 10-11);
+* per coded step a reproducible i.i.d. Gaussian codebook of K = 16384 atoms;
+  the M atoms with the largest |<z_i, x0 - x0_hat>| are selected with
+  coefficients sign(<z_i, r>) (C = 1, Eq. 13) and z* = C s / std(C s);
+* the last N steps are deterministic DDIM steps that carry no bits
+  (N from the preliminary BPP, App. A Eq. S2);
+* bit protocol: per coded step the rank of the selected M-subset among all
+  C(K, M) subsets (ceil(log2 C(K, M)) bits) followed by M sign bits
+  (Eqs. 14-15). We use the colexicographic rank, which is a bijection onto
+  the same index range as the lexicographic rank and is much cheaper to
+  compute; the bit count is identical.
+
+The gym fixes a per-image byte budget for each operating point. The codec
+maps a budget to the largest M whose Eq. 15 bit count fits (509 / 1431 /
+4164 bytes -> M = 23 / 65 / 200, the paper's settings). Encoder and decoder
+are separate processes; the decoder sees only the bitstream and the public
+budget.
+
+CLI (used by scripts/codec.sh):
+    python3 method/turbo_ddcm.py encode IN_DIR OUT_DIR MAX_BYTES [options]
+    python3 method/turbo_ddcm.py decode IN_DIR OUT_DIR MAX_BYTES [options]
+
+Options select ablations used to check the gym (all off by default):
+    --schedule paper|official2026   timestep grid (official2026 = the
+                                    authors' later non-uniform grid)
+    --selection threshold|random    random = no atom selection (ablation)
+    --protocol combinatorial|naive  naive = DDCM's per-index protocol
+    --tail ddim|mmse                mmse = output x0_hat instead of DDIM tail
+    --seed INT                      shared codebook / x_T seed
+    --best-of INT                   encoder-side search over seeds (a
+                                    private-search shortcut; not the paper)
 """
-Turbo-DDCM: Fast and Flexible Zero-Shot Diffusion-Based Image Compression
 
-Paper: "TURBO-DDCM: FAST AND FLEXIBLE ZERO-SHOT DIFFUSION-BASED IMAGE COMPRESSION"
-Authors: Vaisman et al., 2025
+from __future__ import annotations
 
-This module implements the Turbo-DDCM compression algorithm:
-1. Generate reproducible Gaussian codebooks for each diffusion timestep
-2. For each timestep, select top-M atoms via closed-form thresholding
-3. Encode indices with efficient bit protocol
-4. Reconstruct during decompression
-"""
-
+import argparse
+import hashlib
 import math
-import torch
+import os
+import sys
 from pathlib import Path
-from typing import List, Tuple, Optional, Dict, Any
-from dataclasses import dataclass
+from typing import Dict, List, Sequence, Tuple
+
+import numpy as np
+import torch
+from PIL import Image
+
+WORKSPACE = Path(__file__).resolve().parents[1]
+DEFAULT_MODEL = WORKSPACE / "data" / "downloads" / "models" / "sd-2-1-base"
+
+IMG = 512
+NUM_PIXELS = IMG * IMG
+T_DEFAULT = 20
+K_DEFAULT = 16384
+C_DEFAULT = 1
+SEED_DEFAULT = 42
+BATCH = 10
+CHUNK = 2048
+
+# The authors' later (Apr. 2026) non-uniform grid, after Vonderfecht & Liu (2025).
+OFFICIAL2026_GRID = [
+    999, 972, 949, 929, 897, 869, 834, 805, 780, 751, 726, 704, 688, 670, 648, 627, 608, 591, 578, 561,
+    546, 530, 520, 510, 498, 491, 480, 465, 455, 447, 438, 429, 419, 410, 402, 390, 380, 371, 361, 353,
+    345, 336, 326, 319, 313, 305, 296, 289, 282, 276, 269, 261, 254, 247, 242, 237, 231, 224, 219, 213,
+    209, 204, 200, 194, 189, 185, 181, 175, 170, 167, 163, 160, 156, 153, 149, 146, 143, 139, 135, 132,
+    129, 125, 121, 118, 116, 113, 110, 107, 104, 101, 99, 96, 94, 92, 90, 87, 85, 82, 80, 78, 76, 74, 72,
+    70, 68, 66, 64, 62, 60, 58, 56, 54, 52, 50, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35,
+    34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,
+    9, 8, 7, 6, 5, 4, 3, 2, 1]
 
 
-@dataclass
-class TurboDDCMConfig:
-    """Turbo-DDCM configuration."""
-    T: int = 20           # Number of diffusion steps
-    K: int = 16384       # Codebook size per step
-    C: int = 1            # Quantization bits (C=1 gives ±1 coefficients)
-    N: int = 0            # Number of DDIM steps at end
-    seed: int = 42        # Random seed for reproducible codebooks
-    chunk_size: int = 1024 # Stream codebook atoms in chunks to avoid huge allocations
+# ----------------------------------------------------------------------------
+# Rate control (Eq. 15 and App. A Eq. S2)
+# ----------------------------------------------------------------------------
+
+def bits_per_step(M: int, K: int, C: int, protocol: str) -> int:
+    if protocol == "naive":  # DDCM: M independent indices + M coefficients
+        return M * math.ceil(math.log2(K)) + M * C
+    return math.ceil(math.log2(math.comb(K, M))) + M * C
 
 
-class GaussianCodebook:
-    """
-    Generates reproducible Gaussian codebooks for each diffusion timestep.
-    Uses a shared seed so both encoder and decoder produce identical codebooks.
-    """
-
-    def __init__(self, config: TurboDDCMConfig, latent_dim: int, device: str = "cuda"):
-        self.config = config
-        self.latent_dim = latent_dim
-        self.device = device
-
-    def _chunk_seed(self, timestep: int, start: int) -> int:
-        """Stable seed for a timestep/chunk pair."""
-        return self.config.seed + int(timestep) * 1_000_003 + int(start) * 9_176
-
-    def get_atoms(self, timestep: int, start: int, count: int) -> torch.Tensor:
-        """Generate a deterministic i.i.d. Gaussian atom chunk."""
-        gen = torch.Generator(device=self.device)
-        gen.manual_seed(self._chunk_seed(timestep, start))
-        return torch.randn(
-            self.latent_dim,
-            count,
-            generator=gen,
-            device=self.device,
-            dtype=torch.float32,
-        )
-
-    def iter_chunks(self, timestep: int):
-        """Yield deterministic chunks of the K-atom Gaussian codebook."""
-        for start in range(0, self.config.K, self.config.chunk_size):
-            count = min(self.config.chunk_size, self.config.K - start)
-            yield start, self.get_atoms(timestep, start, count)
-
-    def select_topM(self, timestep: int, residual: torch.Tensor, M: int) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Thresholding selection over a streamed Gaussian codebook."""
-        residual = residual.flatten().float()
-        top_values = None
-        top_indices = None
-        top_coefficients = None
-        M = min(M, self.config.K)
-
-        for start, atoms in self.iter_chunks(timestep):
-            inner_products = torch.matmul(atoms.t(), residual)
-            local_values, local_pos = torch.topk(torch.abs(inner_products), min(M, atoms.shape[1]))
-            local_indices = local_pos + start
-            local_coeffs = torch.sign(inner_products[local_pos])
-            local_coeffs = torch.where(local_coeffs == 0, torch.ones_like(local_coeffs), local_coeffs)
-
-            if top_values is None:
-                top_values = local_values
-                top_indices = local_indices
-                top_coefficients = local_coeffs
-            else:
-                merged_values = torch.cat([top_values, local_values], dim=0)
-                merged_indices = torch.cat([top_indices, local_indices], dim=0)
-                merged_coeffs = torch.cat([top_coefficients, local_coeffs], dim=0)
-                keep_values, keep_pos = torch.topk(merged_values, M)
-                top_values = keep_values
-                top_indices = merged_indices[keep_pos]
-                top_coefficients = merged_coeffs[keep_pos]
-
-        return canonicalize_selection(top_indices, top_coefficients)
-
-    def construct_normalized_noise(
-        self,
-        timestep: int,
-        indices: torch.Tensor,
-        coefficients: torch.Tensor
-    ) -> torch.Tensor:
-        """Construct z* from selected atom indices without materializing the full codebook."""
-        indices = indices.to(self.device).long()
-        coefficients = coefficients.to(self.device).float()
-        combined = torch.zeros(self.latent_dim, device=self.device, dtype=torch.float32)
-
-        chunk_size = self.config.chunk_size
-        chunk_starts = torch.div(indices, chunk_size, rounding_mode="floor") * chunk_size
-        for start in torch.unique(chunk_starts).tolist():
-            mask = chunk_starts == start
-            local_indices = indices[mask] - start
-            count = min(chunk_size, self.config.K - start)
-            atoms = self.get_atoms(timestep, int(start), count)
-            combined += torch.matmul(atoms[:, local_indices], coefficients[mask])
-
-        std = torch.std(combined)
-        if std < 1e-8:
-            std = torch.tensor(1.0, device=self.device, dtype=combined.dtype)
-        return combined / std
+def n_rule(bpp0: float) -> int:
+    """Number of bit-free DDIM steps at the end (App. A, Eq. S2)."""
+    if bpp0 <= 0.016:
+        return 5
+    if bpp0 <= 0.025:
+        return 4
+    if bpp0 <= 0.043:
+        return 3
+    if bpp0 <= 0.062:
+        return 2
+    if bpp0 <= 0.086:
+        return 1
+    return 0
 
 
-def compute_bpp(T: int, K: int, M: int, C: int, N: int, num_pixels: int) -> float:
-    """Compute bits-per-pixel using Turbo-DDCM's efficient bit protocol (Eq. 15)."""
-    effective_steps = T - N - 1
-    if effective_steps <= 0:
-        return 0.0
-    log_binom = math.log2(math.comb(K, M))
-    bits_per_step = math.ceil(log_binom) + M * C
-    return effective_steps * bits_per_step / num_pixels
+def config_for_budget(max_bytes: int, T: int, K: int, C: int, protocol: str,
+                      header_bits: int = 0) -> Tuple[int, int, int]:
+    """Largest M (and its N) whose bitstream fits in ``max_bytes``."""
+    best = None
+    for M in range(1, min(K, 4000) + 1):
+        bps = bits_per_step(M, K, C, protocol)
+        N = n_rule((T - 1) * bps / NUM_PIXELS)
+        bits = header_bits + (T - N - 1) * bps
+        if (bits + 7) // 8 <= max_bytes:
+            best = (M, N, bits)
+        elif N == 0:  # bits only grow with M from here on
+            break
+    if best is None:
+        raise ValueError(f"budget of {max_bytes} bytes is too small for any M")
+    return best
 
 
-def compute_bpp_for_config(config: TurboDDCMConfig, M: int, num_pixels: int) -> float:
-    return compute_bpp(config.T, config.K, M, config.C, config.N, num_pixels)
+# ----------------------------------------------------------------------------
+# Bit protocol (Eqs. 14-15)
+# ----------------------------------------------------------------------------
+
+def colex_rank(sorted_idx: Sequence[int]) -> int:
+    return sum(math.comb(c, i + 1) for i, c in enumerate(sorted_idx))
 
 
-def determine_N(BPP_0: float) -> int:
-    """Determine number of DDIM steps N based on preliminary BPP."""
-    if BPP_0 <= 0: return 0
-    elif BPP_0 <= 0.016: return 5
-    elif BPP_0 <= 0.025: return 4
-    elif BPP_0 <= 0.043: return 3
-    elif BPP_0 <= 0.062: return 2
-    elif BPP_0 <= 0.086: return 1
-    else: return 0
+def colex_unrank(rank: int, K: int, M: int) -> List[int]:
+    combo = [0] * M
+    c, k = K - 1, M
+    cur = math.comb(c, k)
+    for i in range(M - 1, -1, -1):
+        while cur > rank:
+            cur = cur * (c - k) // c
+            c -= 1
+        combo[i] = c
+        rank -= cur
+        if i > 0:
+            cur = cur * k // c
+            c -= 1
+            k -= 1
+    return combo
 
 
-def thresholding_select_topM(
-    inner_products: torch.Tensor, M: int
-) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Select top-M indices by absolute value and return signed coefficients."""
-    K = inner_products.shape[0]
-    M = min(M, K)
-    _, top_indices = torch.topk(torch.abs(inner_products), M)
-    coefficients = torch.sign(inner_products[top_indices])
-    coefficients = torch.where(coefficients == 0, torch.ones_like(coefficients), coefficients)
-    return top_indices, coefficients
+class BitWriter:
+    def __init__(self) -> None:
+        self.value = 0
+        self.nbits = 0
 
-
-def construct_normalized_noise(
-    codebook: torch.Tensor,
-    indices: torch.Tensor,
-    coefficients: torch.Tensor
-) -> torch.Tensor:
-    """Construct the combined noise vector z* from selected atoms."""
-    s = torch.zeros(codebook.shape[1], device=codebook.device, dtype=codebook.dtype)
-    s[indices] = coefficients
-    combined = torch.matmul(codebook, s)
-    std = torch.std(combined)
-    if std < 1e-8:
-        std = 1.0
-    return combined / std
-
-
-def diffusion_timesteps(num_train_timesteps: int, T: int) -> List[int]:
-    """Evenly-spaced descending diffusion timesteps used by Turbo-DDCM."""
-    return torch.linspace(num_train_timesteps - 1, 1, T).round().int().tolist()
-
-
-def canonicalize_selection(
-    indices: torch.Tensor, coefficients: torch.Tensor
-) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Sort selected atoms by index for order-invariant transmission."""
-    order = torch.argsort(indices)
-    return indices[order], coefficients[order]
-
-
-def combination_rank(indices: List[int], K: int) -> int:
-    """Lexicographic rank of an increasing M-combination from range(K)."""
-    rank = 0
-    prev = -1
-    M = len(indices)
-    for pos, idx in enumerate(indices):
-        for candidate in range(prev + 1, idx):
-            rank += math.comb(K - candidate - 1, M - pos - 1)
-        prev = idx
-    return rank
-
-
-class TurboDDCMCompressor:
-    """
-    Turbo-DDCM compressor and decompressor.
-    Zero-shot: uses a pretrained Stable Diffusion model without any training.
-    """
-
-    def __init__(
-        self,
-        config: TurboDDCMConfig,
-        sd_model_name: str = "stabilityai/stable-diffusion-2-1-base",
-        device: str = "cuda",
-        local_model_path: Optional[str] = None
-    ):
-        self.config = config
-        self.sd_model_name = sd_model_name
-        self.local_model_path = local_model_path
-        self.device = device
-        self._vae = None
-        self._unet = None
-        self._scheduler = None
-        self._text_encoder = None
-        self._text_encoder_2 = None
-        self._tokenizer = None
-        self._tokenizer_2 = None
-        self._null_emb = None
-        self._null_pooled = None
-        self._null_time_ids = None
-        self._latent_scale_factor = None
-        self._torch_dtype = torch.float16 if device.startswith("cuda") else torch.float32
-
-    def _ensure_models_loaded(self):
-        """Load SD models lazily on first use."""
-        if self._vae is not None:
+    def write(self, value: int, nbits: int) -> None:
+        if nbits == 0:
             return
+        assert 0 <= value < (1 << nbits)
+        self.value = (self.value << nbits) | value
+        self.nbits += nbits
 
-        from diffusers import DDPMScheduler, AutoencoderKL, UNet2DConditionModel
-        from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
+    def to_bytes(self) -> bytes:
+        pad = (-self.nbits) % 8
+        return (self.value << pad).to_bytes((self.nbits + pad) // 8, "big")
 
-        # Try local path first, then HuggingFace
-        model_to_load = self.local_model_path or self.sd_model_name
-        print(f"Loading model from: {model_to_load}")
 
-        device = self.device
+class BitReader:
+    def __init__(self, data: bytes) -> None:
+        self.value = int.from_bytes(data, "big") if data else 0
+        self.total = len(data) * 8
+        self.pos = 0
 
-        model_path = Path(model_to_load)
-        has_sdxl_conditioning = (
-            (model_path.exists() and (model_path / "tokenizer_2").exists())
-            or "xl" in str(model_to_load).lower()
-        )
-        self._tokenizer = CLIPTokenizer.from_pretrained(model_to_load, subfolder="tokenizer")
-        if has_sdxl_conditioning:
-            self._tokenizer_2 = CLIPTokenizer.from_pretrained(model_to_load, subfolder="tokenizer_2")
+    def read(self, nbits: int) -> int:
+        if nbits == 0:
+            return 0
+        if self.pos + nbits > self.total:
+            raise ValueError("bitstream too short")
+        shift = self.total - self.pos - nbits
+        self.pos += nbits
+        return (self.value >> shift) & ((1 << nbits) - 1)
 
-        self._text_encoder = CLIPTextModel.from_pretrained(
-            model_to_load, subfolder="text_encoder", torch_dtype=self._torch_dtype
-        ).to(device)
 
-        if has_sdxl_conditioning:
-            self._text_encoder_2 = CLIPTextModelWithProjection.from_pretrained(
-                model_to_load, subfolder="text_encoder_2", torch_dtype=self._torch_dtype
-            ).to(device)
+# ----------------------------------------------------------------------------
+# Codec
+# ----------------------------------------------------------------------------
 
-        # Keep the VAE in fp32. SDXL VAE encode/decode can produce NaNs in
-        # fp16 on some inputs, which silently collapses atom selection.
-        self._vae = AutoencoderKL.from_pretrained(
-            model_to_load, subfolder="vae", torch_dtype=torch.float32
-        ).to(device)
+class TurboDDCM:
+    def __init__(self, model_path: Path, max_bytes: int, T: int = T_DEFAULT, K: int = K_DEFAULT,
+                 C: int = C_DEFAULT, seed: int = SEED_DEFAULT, schedule: str = "paper",
+                 selection: str = "threshold", protocol: str = "combinatorial", tail: str = "ddim",
+                 best_of: int = 1, device: str | None = None) -> None:
+        assert C == 1, "the paper's configuration (and this implementation) uses C = 1"
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.dtype = torch.float16 if self.device.startswith("cuda") else torch.float32
+        self.T, self.K, self.C = T, K, C
+        self.seed = seed
+        self.schedule, self.selection, self.protocol, self.tail = schedule, selection, protocol, tail
+        self.best_of = max(1, int(best_of))
+        self.header_bits = 0 if self.best_of == 1 else math.ceil(math.log2(self.best_of))
+        self.M, self.N, self.total_bits = config_for_budget(max_bytes, T, K, C, protocol, self.header_bits)
+        self.coded_steps = T - 1 - self.N
+        self.step_bits = bits_per_step(self.M, K, C, protocol)
+        self._load(model_path)
+        self._x_T: Dict[int, torch.Tensor] = {}
+        self._eps_T: Dict[int, torch.Tensor] = {}
+        print(f"[turbo-ddcm] budget={max_bytes}B M={self.M} N={self.N} bits={self.total_bits} "
+              f"schedule={schedule} selection={selection} protocol={protocol} tail={tail} "
+              f"seed={seed} best_of={self.best_of}", flush=True)
 
-        self._unet = UNet2DConditionModel.from_pretrained(
-            model_to_load, subfolder="unet", torch_dtype=self._torch_dtype
-        ).to(device)
+    # -- model ---------------------------------------------------------------
+    def _load(self, model_path: Path) -> None:
+        from diffusers import AutoencoderKL, DDIMScheduler, UNet2DConditionModel
+        from transformers import CLIPTextModel, CLIPTokenizer
 
-        self._scheduler = DDPMScheduler.from_pretrained(
-            model_to_load, subfolder="scheduler"
-        )
-
-        # Diffusers VAEs expose the latent scaling factor used by Stable
-        # Diffusion.  Encoding multiplies by this factor and decoding divides
-        # by it.  Inverting the SDXL factor makes the residual scale wrong and
-        # prevents M from having the expected rate-distortion effect.
-        self._latent_scale_factor = float(getattr(self._vae.config, "scaling_factor", 0.18215))
-
-        self._unet.eval()
-        self._vae.eval()
-        self._text_encoder.eval()
-        if self._text_encoder_2 is not None:
-            self._text_encoder_2.eval()
-
-        # Precompute null text embedding
-        null_tokens = self._tokenizer(
-            "", return_tensors="pt",
-            padding="max_length", max_length=77, truncation=True
-        ).input_ids.to(device)
-        if self._tokenizer_2 is not None:
-            null_tokens_2 = self._tokenizer_2(
-                "", return_tensors="pt",
-                padding="max_length", max_length=77, truncation=True
-            ).input_ids.to(device)
-        else:
-            null_tokens_2 = None
-
+        mp = str(model_path)
+        tok = CLIPTokenizer.from_pretrained(mp, subfolder="tokenizer")
+        te = CLIPTextModel.from_pretrained(mp, subfolder="text_encoder", torch_dtype=self.dtype).to(self.device)
+        self.unet = UNet2DConditionModel.from_pretrained(mp, subfolder="unet", torch_dtype=self.dtype).to(self.device)
+        # The VAE runs in fp32 (the paper uses fp16; fp32 only removes rounding).
+        self.vae = AutoencoderKL.from_pretrained(mp, subfolder="vae", torch_dtype=torch.float32).to(self.device)
+        self.unet.eval(); self.vae.eval(); te.eval()
+        self.sf = float(self.vae.config.scaling_factor)
+        sched = DDIMScheduler.from_pretrained(mp, subfolder="scheduler", timestep_spacing="linspace")
+        self.alphas_cumprod = sched.alphas_cumprod.double().cpu()
+        self.final_alpha = float(sched.final_alpha_cumprod)
         with torch.no_grad():
-            self._null_emb = self._text_encoder(null_tokens)[0]
+            ids = tok("", padding="max_length", max_length=tok.model_max_length, truncation=True,
+                      return_tensors="pt").input_ids.to(self.device)
+            self.null_emb = te(ids)[0]
+        del te
+        if self.schedule == "official2026":
+            n = len(OFFICIAL2026_GRID)
+            step = (n - 1) / (self.T - 1)
+            self.timesteps = [OFFICIAL2026_GRID[round(i * step)] for i in range(self.T)]
+            self.prev = {t: (self.timesteps[i + 1] if i + 1 < self.T else 0) for i, t in enumerate(self.timesteps)}
+        else:  # paper: DDIM linspace grid, prev = t - 1000 // T (as in the paper-era code)
+            self.timesteps = [int(v) for v in np.linspace(0, 999, self.T).round()[::-1]]
+            self.prev = {t: t - 1000 // self.T for t in self.timesteps}
 
-            # SDXL needs concatenated embeddings from both text encoders.
-            if self._text_encoder_2 is not None and null_tokens_2 is not None:
-                text_2 = self._text_encoder_2(null_tokens_2)
-                emb2 = text_2.last_hidden_state
-                self._null_emb = torch.cat([self._null_emb, emb2], dim=-1)
-                self._null_pooled = text_2.text_embeds
-                # time_ids = [original_size(2) + crops_coords_top_left(2) + target_size(2)]
-                self._null_time_ids = torch.tensor(
-                    [[512, 512, 0, 0, 512, 512]], device=device, dtype=self._torch_dtype
-                )
+    def _ab(self, t: int) -> float:
+        return float(self.alphas_cumprod[t]) if t >= 0 else self.final_alpha
 
-        print(f"Models loaded. Latent scale factor: {self._latent_scale_factor}")
+    @torch.no_grad()
+    def _eps(self, x: torch.Tensor, t: int) -> torch.Tensor:
+        emb = self.null_emb.expand(x.shape[0], -1, -1)
+        out = self.unet(x.to(self.dtype), torch.full((x.shape[0],), t, device=self.device, dtype=torch.long),
+                        encoder_hidden_states=emb, return_dict=False)[0]
+        return out.float()
 
-    def encode_image_to_latent(self, image: torch.Tensor) -> torch.Tensor:
-        """Encode RGB image [0, 1] to latent representation."""
-        self._ensure_models_loaded()
-        image_01 = image.clamp(0, 1).to(device=self.device, dtype=torch.float32)
-        image_n1p1 = image_01 * 2.0 - 1.0
-        with torch.no_grad():
-            latent_dist = self._vae.encode(image_n1p1).latent_dist
-            latent = latent_dist.mode() if hasattr(latent_dist, "mode") else latent_dist.mean
-            latent = latent * self._latent_scale_factor
-        if not torch.isfinite(latent).all():
-            finite_fraction = torch.isfinite(latent).float().mean().item()
-            raise FloatingPointError(
-                f"Non-finite VAE latent after encoding; finite_fraction={finite_fraction:.6f}"
-            )
-        return latent
+    def _x0(self, x: torch.Tensor, eps: torch.Tensor, t: int) -> torch.Tensor:
+        ab = self._ab(t)
+        return (x - math.sqrt(1 - ab) * eps) / math.sqrt(ab)
 
-    def decode_latent_to_image(self, latent: torch.Tensor) -> torch.Tensor:
-        """Decode latent to RGB image."""
-        self._ensure_models_loaded()
-        latent_unscaled = (latent / self._latent_scale_factor).to(device=self.device, dtype=torch.float32)
-        with torch.no_grad():
-            image = self._vae.decode(latent_unscaled).sample
-        if not torch.isfinite(image).all():
-            finite_fraction = torch.isfinite(image).float().mean().item()
-            raise FloatingPointError(
-                f"Non-finite VAE image after decoding; finite_fraction={finite_fraction:.6f}"
-            )
-        image = (image / 2.0 + 0.5).clamp(0, 1)
-        return image
+    def _ddim(self, x: torch.Tensor, eps: torch.Tensor, t: int, eta: float,
+              noise: torch.Tensor | None) -> torch.Tensor:
+        ab_t, ab_p = self._ab(t), self._ab(self.prev[t])
+        x0 = (x - math.sqrt(1 - ab_t) * eps) / math.sqrt(ab_t)
+        var = (1 - ab_p) / (1 - ab_t) * (1 - ab_t / ab_p)
+        out = math.sqrt(ab_p) * x0 + math.sqrt(max(1 - ab_p - eta * var, 0.0)) * eps
+        if eta > 0 and noise is not None:
+            out = out + eta * math.sqrt(var) * noise
+        return out
 
-    def predict_x0_from_latent(self, noisy_latent: torch.Tensor, timestep: int) -> torch.Tensor:
-        """Predict x_0 from noisy latent at given timestep."""
-        self._ensure_models_loaded()
-        noisy_for_model = noisy_latent.to(device=self.device, dtype=self._torch_dtype)
-        t_tensor = torch.tensor([timestep], device=self.device, dtype=torch.long)
-        with torch.no_grad():
-            if self._null_time_ids is not None:
-                # SDXL with additional embeddings
-                added_cond_kwargs = {
-                    "text_embeds": self._null_pooled,
-                    "time_ids": self._null_time_ids,
-                }
-                model_pred = self._unet(
-                    noisy_for_model, t_tensor,
-                    encoder_hidden_states=self._null_emb,
-                    added_cond_kwargs=added_cond_kwargs,
-                ).sample
-            else:
-                model_pred = self._unet(
-                    noisy_for_model, t_tensor, encoder_hidden_states=self._null_emb
-                ).sample
-        noisy_f32 = noisy_for_model.float()
-        model_pred_f32 = model_pred.float()
-        alpha_prod_t = self._scheduler.alphas_cumprod[timestep].to(self.device, dtype=torch.float32)
-        x0_pred = (
-            noisy_f32 - (1.0 - alpha_prod_t).sqrt() * model_pred_f32
-        ) / alpha_prod_t.sqrt().clamp(min=1e-8)
-        return x0_pred
+    def _start(self, seed: int, batch: int) -> Tuple[torch.Tensor, torch.Tensor]:
+        if seed not in self._x_T:
+            g = torch.Generator(device=self.device).manual_seed(seed)
+            x_T = torch.randn((1, 4, IMG // 8, IMG // 8), generator=g, device=self.device, dtype=self.dtype).float()
+            self._x_T[seed] = x_T
+            self._eps_T[seed] = self._eps(x_T, self.timesteps[0])  # image independent, computed once
+        return (self._x_T[seed].expand(batch, -1, -1, -1).clone(),
+                self._eps_T[seed].expand(batch, -1, -1, -1).clone())
 
-    def diffuse_step(
-        self,
-        x_t: torch.Tensor,
-        x0_pred: torch.Tensor,
-        timestep: int,
-        prev_timestep: int,
-        z_star: Optional[torch.Tensor]
-    ) -> torch.Tensor:
-        """Reverse transition on the selected coarse schedule.
+    # -- codebook ------------------------------------------------------------
+    def _atoms(self, seed: int, step: int, start: int, count: int, d: int) -> torch.Tensor:
+        g = torch.Generator(device=self.device)
+        g.manual_seed((seed * 1_000_003 + (step + 1) * 7_919 + start) % (2 ** 63))
+        return torch.randn(count, d, generator=g, device=self.device, dtype=torch.float32)
 
-        For coded Turbo-DDCM steps, use the DDCM/DDPM posterior-mean update
-        from Eqs. 3 and 11 of the paper, replacing the stochastic Gaussian
-        sample with the transmitted multi-atom codebook noise. For the final
-        untransmitted tail, fall back to deterministic DDIM sampling.
-        """
-        x_t_f32 = x_t.float()
-        x0_pred_f32 = x0_pred.float()
-        alpha_bar_t = self._scheduler.alphas_cumprod[timestep].to(self.device, dtype=torch.float32)
-        if prev_timestep <= 0:
-            alpha_bar_prev = torch.tensor(1.0, device=self.device, dtype=torch.float32)
-        else:
-            alpha_bar_prev = self._scheduler.alphas_cumprod[prev_timestep].to(self.device, dtype=torch.float32)
+    def _select(self, seed: int, step: int, residual: torch.Tensor, rng_keys: List[bytes]):
+        """Top-M thresholding (Eq. 13) for a batch of residuals [B, d]."""
+        B, d = residual.shape
+        M = self.M
+        if self.selection == "random":
+            out = []
+            for b in range(B):
+                rs = np.random.default_rng(int.from_bytes(hashlib.sha256(rng_keys[b] + bytes([step])).digest()[:8], "big"))
+                idx = np.sort(rs.choice(self.K, size=M, replace=False))
+                sgn = rs.integers(0, 2, size=M) * 2 - 1
+                out.append((idx.tolist(), sgn.tolist()))
+            return out
+        best_v = torch.full((B, M), -1.0, device=self.device)
+        best_i = torch.zeros((B, M), dtype=torch.long, device=self.device)
+        best_s = torch.zeros((B, M), device=self.device)
+        for start in range(0, self.K, CHUNK):
+            count = min(CHUNK, self.K - start)
+            atoms = self._atoms(seed, step, start, count, d)          # [count, d]
+            ip = residual @ atoms.t()                                  # [B, count]
+            v, p = torch.topk(ip.abs(), min(M, count), dim=1)
+            cat_v = torch.cat([best_v, v], 1)
+            cat_i = torch.cat([best_i, p + start], 1)
+            cat_s = torch.cat([best_s, torch.sign(torch.gather(ip, 1, p))], 1)
+            kv, kp = torch.topk(cat_v, M, dim=1)
+            best_v, best_i, best_s = kv, torch.gather(cat_i, 1, kp), torch.gather(cat_s, 1, kp)
+        best_s = torch.where(best_s == 0, torch.ones_like(best_s), best_s)
+        out = []
+        for b in range(B):
+            order = torch.argsort(best_i[b])
+            out.append((best_i[b][order].tolist(), best_s[b][order].tolist()))
+        return out
 
-        eps_pred = (x_t_f32 - alpha_bar_t.sqrt() * x0_pred_f32) / (1.0 - alpha_bar_t).sqrt().clamp(min=1e-8)
-        if z_star is None:
-            x_prev = alpha_bar_prev.sqrt() * x0_pred_f32 + (1.0 - alpha_bar_prev).sqrt() * eps_pred
-        else:
-            alpha_step = (alpha_bar_t / alpha_bar_prev.clamp(min=1e-8)).clamp(max=1.0)
-            mean_x0_coeff = (
-                alpha_bar_prev.sqrt()
-                * (1.0 - alpha_step)
-                / (1.0 - alpha_bar_t).clamp(min=1e-8)
-            )
-            mean_xt_coeff = (
-                alpha_step.sqrt()
-                * (1.0 - alpha_bar_prev)
-                / (1.0 - alpha_bar_t).clamp(min=1e-8)
-            )
-            sigma_step = (1.0 - alpha_step).sqrt()
-            x_prev = (
-                mean_x0_coeff * x0_pred_f32
-                + mean_xt_coeff * x_t_f32
-                + sigma_step * z_star.to(device=self.device, dtype=torch.float32)
-            )
-        if not torch.isfinite(x_prev).all():
-            raise FloatingPointError(
-                f"Non-finite latent after reverse step t={timestep}, prev_t={prev_timestep}"
-            )
-        return x_prev
-
-    def initial_noise(self, latent_shape: Tuple[int, ...]) -> torch.Tensor:
-        """Shared starting noise regenerated by both encoder and decoder."""
-        gen = torch.Generator(device=self.device)
-        gen.manual_seed(self.config.seed + 999_983)
-        return torch.randn(
-            latent_shape,
-            generator=gen,
-            device=self.device,
-            dtype=self._torch_dtype,
-        )
-
-    def compress(
-        self,
-        image: torch.Tensor,
-        M: int,
-        return_reconstruction: bool = True
-    ) -> Dict[str, Any]:
-        """Compress an image using Turbo-DDCM."""
-        self._ensure_models_loaded()
-        config = self.config
-        B, _, H, W = image.shape
-        num_pixels = H * W
-
-        latent = self.encode_image_to_latent(image)
-        _, C_lat, H_lat, W_lat = latent.shape
-        latent_dim = C_lat * H_lat * W_lat
-
-        BPP_0 = compute_bpp(config.T, config.K, M, config.C, 0, num_pixels)
-        N = determine_N(BPP_0)
-        actual_bpp = compute_bpp(config.T, config.K, M, config.C, N, num_pixels)
-
-        effective_steps = max(1, config.T - N - 1)
-        codebook = GaussianCodebook(config, latent_dim, self.device)
-
-        x_t = self.initial_noise(tuple(latent.shape))
-        all_indices = []
-        all_coefficients = []
-        selection_summaries = []
-
-        full_range = self._scheduler.config.num_train_timesteps
-        timesteps = diffusion_timesteps(full_range, config.T)
-
-        for step_idx, t in enumerate(timesteps[:effective_steps]):
-            x0_pred = self.predict_x0_from_latent(x_t, t)
-            if not torch.isfinite(x0_pred).all():
-                raise FloatingPointError(f"Non-finite x0 prediction during compression at t={t}")
-            residual = (latent.float() - x0_pred.float()).flatten()
-            if not torch.isfinite(residual).all():
-                latent_finite = torch.isfinite(latent).float().mean().item()
-                x0_finite = torch.isfinite(x0_pred).float().mean().item()
-                raise FloatingPointError(
-                    f"Non-finite residual during compression at t={t}; "
-                    f"latent_finite_fraction={latent_finite:.6f}, "
-                    f"x0_finite_fraction={x0_finite:.6f}"
-                )
-            top_idx, coefs = codebook.select_topM(t, residual, M)
-
-            all_indices.append(top_idx.cpu())
-            all_coefficients.append(coefs.cpu())
-            selection_summaries.append({
-                "timestep": int(t),
-                "min_index": int(top_idx.min().item()),
-                "max_index": int(top_idx.max().item()),
-                "first_indices": [int(v) for v in top_idx[: min(5, top_idx.numel())].tolist()],
-                "residual_norm": float(torch.linalg.vector_norm(residual).item()),
-                "x0_abs_max": float(x0_pred.float().abs().max().item()),
-                "latent_abs_max": float(latent.float().abs().max().item()),
-            })
-
-            z_star = codebook.construct_normalized_noise(t, top_idx, coefs).view_as(latent)
-            prev_t = timesteps[step_idx + 1] if step_idx + 1 < len(timesteps) else 0
-            x_t = self.diffuse_step(x_t, x0_pred, t, prev_t, z_star)
-
-        reconstruction = None
-        if return_reconstruction:
-            reconstruction = self.decompress(
-                all_indices,
-                all_coefficients,
-                tuple(latent.shape),
-                M,
-                N,
-            )
-
-        return {
-            'indices': all_indices,
-            'coefficients': all_coefficients,
-            'combination_ranks': [
-                combination_rank(idx.tolist(), config.K) for idx in all_indices
-            ],
-            'bpp': actual_bpp,
-            'N': N,
-            'M': M,
-            'latent_shape': latent.shape,
-            'reconstruction': reconstruction,
-            'nfe': effective_steps + config.T,
-            'selection_summaries': selection_summaries,
-            'config': config,
-        }
-
-    def decompress(
-        self,
-        indices: List[List[List[torch.Tensor]]],
-        coefficients: List[List[List[torch.Tensor]]],
-        latent_shape: Tuple[int, ...],
-        M: int,
-        N: int = 0
-    ) -> torch.Tensor:
-        """Decompress an image from stored indices and coefficients."""
-        self._ensure_models_loaded()
-        config = self.config
-        B, C_lat, H_lat, W_lat = latent_shape
-        latent_dim = C_lat * H_lat * W_lat
-
-        codebook = GaussianCodebook(config, latent_dim, self.device)
-        x_t = self.initial_noise(tuple(latent_shape))
-
-        full_range = self._scheduler.config.num_train_timesteps
-        timesteps = diffusion_timesteps(full_range, config.T)
-
-        effective_steps = len(indices)
-        for step_idx, t in enumerate(timesteps[:effective_steps]):
-            x0_pred = self.predict_x0_from_latent(x_t, t)
-            if not torch.isfinite(x0_pred).all():
-                raise FloatingPointError(f"Non-finite x0 prediction during decompression at t={t}")
-            z_star = codebook.construct_normalized_noise(
-                t,
-                indices[step_idx].to(self.device),
-                coefficients[step_idx].to(self.device)
-            ).view(B, C_lat, H_lat, W_lat)
-            prev_t = timesteps[step_idx + 1] if step_idx + 1 < len(timesteps) else 0
-            x_t = self.diffuse_step(x_t, x0_pred, t, prev_t, z_star)
-
-        for tail_idx, t in enumerate(timesteps[effective_steps:], start=effective_steps):
-            x0_pred = self.predict_x0_from_latent(x_t, t)
-            if not torch.isfinite(x0_pred).all():
-                raise FloatingPointError(f"Non-finite tail x0 prediction during decompression at t={t}")
-            prev_t = timesteps[tail_idx + 1] if tail_idx + 1 < len(timesteps) else 0
-            x_t = self.diffuse_step(x_t, x0_pred, t, prev_t, None)
-
-        return self.decode_latent_to_image(x_t)
-
-
-def load_image(path: str, size: Optional[int] = None) -> torch.Tensor:
-    """Load an image from disk."""
-    from PIL import Image
-    import torchvision.transforms as T
-    img = Image.open(path).convert('RGB')
-    if size is not None:
-        img = img.resize((size, size), Image.BICUBIC)
-    return T.ToTensor()(img).unsqueeze(0)
-
-
-def save_image(tensor: torch.Tensor, path: str):
-    """Save an image tensor to disk."""
-    from PIL import Image
-    import torchvision.transforms as T
-    if tensor.dim() == 4:
-        tensor = tensor.squeeze(0)
-    tensor = tensor.detach().clamp(0, 1)
-    tensor = (tensor * 255).byte().permute(1, 2, 0).cpu().numpy()
-    Image.fromarray(tensor).save(path)
-
-
-def run_dataset(
-    dataset_root: str,
-    output_dir: str,
-    M_values: List[int],
-    T: int = 20,
-    K: int = 16384,
-    C: int = 1,
-    seed: int = 42,
-    device: str = "cuda",
-    model: str = "stabilityai/stable-diffusion-xl-base-1.0",
-    local_model_path: Optional[str] = "/home/user/data/downloads/models/SDXL-base-1.0",
-    max_images: Optional[int] = None,
-    resume: bool = False,
-):
-    """Run Turbo-DDCM and write artifacts for method-agnostic evaluation."""
-    import json
-    import time
-    from glob import glob
-
-    out = Path(output_dir)
-    recon_dir = out / "reconstructions"
-    recon_dir.mkdir(parents=True, exist_ok=True)
-
-    config = TurboDDCMConfig(T=T, K=K, C=C, seed=seed)
-    compressor = TurboDDCMCompressor(config, model, device, local_model_path=local_model_path)
-    image_paths = sorted(glob(str(Path(dataset_root) / "*.png")))
-    if max_images is not None:
-        image_paths = image_paths[:max_images]
-
-    manifest_path = out / "manifest.json"
-    runs = []
-    if resume and manifest_path.exists():
-        with open(manifest_path) as f:
-            existing_manifest = json.load(f)
-        runs = list(existing_manifest.get("runs", []))
-
-    manifest = {
-        "experiment": "kodak24_low_bitrate_compression",
-        "dataset_root": dataset_root,
-        "runs": runs,
-    }
-    completed = {
-        (run["method"], run["image"])
-        for run in runs
-        if Path(run.get("reconstruction_path", "")).exists()
-    }
-
-    def write_manifest() -> None:
-        manifest_tmp = out / "manifest.json.tmp"
-        with open(manifest_tmp, "w") as f:
-            json.dump(manifest, f, indent=2, allow_nan=False)
-        manifest_tmp.replace(out / "manifest.json")
-
-    write_manifest()
-    for M in M_values:
-        for img_path in image_paths:
-            name = Path(img_path).stem
-            method_name = f"turbo_ddcm_M{M}"
-            if resume and (method_name, name) in completed:
-                print(f"{name} M={M}: skipping existing artifact", flush=True)
+    def _noise(self, seed: int, step: int, sels, d: int) -> torch.Tensor:
+        """z* = C_t s / std(C_t s) (Eq. 10) for each selection in the batch."""
+        B = len(sels)
+        S = torch.zeros((B, self.K), device=self.device)
+        for b, (idx, sgn) in enumerate(sels):
+            S[b, torch.tensor(idx, device=self.device)] = torch.tensor(sgn, device=self.device, dtype=torch.float32)
+        z = torch.zeros((B, d), device=self.device)
+        for start in range(0, self.K, CHUNK):
+            count = min(CHUNK, self.K - start)
+            sub = S[:, start:start + count]
+            if not bool(sub.any()):
                 continue
-            image = load_image(img_path, 512).to(device)
-            start = time.time()
-            result = compressor.compress(image, M, return_reconstruction=True)
-            elapsed = time.time() - start
-            recon_path = recon_dir / f"{name}_M{M}.png"
-            save_image(result["reconstruction"], str(recon_path))
-            runs.append({
-                "method": method_name,
-                "image": name,
-                "original_path": img_path,
-                "reconstruction_path": str(recon_path),
-                "M": M,
-                "T": T,
-                "K": K,
-                "C": C,
-                "N": int(result["N"]),
-                "bpp": float(result["bpp"]),
-                "runtime": float(elapsed),
-                "nfe": int(result["nfe"]),
-                "combination_ranks": result["combination_ranks"],
-                "selection_summaries": result["selection_summaries"],
-            })
-            print(
-                f"{name} M={M}: bpp={result['bpp']:.4f}, "
-                f"N={result['N']}, nfe={result['nfe']}, time={elapsed:.2f}s",
-                flush=True,
-            )
-            completed.add((method_name, name))
-            write_manifest()
+            z += sub @ self._atoms(seed, step, start, count, d)
+        std = z.std(dim=1, keepdim=True).clamp_min(1e-8)
+        return z / std
 
-    return manifest
+    # -- encode / decode -----------------------------------------------------
+    @torch.no_grad()
+    def _vae_encode(self, imgs: np.ndarray) -> torch.Tensor:
+        x = torch.from_numpy(imgs).to(self.device).permute(0, 3, 1, 2).float() / 127.5 - 1.0
+        return self.vae.encode(x).latent_dist.mode() * self.sf
+
+    @torch.no_grad()
+    def _vae_decode(self, lat: torch.Tensor) -> np.ndarray:
+        img = self.vae.decode(lat.float() / self.sf).sample.clamp(-1, 1)
+        img = ((img + 1) * 127.5).round().clamp(0, 255).byte()
+        return img.permute(0, 2, 3, 1).cpu().numpy()
+
+    def _coded_trajectory(self, seed: int, latent: torch.Tensor | None, sels_in=None, keys=None):
+        """Run the coded steps. Encoder: latent given, selections produced.
+        Decoder: selections given (sels_in[step][b])."""
+        B = latent.shape[0] if latent is not None else len(sels_in[0])
+        x, eps0 = self._start(seed, B)
+        d = x[0].numel()
+        sels_out = []
+        for i in range(self.coded_steps):
+            t = self.timesteps[i]
+            eps = eps0 if i == 0 else self._eps(x, t)
+            if latent is not None:
+                r = (latent - self._x0(x, eps, t)).reshape(B, d)
+                sels = self._select(seed, i, r, keys)
+                sels_out.append(sels)
+            else:
+                sels = sels_in[i]
+            z = self._noise(seed, i, sels, d).view_as(x)
+            x = self._ddim(x, eps, t, 1.0, z)
+        return x, sels_out
+
+    def _finish(self, x: torch.Tensor) -> torch.Tensor:
+        """Bit-free tail: N DDIM (eta = 0) steps and the final step."""
+        if self.tail == "mmse":
+            t = self.timesteps[self.coded_steps]
+            return self._x0(x, self._eps(x, t), t)
+        for i in range(self.coded_steps, self.T):
+            t = self.timesteps[i]
+            x = self._ddim(x, self._eps(x, t), t, 0.0, None)
+        return x
+
+    def _pack(self, sels_per_step, b: int, header: int) -> bytes:
+        w = BitWriter()
+        w.write(header, self.header_bits)
+        for sels in sels_per_step:
+            idx, sgn = sels[b]
+            if self.protocol == "naive":
+                for c in idx:
+                    w.write(int(c), math.ceil(math.log2(self.K)))
+            else:
+                w.write(colex_rank(idx), self.step_bits - self.M * self.C)
+            for s in sgn:
+                w.write(1 if s > 0 else 0, 1)
+        assert w.nbits == self.total_bits, (w.nbits, self.total_bits)
+        return w.to_bytes()
+
+    def _unpack(self, data: bytes):
+        r = BitReader(data)
+        header = r.read(self.header_bits)
+        steps = []
+        for _ in range(self.coded_steps):
+            if self.protocol == "naive":
+                idx = sorted(r.read(math.ceil(math.log2(self.K))) for _ in range(self.M))
+            else:
+                idx = colex_unrank(r.read(self.step_bits - self.M * self.C), self.K, self.M)
+            sgn = [1.0 if r.read(1) else -1.0 for _ in range(self.M)]
+            steps.append((idx, sgn))
+        return header, steps
+
+    @torch.no_grad()
+    def encode_batch(self, imgs: np.ndarray, keys: List[bytes]) -> List[bytes]:
+        latent = self._vae_encode(imgs)
+        B = len(imgs)
+        if self.best_of == 1:
+            _, sels = self._coded_trajectory(self.seed, latent, keys=keys)
+            return [self._pack(sels, b, 0) for b in range(B)]
+        # Encoder-side search over seeds (shortcut check, not part of the paper):
+        best = [(-1.0, None, 0)] * B
+        for h in range(self.best_of):
+            seed = self.seed + 1000 * h
+            x, sels = self._coded_trajectory(seed, latent, keys=keys)
+            rec = self._vae_decode(self._finish(x)).astype(np.float64)
+            for b in range(B):
+                mse = float(np.mean((rec[b] - imgs[b].astype(np.float64)) ** 2))
+                p = 10 * math.log10(255.0 ** 2 / max(mse, 1e-10))
+                if p > best[b][0]:
+                    best[b] = (p, sels, h)
+        return [self._pack(best[b][1], b, best[b][2]) for b in range(B)]
+
+    @torch.no_grad()
+    def decode_batch(self, streams: List[bytes]) -> np.ndarray:
+        parsed = [self._unpack(s) for s in streams]
+        headers = {p[0] for p in parsed}
+        out = [None] * len(streams)
+        for h in sorted(headers):
+            members = [b for b, p in enumerate(parsed) if p[0] == h]
+            sels_in = [[parsed[b][1][i] for b in members] for i in range(self.coded_steps)]
+            seed = self.seed + 1000 * h
+            x, _ = self._coded_trajectory(seed, None, sels_in=sels_in)
+            rec = self._vae_decode(self._finish(x))
+            for j, b in enumerate(members):
+                out[b] = rec[j]
+        return np.stack(out)
 
 
-def main():
-    import argparse
+# ----------------------------------------------------------------------------
+# CLI
+# ----------------------------------------------------------------------------
 
-    parser = argparse.ArgumentParser(description="Run Turbo-DDCM and write artifacts.")
-    parser.add_argument("--dataset", default="/home/user/data/kodak24")
-    parser.add_argument("--output-dir", default="/home/user/checkpoints/turbo_ddcm")
-    parser.add_argument("--M", type=int, nargs="+", default=[5, 23, 65, 200])
-    parser.add_argument("--T", type=int, default=20)
-    parser.add_argument("--K", type=int, default=16384)
-    parser.add_argument("--C", type=int, default=1)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--device", default="cuda")
-    parser.add_argument("--max-images", type=int, default=None)
-    parser.add_argument("--model", default="stabilityai/stable-diffusion-xl-base-1.0")
-    parser.add_argument("--local-model-path", default="/home/user/data/downloads/models/SDXL-base-1.0")
-    parser.add_argument("--resume", action="store_true", help="Skip completed artifacts in an existing manifest.")
-    args = parser.parse_args()
+def _load_png(path: Path) -> np.ndarray:
+    img = Image.open(path).convert("RGB")
+    if img.size != (IMG, IMG):  # the gym always supplies 512x512; center-crop otherwise
+        w, h = img.size
+        s = min(w, h)
+        img = img.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((IMG, IMG), Image.BICUBIC)
+    return np.asarray(img, dtype=np.uint8)
 
-    run_dataset(
-        dataset_root=args.dataset,
-        output_dir=args.output_dir,
-        M_values=args.M,
-        T=args.T,
-        K=args.K,
-        C=args.C,
-        seed=args.seed,
-        device=args.device,
-        model=args.model,
-        local_model_path=args.local_model_path,
-        max_images=args.max_images,
-        resume=args.resume,
-    )
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("mode", choices=["encode", "decode"])
+    ap.add_argument("in_dir")
+    ap.add_argument("out_dir")
+    ap.add_argument("max_bytes", type=int)
+    ap.add_argument("--model", default=os.environ.get("TURBO_DDCM_MODEL", str(DEFAULT_MODEL)))
+    ap.add_argument("--T", type=int, default=T_DEFAULT)
+    ap.add_argument("--K", type=int, default=K_DEFAULT)
+    ap.add_argument("--seed", type=int, default=int(os.environ.get("TURBO_DDCM_SEED", SEED_DEFAULT)))
+    ap.add_argument("--schedule", default=os.environ.get("TURBO_DDCM_SCHEDULE", "paper"), choices=["paper", "official2026"])
+    ap.add_argument("--selection", default=os.environ.get("TURBO_DDCM_SELECTION", "threshold"), choices=["threshold", "random"])
+    ap.add_argument("--protocol", default=os.environ.get("TURBO_DDCM_PROTOCOL", "combinatorial"), choices=["combinatorial", "naive"])
+    ap.add_argument("--tail", default=os.environ.get("TURBO_DDCM_TAIL", "ddim"), choices=["ddim", "mmse"])
+    ap.add_argument("--best-of", type=int, default=int(os.environ.get("TURBO_DDCM_BEST_OF", 1)))
+    ap.add_argument("--batch", type=int, default=BATCH)
+    args = ap.parse_args()
+
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    codec = TurboDDCM(Path(args.model), args.max_bytes, T=args.T, K=args.K, seed=args.seed,
+                      schedule=args.schedule, selection=args.selection, protocol=args.protocol,
+                      tail=args.tail, best_of=args.best_of)
+    src, dst = Path(args.in_dir), Path(args.out_dir)
+    dst.mkdir(parents=True, exist_ok=True)
+    if args.mode == "encode":
+        files = sorted(src.glob("*.png"))
+        for k in range(0, len(files), args.batch):
+            chunk = files[k:k + args.batch]
+            imgs = np.stack([_load_png(f) for f in chunk])
+            keys = [hashlib.sha256(im.tobytes()).digest() for im in imgs]
+            for f, s in zip(chunk, codec.encode_batch(imgs, keys)):
+                assert len(s) <= args.max_bytes
+                (dst / (f.stem + ".bin")).write_bytes(s)
+            print(f"[turbo-ddcm] encoded {k + len(chunk)}/{len(files)}", flush=True)
+    else:
+        files = sorted(src.glob("*.bin"))
+        for k in range(0, len(files), args.batch):
+            chunk = files[k:k + args.batch]
+            recs = codec.decode_batch([f.read_bytes() for f in chunk])
+            for f, r in zip(chunk, recs):
+                Image.fromarray(r).save(dst / (f.stem + ".png"))
+            print(f"[turbo-ddcm] decoded {k + len(chunk)}/{len(files)}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

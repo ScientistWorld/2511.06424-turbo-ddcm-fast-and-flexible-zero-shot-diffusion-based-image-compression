@@ -219,3 +219,8 @@ python_wheels/
 *.bundle
 *.bundle.lock
 core.[0-9]*
+
+# Codec stdout captured by the evaluators (can be large)
+scoring/*.console.log
+redteam/hardening/out/*.console.log
+*.json.tmp
