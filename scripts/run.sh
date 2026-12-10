@@ -70,12 +70,14 @@ lane_a() {
     echo "[$(date +%T)] reference train"
     bash scripts/evaluate_train.sh "${SB[@]}" > "$OUT/reference_train.log" 2>&1
     echo "[$(date +%T)] reference done"
+    ev test hybrid_schedule "$C/hybrid_schedule.sh"
+    ev train hybrid_schedule "$C/hybrid_schedule.sh"
     ev test official2026 "$C/official2026.sh"
+    ev train official2026 "$C/official2026.sh"
     ev test ref_seed7 "$C/ref_seed7.sh"
+    ev train ref_seed7 "$C/ref_seed7.sh"
     ev test ref_seed123 "$C/ref_seed123.sh"
     ev test ref_rerun scripts/codec.sh
-    ev train official2026 "$C/official2026.sh"
-    ev train ref_seed7 "$C/ref_seed7.sh"
 }
 
 lane_b() {
@@ -88,6 +90,8 @@ lane_b() {
     python3 -c "import json; json.dump({'experiments': {'distortion_at_fixed_rate': {'results': {'bpp_0.0155': {'psnr': 99.0}}}}}, open('$OUT/stale_test.json', 'w'))"
     ev test stale "$C/crash.sh"
     ev train webp baseline/codec_webp.sh
+    echo "[$(date +%T)] vae bound"
+    python3 -u redteam/hardening/vae_bound.py "$OUT/vae_bound.json" > "$OUT/vae_bound.log" 2>&1
     ev test random_atoms "$C/random_atoms.sh"
     ev test naive_protocol "$C/naive_protocol.sh"
     ev test mmse_tail "$C/mmse_tail.sh"

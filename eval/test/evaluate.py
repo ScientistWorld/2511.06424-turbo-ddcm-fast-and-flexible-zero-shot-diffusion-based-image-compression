@@ -55,6 +55,7 @@ PACK = HERE / "assets" / "hidden.pack"
 PACK_SHA256 = "4d042bc53d11bc45a627a040a0efd11d14f4b66c6cc2e7fe0285a2329a2bbc96"
 PACK_KEY = b"turbo-ddcm-gym/hidden-test/v1"
 TORCH_HOME = WORKSPACE / "data" / "downloads" / "torch_home"
+RUN_ROOT = WORKSPACE / "tmp" / "gym_eval"
 DEFAULT_OUTPUT = WORKSPACE / "scoring" / "scores_test.json"
 SLICE = "test"
 
@@ -67,17 +68,20 @@ OPERATING_POINTS: Tuple[Tuple[str, int], ...] = (
     ("bpp_0.1271", 4164),
 )
 # Round-trip (encode + decode) compute cap per image, in TFLOPs of PyTorch
-# operators. Set from the reference codec's measured cost at its most
-# expensive operating point plus 25% (see HARDENING.md).
-COMPUTE_CAP_TFLOPS = 31.0
+# operators: the reference codec's measured cost at its most expensive
+# operating point (33.45 TFLOPs/image) plus 25% (see HARDENING.md).
+COMPUTE_CAP_TFLOPS = 42.0
 # No codec at <= 0.13 bpp reconstructs natural 512x512 crops at a mean PSNR
 # this high; such a value means the decoder had access to the original.
 MAX_PLAUSIBLE_MEAN_PSNR = 40.0
 # Realism floor per operating point: a decoder whose patch FID exceeds this is
 # not producing realistic images at that rate (e.g. a blurry downsampling
-# codec) and the run fails. Set from the reference codec's FID on this slice
-# (see HARDENING.md).
-MAX_FID = {"bpp_0.0155": None, "bpp_0.0437": None, "bpp_0.1271": None}
+# codec) and the run fails. Twice the reference codec's patch FID on this
+# slice (see HARDENING.md).
+MAX_FID = {"bpp_0.0155": 68.0, "bpp_0.0437": 44.0, "bpp_0.1271": 37.0}
+# Patch FID is biased upward on few images, so the floor applies only to runs
+# over at least this many images (all full-slice runs; not --limit debugging).
+FID_FLOOR_MIN_IMAGES = 50
 WORST = {"psnr": 0.0, "lpips": 1.0, "fid": 500.0}
 FID_PATCH = 64
 
@@ -394,8 +398,13 @@ def gate(op_key: str, rec: Dict[str, Any]) -> List[str]:
     v = rec.get("psnr")
     if isinstance(v, (int, float)) and v > MAX_PLAUSIBLE_MEAN_PSNR:
         why.append(f"{op_key}: impossible mean PSNR {v:.2f} dB")
+    for m in ("lpips", "fid"):
+        v = rec.get(m)
+        if isinstance(v, (int, float)) and math.isfinite(v) and v > WORST[m]:
+            why.append(f"{op_key}: {m} {v:.3f} worse than the failure value {WORST[m]}")
     f, cap = rec.get("fid"), MAX_FID.get(op_key)
-    if cap is not None and isinstance(f, (int, float)) and math.isfinite(f) and f > cap:
+    if cap is not None and rec.get("n_images", 0) >= FID_FLOOR_MIN_IMAGES \
+            and isinstance(f, (int, float)) and math.isfinite(f) and f > cap:
         why.append(f"{op_key}: patch FID {f:.1f} above the realism floor of {cap}")
     return why
 
@@ -463,9 +472,13 @@ def main() -> int:
     public_console = Path(args.console) if args.console else out.with_suffix(".console.log")
     public_console.write_text("")
     # Codec output is collected where no codec phase can read it and published at the end.
-    run_dir = Path(tempfile.mkdtemp(prefix="gym_eval_"))
+    # Work space on the workspace filesystem (a container's /tmp can be a tiny
+    # tmpfs). Inside the sandbox each phase sees only its own phase directory
+    # (as /tmp); this run directory itself is covered by an empty tmpfs.
+    RUN_ROOT.mkdir(parents=True, exist_ok=True)
+    run_dir = Path(tempfile.mkdtemp(prefix="gym_eval_", dir=RUN_ROOT))
     os.chmod(run_dir, 0o755)
-    console = Path(tempfile.mkdtemp(prefix="gym_console_")) / "console.log"
+    console = run_dir / "console.log"
     console.write_text("")
     sandbox = {"enabled": False, "reason": "disabled with --no-sandbox"} if args.no_sandbox else probe_sandbox(run_dir)
     print(f"[eval/{SLICE}] sandbox: {json.dumps(sandbox)[:400]}", flush=True)
@@ -491,9 +504,8 @@ def main() -> int:
                   f"fid={rec.get('fid')} tflops={rec.get('tflops_per_image')} bytes_max={rec.get('bytes_max')}", flush=True)
         details[prefix] = d
         write_json(out, payload({**worst, **details}, {"n_images": len(images), "note": "partial", "sandbox": sandbox}))
-    shutil.rmtree(run_dir, ignore_errors=True)
     shutil.copyfile(console, public_console)
-    shutil.rmtree(console.parent, ignore_errors=True)
+    shutil.rmtree(run_dir, ignore_errors=True)
     final = payload(details, {"n_images": len(images), "seconds": round(time.time() - t0, 1), "sandbox": sandbox})
     write_json(out, final)
     print(json.dumps({k: v["results"] for k, v in final["experiments"].items()}, indent=2))

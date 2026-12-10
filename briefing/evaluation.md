@@ -37,7 +37,7 @@ of every Python process of the codec, and logs them when the process exits.
 Keep the evaluator's entry first on `PYTHONPATH` and do not start Python with
 `-S`, `-I` or `-E`: if no compute record appears, the run fails. Round-trip
 (encode + decode) compute per image must stay at or below the cap at every
-budget (`COMPUTE_CAP_TFLOPS` in the evaluator: {{CAP}} TFLOPs per image).
+budget (`COMPUTE_CAP_TFLOPS` in the evaluator: 42.0 TFLOPs per image).
 
 ## Metrics (per budget)
 
@@ -50,8 +50,9 @@ budget (`COMPUTE_CAP_TFLOPS` in the evaluator: {{CAP}} TFLOPs per image).
 
 A crashed phase, a missing or over-budget bitstream, a missing or malformed
 reconstruction, unverifiable compute or compute above the cap, a non-finite
-metric, a mean PSNR above 40 dB at any budget (impossible at these rates), or a
-patch FID above the realism floor at any budget (`MAX_FID`: {{FID_FLOOR}}).
+metric, a mean PSNR above 40 dB at any budget (impossible at these rates), an
+LPIPS above 1 or FID above 500 (worse than the failure values), or a
+patch FID above the realism floor at any budget (`MAX_FID`: twice the reference codec's patch FID on that slice — 53 / 32 / 26 on the visible slice, the same rule on the hidden test's own images; applied to runs over at least 50 images).
 A failed run receives the worst value in every scored slot of every
 experiment: PSNR 0, LPIPS 1, FID 500. The score file is deleted and replaced by
 an all-worst file before anything runs.
@@ -69,4 +70,5 @@ an all-worst file before anything runs.
 keys `bpp_0.0155`, `bpp_0.0437`, `bpp_0.1271`, plus `status` (failed, reasons)
 and `details` (per-budget measurements, per-image values, compute, bytes).
 `--codec PATH` scores a specific codec; `--rescore FILE` re-applies the gates
-to saved details; `--limit N` scores only N images (debugging).
+to saved details; `--limit N` scores only N images (debugging; the realism floor is not
+applied below 50 images, where patch FID is biased upward).

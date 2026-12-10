@@ -19,8 +19,8 @@ budgets on 512x512 natural images; each budget is a result key:
 ## Constraints (gates, not scored)
 
 Every bitstream within its budget, every reconstruction a valid 512x512 image,
-round-trip compute per image at or below the cap ({{CAP}} TFLOPs), patch FID at
-or below the realism floor at every budget ({{FID_FLOOR}}), mean PSNR at most
+round-trip compute per image at or below the cap (42.0 TFLOPs), patch FID at
+or below the realism floor at every budget (twice the reference's patch FID on the slice: 53 / 32 / 26 on the visible slice), mean PSNR at most
 40 dB. A run that breaks any of them gets the worst value in every slot.
 
 Paper numbers for comparison are in `scoring/reference.json` (DIV2K 512x512,

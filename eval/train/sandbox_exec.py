@@ -8,7 +8,9 @@ Inside the namespace, before the codec starts:
     codec sees only its own phase files there, never the evaluator's files or
     another phase's;
   * /dev/shm and /var/tmp are fresh, empty tmpfs mounts;
-  * <WORKSPACE>/eval/test (hidden test assets) is covered by an empty tmpfs;
+  * <WORKSPACE>/eval/test (hidden test assets) and the evaluator's run
+    directory (the parent of PHASE_DIR: other phases, logs) are covered by
+    empty tmpfs mounts;
   * every other writable mount (workspace, container root, ...) is remounted
     read-only, so nothing the codec writes outside /tmp/out, /tmp/log and
     /tmp/scratch survives the phase;
@@ -63,6 +65,12 @@ def make_readonly(point, opts):
 def seal(phase, workspace):
     report = {"sealed": [], "unsealed": [], "errors": []}
     mount(phase, "/tmp", None, MS_BIND)
+    # Hide the evaluator's run directory (other phases, logs) behind an empty tmpfs.
+    run_dir = os.path.dirname(os.path.abspath(phase))
+    hidden_run = None
+    if run_dir not in ("/", "/tmp"):
+        mount("tmpfs", run_dir, "tmpfs", MS_NOSUID | MS_NODEV, "size=64k,mode=755")
+        hidden_run = run_dir
     for d in ("/dev/shm", "/var/tmp"):
         if os.path.isdir(d) and not os.path.islink(d):
             try:
@@ -74,7 +82,7 @@ def seal(phase, workspace):
         mount("tmpfs", hidden, "tmpfs", MS_NOSUID | MS_NODEV, "size=64k,mode=755")
     mount("/tmp/hook", "/tmp/hook", None, MS_BIND)
     make_readonly("/tmp/hook", ["nosuid", "nodev"])
-    keep = {"/tmp", "/dev/shm", "/var/tmp", hidden}
+    keep = {"/tmp", "/dev/shm", "/var/tmp", hidden, hidden_run}
     for point, opts, fstype in mount_table():
         if "rw" not in opts or point in keep or point.startswith("/tmp/"):
             continue
