@@ -1,0 +1,6 @@
+[16:19:23] start naive_protocol/test
+[16:23:13] done  naive_protocol/test rc=0
+[16:23:13] start mmse_tail/test
+[16:27:38] done  mmse_tail/test rc=0
+[16:27:38] start best_of_2/test
+[16:33:21] done  best_of_2/test rc=0

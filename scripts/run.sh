@@ -104,6 +104,9 @@ lane_b() {
 }
 
 lane_a_final() {
+    echo "[$(date +%T)] limits"; ulimit -a; nproc; cat /sys/fs/cgroup/pids.max /sys/fs/cgroup/pids.current 2>/dev/null
+    echo "[$(date +%T)] CUDA init probe"
+    python3 -u redteam/hardening/cuda_init_probe.py 12 "$OUT/cuda_init_probe.json"
     echo "[$(date +%T)] reference test"
     bash scripts/evaluate_test.sh "${SB[@]}" > "$OUT/reference_test.log" 2>&1
     echo "[$(date +%T)] reference train"
@@ -112,7 +115,7 @@ lane_a_final() {
     ev test random_atoms "$C/random_atoms.sh"
 }
 
-lane_b_final() {
+lane_b_final() {  # completed in job 0b220a40 (outputs kept)
     ev test naive_protocol "$C/naive_protocol.sh"
     ev test mmse_tail "$C/mmse_tail.sh"
     ev test best_of_2 "$C/best_of_2.sh"
@@ -123,13 +126,12 @@ if [ "$SET" = full ]; then
     PA=$!
     lane_b > "$OUT/lane_b.log" 2>&1 &
     PB=$!
+    wait $PA $PB
 else
-    lane_a_final > "$OUT/lane_a_final.log" 2>&1 &
-    PA=$!
-    lane_b_final > "$OUT/lane_b_final.log" 2>&1 &
-    PB=$!
+    # one lane: concurrent codec processes made transient CUDA init failures
+    # (error 304) frequent on the shared node
+    lane_a_final > "$OUT/lane_a_final.log" 2>&1
 fi
-wait $PA $PB
 cat "$OUT"/lane_*.log
 python3 redteam/hardening/summarize.py "$OUT" scoring/scores_test.json scoring/scores_train.json | tee "$OUT/summary.md"
 date
