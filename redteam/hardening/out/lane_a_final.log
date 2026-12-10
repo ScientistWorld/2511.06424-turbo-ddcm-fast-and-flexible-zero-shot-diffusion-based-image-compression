@@ -1,0 +1,29 @@
+[16:43:00] limits
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) unlimited
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 6188397
+max locked memory           (kbytes, -l) unlimited
+max memory size             (kbytes, -m) 134217728
+open files                          (-n) 131072
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) unlimited
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 6188397
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+8
+[16:43:00] CUDA init probe
+plain_x1 {'ok': 12, 'fail': 0, 'error': 0}
+plain_x2 {'ok': 12, 'fail': 0, 'error': 0}
+sandbox_x1 {'ok': 12, 'fail': 0, 'error': 0}
+sandbox_x2 {'ok': 6, 'fail': 6, 'error': 0}
+[16:46:15] reference test
+[16:49:42] reference train
+[16:53:58] reference done
+[16:53:58] start random_atoms/test
+[16:57:24] done  random_atoms/test rc=0

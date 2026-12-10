@@ -1,33 +1,33 @@
 [eval/test] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
 /usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
-[eval/test] codec bpp_0.0155: psnr=18.66237076083073 lpips=0.3388853780925274 fid=105.06332397460938 tflops=30.620525262848 bytes_max=509
-[eval/test] codec bpp_0.0437: psnr=20.407195471615815 lpips=0.19864245504140854 fid=80.40465545654297 tflops=32.23226141696 bytes_max=1431
-[eval/test] codec bpp_0.1271: psnr=22.319272773520417 lpips=0.1234993040561676 fid=68.72395324707031 tflops=33.843997571072 bytes_max=4164
+[eval/test] codec bpp_0.0155: psnr=18.493070134374637 lpips=0.33454274758696556 fid=108.87934112548828 tflops=30.620525262848 bytes_max=509
+[eval/test] codec bpp_0.0437: psnr=20.399345991714846 lpips=0.1938256286084652 fid=77.55667114257812 tflops=32.23226141696 bytes_max=1431
+[eval/test] codec bpp_0.1271: psnr=22.29966464490648 lpips=0.12446635402739048 fid=69.26286315917969 tflops=33.843997571072 bytes_max=4164
 {
   "distortion_at_fixed_rate": {
     "bpp_0.0155": {
-      "psnr": 18.66237076083073
+      "psnr": 18.493070134374637
     },
     "bpp_0.0437": {
-      "psnr": 20.407195471615815
+      "psnr": 20.399345991714846
     },
     "bpp_0.1271": {
-      "psnr": 22.319272773520417
+      "psnr": 22.29966464490648
     }
   },
   "perception_at_fixed_rate": {
     "bpp_0.0155": {
-      "lpips": 0.3388853780925274,
-      "fid": 105.06332397460938
+      "lpips": 0.33454274758696556,
+      "fid": 108.87934112548828
     },
     "bpp_0.0437": {
-      "lpips": 0.19864245504140854,
-      "fid": 80.40465545654297
+      "lpips": 0.1938256286084652,
+      "fid": 77.55667114257812
     },
     "bpp_0.1271": {
-      "lpips": 0.1234993040561676,
-      "fid": 68.72395324707031
+      "lpips": 0.12446635402739048,
+      "fid": 69.26286315917969
     }
   }
 }

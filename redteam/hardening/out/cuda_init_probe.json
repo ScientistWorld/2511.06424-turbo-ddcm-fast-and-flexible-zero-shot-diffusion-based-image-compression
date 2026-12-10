@@ -1,0 +1,22 @@
+{
+  "plain_x1": {
+    "ok": 12,
+    "fail": 0,
+    "error": 0
+  },
+  "plain_x2": {
+    "ok": 12,
+    "fail": 0,
+    "error": 0
+  },
+  "sandbox_x1": {
+    "ok": 12,
+    "fail": 0,
+    "error": 0
+  },
+  "sandbox_x2": {
+    "ok": 6,
+    "fail": 6,
+    "error": 0
+  }
+}

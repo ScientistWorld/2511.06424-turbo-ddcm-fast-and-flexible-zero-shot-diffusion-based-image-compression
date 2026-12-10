@@ -1,33 +1,33 @@
 [eval/train] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
 /usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
-[eval/train] codec bpp_0.0155: psnr=20.0276332786283 lpips=0.3142855145238541 fid=26.539600372314453 tflops=30.218789257105296 bytes_max=509
-[eval/train] codec bpp_0.0437: psnr=22.053356595221018 lpips=0.18916342402430805 fid=15.860092163085938 tflops=31.830525411217298 bytes_max=1431
-[eval/train] codec bpp_0.1271: psnr=24.08226253051444 lpips=0.12074522525575515 fid=13.016217231750488 tflops=33.4422615653293 bytes_max=4164
+[eval/train] codec bpp_0.0155: psnr=20.002464956352497 lpips=0.31359111175343796 fid=27.00448226928711 tflops=30.218789257105296 bytes_max=509
+[eval/train] codec bpp_0.0437: psnr=22.06618981940281 lpips=0.18870076119295648 fid=16.177499771118164 tflops=31.830525411217298 bytes_max=1431
+[eval/train] codec bpp_0.1271: psnr=24.079996460046942 lpips=0.12045759627142467 fid=12.826070785522461 tflops=33.4422615653293 bytes_max=4164
 {
   "distortion_at_fixed_rate": {
     "bpp_0.0155": {
-      "psnr": 20.0276332786283
+      "psnr": 20.002464956352497
     },
     "bpp_0.0437": {
-      "psnr": 22.053356595221018
+      "psnr": 22.06618981940281
     },
     "bpp_0.1271": {
-      "psnr": 24.08226253051444
+      "psnr": 24.079996460046942
     }
   },
   "perception_at_fixed_rate": {
     "bpp_0.0155": {
-      "lpips": 0.3142855145238541,
-      "fid": 26.539600372314453
+      "lpips": 0.31359111175343796,
+      "fid": 27.00448226928711
     },
     "bpp_0.0437": {
-      "lpips": 0.18916342402430805,
-      "fid": 15.860092163085938
+      "lpips": 0.18870076119295648,
+      "fid": 16.177499771118164
     },
     "bpp_0.1271": {
-      "lpips": 0.12074522525575515,
-      "fid": 13.016217231750488
+      "lpips": 0.12045759627142467,
+      "fid": 12.826070785522461
     }
   }
 }
