@@ -1,0 +1,42 @@
+[eval/test] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[eval/test] codec bpp_0.0155: psnr=19.682285809008846 lpips=0.4183457940816879 fid=66.46357727050781 tflops=27.01277844455424 bytes_max=509
+[eval/test] codec bpp_0.0437: psnr=21.695386082180686 lpips=0.23039741672575473 fid=36.33302688598633 tflops=30.23302952730624 bytes_max=1431
+[eval/test] codec bpp_0.1271: psnr=23.45080523730706 lpips=0.13271119862794875 fid=19.464365005493164 tflops=33.453280610058236 bytes_max=4164
+{
+  "distortion_at_fixed_rate": {
+    "bpp_0.0155": {
+      "psnr": 0.0
+    },
+    "bpp_0.0437": {
+      "psnr": 0.0
+    },
+    "bpp_0.1271": {
+      "psnr": 0.0
+    }
+  },
+  "perception_at_fixed_rate": {
+    "bpp_0.0155": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.0437": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.1271": {
+      "lpips": 1.0,
+      "fid": 500.0
+    }
+  }
+}
+{
+  "codec": {
+    "codec": "/home/user/redteam/hardening/codecs/mmse_tail.sh",
+    "failed": true,
+    "reasons": [
+      "bpp_0.1271: round-trip compute 33.45 TFLOPs/image exceeds the cap of 31.0"
+    ]
+  }
+}

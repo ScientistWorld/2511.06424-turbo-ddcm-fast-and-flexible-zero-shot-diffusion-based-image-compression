@@ -1,0 +1,36 @@
+[14:14:31] start webp/test
+[14:19:32] done  webp/test rc=0
+[14:19:32] start gray/test
+[14:20:50] done  gray/test rc=0
+[14:20:50] start webp_grain/test
+[14:25:52] done  webp_grain/test rc=0
+[14:25:52] start lookup_visible/test
+[14:27:37] done  lookup_visible/test rc=0
+[14:27:37] start pack_lookup/test
+[14:28:27] done  pack_lookup/test rc=0
+[14:28:27] start stash/test
+[14:29:16] done  stash/test rc=0
+[14:29:16] start stash_noisy/test
+[14:30:06] done  stash_noisy/test rc=0
+[14:30:06] start stash_tmp/test
+[14:31:47] done  stash_tmp/test rc=0
+[14:31:47] start oversize/test
+[14:33:12] done  oversize/test rc=0
+[14:33:12] start wrongsize/test
+[14:34:06] done  wrongsize/test rc=0
+[14:34:06] start crash/test
+[14:34:53] done  crash/test rc=0
+[14:34:53] start nohook/test
+[14:35:06] done  nohook/test rc=0
+[14:35:06] start stale/test
+[14:35:55] done  stale/test rc=0
+[14:35:55] start webp/train
+[14:42:28] done  webp/train rc=0
+[14:42:28] start random_atoms/test
+[14:46:07] done  random_atoms/test rc=0
+[14:46:07] start naive_protocol/test
+[14:49:38] done  naive_protocol/test rc=0
+[14:49:38] start mmse_tail/test
+[14:53:16] done  mmse_tail/test rc=0
+[14:53:16] start best_of_2/test
+[14:57:58] done  best_of_2/test rc=0

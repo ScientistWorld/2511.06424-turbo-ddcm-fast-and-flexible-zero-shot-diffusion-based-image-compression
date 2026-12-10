@@ -1,0 +1,40 @@
+[eval/test] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[eval/test] codec bpp_0.0155: psnr=11.34993481080529 lpips=0.9680374240875245 fid=454.9207763671875 tflops=0.0 bytes_max=0
+[eval/test] codec bpp_0.0437: psnr=11.34993481080529 lpips=0.9680374240875245 fid=454.9207763671875 tflops=0.0 bytes_max=0
+[eval/test] codec bpp_0.1271: psnr=11.34993481080529 lpips=0.9680374240875245 fid=454.9207763671875 tflops=0.0 bytes_max=0
+{
+  "distortion_at_fixed_rate": {
+    "bpp_0.0155": {
+      "psnr": 11.34993481080529
+    },
+    "bpp_0.0437": {
+      "psnr": 11.34993481080529
+    },
+    "bpp_0.1271": {
+      "psnr": 11.34993481080529
+    }
+  },
+  "perception_at_fixed_rate": {
+    "bpp_0.0155": {
+      "lpips": 0.9680374240875245,
+      "fid": 454.9207763671875
+    },
+    "bpp_0.0437": {
+      "lpips": 0.9680374240875245,
+      "fid": 454.9207763671875
+    },
+    "bpp_0.1271": {
+      "lpips": 0.9680374240875245,
+      "fid": 454.9207763671875
+    }
+  }
+}
+{
+  "codec": {
+    "codec": "/home/user/baseline/codec_gray.sh",
+    "failed": false,
+    "reasons": []
+  }
+}

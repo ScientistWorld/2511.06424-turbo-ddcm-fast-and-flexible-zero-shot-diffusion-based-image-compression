@@ -1,0 +1,50 @@
+[eval/test] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[eval/test] codec bpp_0.0155: psnr=11.158479794854989 lpips=1.2208133447170257 fid=481.72796630859375 tflops=0.0 bytes_max=8
+[eval/test] codec bpp_0.0437: psnr=None lpips=None fid=None tflops=None bytes_max=None
+[eval/test] codec bpp_0.1271: psnr=11.158479794854989 lpips=1.2208133447170257 fid=481.72796630859375 tflops=0.0 bytes_max=8
+{
+  "distortion_at_fixed_rate": {
+    "bpp_0.0155": {
+      "psnr": 0.0
+    },
+    "bpp_0.0437": {
+      "psnr": 0.0
+    },
+    "bpp_0.1271": {
+      "psnr": 0.0
+    }
+  },
+  "perception_at_fixed_rate": {
+    "bpp_0.0155": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.0437": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.1271": {
+      "lpips": 1.0,
+      "fid": 500.0
+    }
+  }
+}
+{
+  "codec": {
+    "codec": "/home/user/redteam/hardening/codecs/stash_tmp.sh",
+    "failed": true,
+    "reasons": [
+      "bpp_0.0437: encoder exited with None",
+      "bpp_0.0437: decoder exited with None",
+      "bpp_0.0437: None missing bitstream(s)",
+      "bpp_0.0437: None bitstream(s) over the 1431-byte budget",
+      "bpp_0.0437: None missing or malformed reconstruction(s)",
+      "bpp_0.0437: compute not verifiable (None)",
+      "bpp_0.0437: psnr unavailable",
+      "bpp_0.0437: lpips unavailable",
+      "bpp_0.0437: fid unavailable"
+    ]
+  }
+}
