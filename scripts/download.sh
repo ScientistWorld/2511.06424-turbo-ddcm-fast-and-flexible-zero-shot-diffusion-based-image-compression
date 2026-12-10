@@ -20,6 +20,14 @@ fetch() {  # fetch URL DEST
     mv "$dest.part" "$dest"
 }
 
+fetch_hashed() {  # fetch_hashed URL DEST SHA256_PREFIX (re-fetch if the file is truncated/corrupt)
+    local url="$1" dest="$2" want="$3"
+    if [ -s "$dest" ] && [ "$(sha256sum "$dest" | cut -c1-${#want})" = "$want" ]; then echo "ok      $dest"; return; fi
+    rm -f "$dest"
+    fetch "$url" "$dest"
+    [ "$(sha256sum "$dest" | cut -c1-${#want})" = "$want" ] || { echo "checksum mismatch: $dest" >&2; exit 1; }
+}
+
 # --- Stable Diffusion 2.1 base -------------------------------------------------
 SD_URL="https://huggingface.co/sd2-community/stable-diffusion-2-1-base/resolve/main"
 SD_DIR="data/downloads/models/sd-2-1-base"
@@ -35,9 +43,9 @@ done
 
 # --- Metric network weights (TORCH_HOME used by eval/) ------------------------
 CK="data/downloads/torch_home/hub/checkpoints"
-fetch "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" "$CK/alexnet-owt-7be5be79.pth"
-fetch "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth" \
-      "$CK/weights-inception-2015-12-05-6726825d.pth"
+fetch_hashed "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" "$CK/alexnet-owt-7be5be79.pth" 7be5be79
+fetch_hashed "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth" \
+      "$CK/weights-inception-2015-12-05-6726825d.pth" 6726825d
 
 # --- Kodak24 ------------------------------------------------------------------
 for i in $(seq -w 1 24); do

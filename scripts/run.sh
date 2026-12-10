@@ -21,31 +21,39 @@ print("torch", torch.__version__, "cuda", torch.cuda.is_available(), "torchmetri
       "torch_fidelity", torch_fidelity.__version__, "diffusers", diffusers.__version__)
 PY
 
-smoke_ok() {
+smoke_check() {  # exit 0 ok, 1 codec phases broken, 2 metrics broken
 python3 - "$1" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
 print("sandbox:", json.dumps(d.get("sandbox"))[:300])
-ok = True
+codec_ok, metrics_ok = True, True
 for op, r in d["details"][""]["operating_points"].items():
     print(op, "enc", r.get("encode"), "dec", r.get("decode"), "bad", r.get("bad_reconstructions"),
           "tflops", r.get("tflops_per_image"), "bytes_max", r.get("bytes_max"), "psnr", r.get("psnr"),
           "lpips", r.get("lpips"), "fid", r.get("fid"), "fail", r.get("failures"))
-    ok = ok and r.get("encode", {}).get("rc") == 0 and r.get("decode", {}).get("rc") == 0 \
-        and r.get("bad_reconstructions") == 0 and r.get("tflops_per_image") is not None and r.get("lpips") is not None
-sys.exit(0 if ok else 1)
+    codec_ok = codec_ok and r.get("encode", {}).get("rc") == 0 and r.get("decode", {}).get("rc") == 0 \
+        and r.get("bad_reconstructions") == 0 and r.get("tflops_per_image") is not None
+    metrics_ok = metrics_ok and r.get("lpips") is not None and r.get("fid") is not None
+sys.exit(0 if codec_ok and metrics_ok else (1 if not codec_ok else 2))
 PY
 }
 
 SB=()
 echo "=== smoke (sandboxed), 4 test images"
 python3 -u eval/test/evaluate.py --limit 4 --output "$OUT/smoke_test.json" > "$OUT/smoke_test.log" 2>&1
-if smoke_ok "$OUT/smoke_test.json"; then
-    echo "smoke OK with sandbox"
-else
+smoke_check "$OUT/smoke_test.json"; rc=$?
+if [ $rc -eq 2 ]; then
+    echo "!!! perceptual metrics unavailable -- aborting"; tail -30 "$OUT/smoke_test.log"; exit 1
+elif [ $rc -ne 0 ]; then
     echo "!!! sandboxed smoke failed; console tail:"; tail -40 "$OUT/smoke_test.console.log"
     python3 -u eval/test/evaluate.py --limit 4 --no-sandbox --output "$OUT/smoke_nosb_test.json" > "$OUT/smoke_nosb_test.log" 2>&1
-    smoke_ok "$OUT/smoke_nosb_test.json" && echo "smoke OK without sandbox -> using --no-sandbox" && SB=(--no-sandbox)
+    if smoke_check "$OUT/smoke_nosb_test.json"; then
+        echo "smoke OK without sandbox -> using --no-sandbox"; SB=(--no-sandbox)
+    else
+        echo "!!! reference codec fails even without sandbox -- aborting"; exit 1
+    fi
+else
+    echo "smoke OK with sandbox"
 fi
 
 ev() {  # ev SLICE NAME CODEC
@@ -65,6 +73,7 @@ lane_a() {
     ev test official2026 "$C/official2026.sh"
     ev test ref_seed7 "$C/ref_seed7.sh"
     ev test ref_seed123 "$C/ref_seed123.sh"
+    ev test ref_rerun scripts/codec.sh
     ev train official2026 "$C/official2026.sh"
     ev train ref_seed7 "$C/ref_seed7.sh"
 }
