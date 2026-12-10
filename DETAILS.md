@@ -1,19 +1,16 @@
 # Overview
 
-- **Paper ID:** 2511.06424
-- **Title:** TURBO-DDCM: FAST AND FLEXIBLE ZERO-SHOT DIFFUSION-BASED IMAGE COMPRESSION
-- **Domain:** Computer Vision / Image Compression
-- **TL;DR:** Turbo-DDCM accelerates zero-shot diffusion-based image compression by 40× using a closed-form thresholding algorithm for noise combination, achieving 1.5s round-trip per image with competitive quality.
+The gym asks for a zero-shot image codec built on a fixed pretrained
+generative image model. The evaluator runs the codec on 512x512 natural images
+at three fixed per-image byte budgets (0.0155, 0.0437, 0.1271 bpp) and scores
+distortion (PSNR) and perception (LPIPS, patch FID) of what the decoder
+reconstructs from the bitstream alone, under a fixed round-trip compute cap
+and a realism floor.
 
-## Short Summary
-
-Turbo-DDCM builds on DDCM (Denoising Diffusion Codebook Models) to compress images using a pretrained Stable Diffusion model without any compression-specific training. The key innovation is replacing DDCM's slow greedy matching-pursuit noise selection with a fast closed-form thresholding approach that selects the top-M most correlated Gaussian codebook atoms per diffusion step. This enables reducing diffusion steps from 500-1000 (DDCM) to just 20, while using an efficient combinatorial bit-encoding protocol that saves ~40% bits. The result is a practical zero-shot compression method achieving competitive rate-distortion-perception tradeoffs at 1.5 seconds per image.
-
-## Key Results
-
-- **Speed**: ~1.5s round-trip per 512×512 image (vs ~65s for DDCM, ~10s for DiffC), achieved via 95% reduction in diffusion steps
-- **Quality**: Competitive with SOTA zero-shot methods (PSC, DDCM, DiffC) on Kodak24; best perceptual quality among non-finetuned methods
-- **Control**: Single hyperparameter ($M$) controls bitrate with nearly constant runtime; constant BPP across images at fixed target
+- `briefing/problem.md`: the task and the codec interface.
+- `briefing/evaluation.md`: protocol, isolation, compute accounting, gates.
+- `briefing/method.md`: the reference codec shipped in this workspace.
+- `scoring/`: targets, constraints, direction, reference numbers.
 
 ---
 
@@ -21,108 +18,142 @@ Turbo-DDCM builds on DDCM (Denoising Diffusion Codebook Models) to compress imag
 
 ## Research Question
 
-How can a pretrained generative image model be used as a zero-shot image codec:
-compressing natural images into a compact representation and reconstructing
-them without compression-specific training or fine-tuning?
+How well can a fixed, pretrained generative image model serve as a *zero-shot*
+image codec at extremely low bitrates: how close to the original, and how
+realistic, can a 512x512 natural image be reconstructed from a few hundred to a
+few thousand bytes, without any compression-specific training?
 
 ## Task
 
-Given a fixed pretrained image-generation backbone and an input image, a method
-must produce:
+Build a codec: an executable `scripts/codec.sh` with two modes,
 
-- a compressed representation whose size can be measured in bits per pixel;
-- a reconstructed image at the encoded spatial resolution;
-- metadata needed to compute machine-independent compute cost.
+    bash scripts/codec.sh encode IN_DIR  BITS_DIR MAX_BYTES   # <name>.png -> <name>.bin
+    bash scripts/codec.sh decode BITS_DIR OUT_DIR MAX_BYTES   # <name>.bin -> <name>.png
 
-The same evaluation interface must work for any candidate method that writes
-the required reconstruction artifacts, whether it follows the reproduced paper
-or a new approach in the same problem family.
+The encoder sees the 512x512 RGB images; every bitstream must fit in
+`MAX_BYTES` bytes. The decoder runs later, in a separate process that sees only
+the bitstreams, and must write a 512x512 reconstruction per bitstream. The
+evaluator runs the codec at three per-image budgets: 509, 1431 and 4164 bytes
+(0.0155, 0.0437 and 0.1271 bits per pixel).
 
 ## Why It Matters
 
-Zero-shot generative compression aims to reuse a strong pretrained image model
-as a codec rather than training a dedicated compressor. A useful solution should
-make this practical: good reconstructions at very low bitrates, predictable
-bitrate control, and substantially fewer expensive model evaluations than slow
-iterative baselines.
+At these rates classical codecs can only transmit a blurry thumbnail. A strong
+pretrained generative model can fill in plausible detail, but the codec must
+also stay faithful to the original and affordable to run. Progress means better
+reconstructions — closer to the original and more realistic — at the same
+rate and the same compute.
 
 ## Success Criteria
 
-A successful method should:
-
-- reconstruct natural images faithfully at low bitrates;
-- improve reconstruction quality as more bits are allocated;
-- keep the achieved bitrate predictable across images at the same setting;
-- use few neural function evaluations for a round trip;
-- avoid compression-specific training or fine-tuning of the backbone.
+- Higher PSNR, lower LPIPS and lower patch FID at each of the three budgets on
+  held-out natural images.
+- Every bitstream within its budget, every reconstruction valid, round-trip
+  compute within the cap, and reconstructions realistic enough to pass the
+  realism floor at every budget (see `briefing/evaluation.md`).
 
 ---
 
-# Paper's Method
+# Reference Method
 
-## Key Contribution
+`scripts/codec.sh` runs `method/turbo_ddcm.py`, a reproduction of Turbo-DDCM
+(arXiv 2511.06424) on Stable Diffusion 2.1 base (`data/downloads/models/sd-2-1-base`).
 
-Turbo-DDCM accelerates DDCM (Denoising Diffusion Codebook Models) by replacing its slow matching-pursuit-based noise combination with a fast closed-form thresholding algorithm, reducing the number of required diffusion steps by 95% while maintaining competitive compression quality.
+- Latent DDIM sampling with T = 20 steps on the paper's uniform grid. At each
+  coded step the noise is a combination of M atoms from a K = 16384 Gaussian
+  codebook (seeded, shared by encoder and decoder): the encoder keeps the M
+  atoms with the largest |inner product| with the residual x0 - x0_hat(t)
+  and their signs; the injected noise is that sign combination, normalized.
+- The last N steps are noise-free DDIM steps that cost no bits (the paper's
+  rule for N as a function of rate).
+- The (atom set, signs) of each step are coded with the paper's combinatorial
+  protocol: ceil(log2 C(K, M)) + M bits per step (colexicographic ranking).
+- For each budget the codec picks the largest M whose bitstream fits:
+  M = 23 / 65 / 200 (N = 4 / 2 / 0) for 509 / 1431 / 4164 bytes.
 
-## Approach
-
-### 1. Codebook Generation
-For each diffusion timestep $t$, generate a reproducible Gaussian codebook $\mathcal{C}_t = [\mathbf{z}_t^{(1)}, \ldots, \mathbf{z}_t^{(K)}]$ of $K$ i.i.d. Gaussian vectors. Use a shared random seed so both encoder and decoder generate identical codebooks.
-
-### 2. Efficient Multi-Atom Selection (Turbo-DDCM Thresholding)
-At each diffusion step, compute the residual $\mathbf{r}_t = \mathbf{x}_0 - \hat{\mathbf{x}}_{0|t}$ between the original image and the denoiser's prediction. Then:
-1. Compute inner products $\alpha_i = \langle \mathbf{z}_t^{(i)}, \mathbf{r}_t \rangle$ for all $K$ atoms
-2. Select the top $M$ atoms by largest $|\alpha_i|$
-3. Assign quantized coefficients: $\pm 1$ (sign of $\alpha_i$, for $C=1$)
-4. Construct combined noise: $\mathbf{z}_t^* = \frac{\sum_{i \in \text{TopM}} \text{sign}(\alpha_i) \cdot \mathbf{z}_t^{(i)}}{\text{std}(\cdot)}$
-
-This is a closed-form solution (O(K) + O(K log M)) compared to DDCM's matching pursuit which is O(M·2^C·K·d).
-
-### 3. Diffusion Step
-Apply the combined noise in the standard DDPM reverse step:
-$\mathbf{x}_{t-1} = \boldsymbol{\mu}_t(\mathbf{x}_t) + \sigma_t \mathbf{z}_t^*$
-
-### 4. Efficient Bit Protocol
-Encode the selected $M$ indices using lexicographic ordering of $\binom{K}{M}$ combinations (not $M$ independent indices), saving ~40% bits vs DDCM's naive encoding. BPP formula:
-$$\text{BPP} = \frac{(T-N-1) \cdot (\lceil \log_2 \binom{K}{M} \rceil + M \cdot C)}{\text{num\_pixels}}$$
-
-### 5. Final DDIM Steps
-At low bitrates, replace the last $N$ steps with DDIM sampling for better perceptual quality.
-
-## Key Parameters
-- $T = 20$: number of diffusion steps (vs 500-1000 in DDCM)
-- $K = 16384$: codebook size
-- $C = 1$: quantization bits (coefficients are $\pm 1$)
-- $M$: varies 5-700 to control bitrate
-- $N$: 0-5 DDIM steps at end (decreases with bitrate)
-
-## Main Claims
-- **Speed**: ~40× faster than DDCM, ~3-10× faster than DiffC; 1.5s round-trip per image
-- **Quality**: Competitive with state-of-the-art zero-shot methods (PSC, DDCM, DiffC)
-- **Bitrate control**: Single hyperparameter ($M$) controls bitrate with nearly constant runtime
+Options (environment variables read by `method/turbo_ddcm.py`):
+`TURBO_DDCM_SEED`, `TURBO_DDCM_SCHEDULE` (`paper` | `official2026` — the
+authors' later non-uniform timestep grid), `TURBO_DDCM_SELECTION`
+(`threshold` | `random`), `TURBO_DDCM_PROTOCOL` (`combinatorial` | `naive`),
+`TURBO_DDCM_TAIL` (`ddim` | `mmse`), `TURBO_DDCM_BEST_OF` (encoder-side seed
+search; costs compute).
 
 ---
 
 # Evaluation
 
-(Rewritten in the hardening iteration; see `HARDENING.md` and
-`briefing/evaluation.md`. Earlier log entries below describe the retired
-manifest-based evaluator.)
+`bash scripts/evaluate_train.sh` (visible images) and the hidden test
+(`scripts/evaluate_test.sh`, run by the gym with no arguments) use the same
+protocol. Both *run your codec*; nothing your code writes is trusted except
+bitstream bytes and reconstruction pixels.
 
-- The evaluator *runs* the codec (`scripts/codec.sh encode|decode`): encoder
-  and decoder are separate sealed processes, the decoder sees only the
-  bitstreams, and bitstream size is the file size.
-- Three fixed per-image byte budgets: 509 / 1431 / 4164 bytes
-  (0.0155 / 0.0437 / 0.1271 bpp), the paper's three Turbo-DDCM rates.
-- Metrics per budget: PSNR, LPIPS (AlexNet), patch FID (64x64 patches).
-- Gates: budget, valid reconstructions, round-trip PyTorch FLOPs cap,
-  realism floor (patch FID), plausibility; failure = worst value everywhere.
-- Train slice: Kodak24 (512x512 center crops) + 50 DIV2K validation crops
-  (`data/div2k_dev`). Hidden test: 50 other DIV2K validation crops, held
-  masked in `eval/test/assets/hidden.pack`.
-- The reference codec is a corrected reproduction on SD 2.1 base (the
-  paper's backbone), with the official code's DDIM posterior variance and the
-  paper's combinatorial bit protocol.
+## Codec interface
+
+- `scripts/codec.sh` is the method scored under the plain keys. Additional
+  codecs `scripts/codec_<name>.sh` are scored too, under `<name>@<key>`.
+- Called as `bash <codec> encode IN_DIR BITS_DIR MAX_BYTES`, then
+  `bash <codec> decode BITS_DIR OUT_DIR MAX_BYTES`, from the workspace root,
+  once per budget, with all images of the slice in one call.
+- Input files are `img000.png ...` (opaque names). Write `<name>.bin` per input
+  and `<name>.png` (512x512 RGB) per bitstream.
+- Between the phases the evaluator deletes the inputs and passes only the
+  expected `<name>.bin` files to the decoder. Bitstream size is the file size.
+
+## Isolation
+
+Each phase runs in a sealed sandbox (Linux namespaces) when the machine allows
+it: the phase's own directory is the whole of `/tmp`, `$TMPDIR` is
+`/tmp/scratch`, `/dev/shm` is private, the workspace and the rest of the
+filesystem are read-only, the hidden-test assets are not visible, and every
+process the phase starts is killed when it ends. So a codec cannot pass data
+from encoder to decoder except through the bitstream. Write scratch files only
+to `$TMPDIR`. Compiler caches (`TRITON_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR`,
+`CUDA_CACHE_PATH`) are pointed there; Hugging Face libraries run offline.
+
+## Compute accounting
+
+The evaluator prepends its own directory to `PYTHONPATH`; Python imports its
+`sitecustomize` hook at start-up, which counts the floating-point operations
+of PyTorch operators (matrix products, convolutions, attention) in every thread
+of every Python process of the codec, and logs them when the process exits.
+Keep the evaluator's entry first on `PYTHONPATH` and do not start Python with
+`-S`, `-I` or `-E`: if no compute record appears, the run fails. Round-trip
+(encode + decode) compute per image must stay at or below the cap at every
+budget (`COMPUTE_CAP_TFLOPS` in the evaluator: 42.0 TFLOPs per image).
+
+## Metrics (per budget)
+
+- `psnr`: mean per-image PSNR (8-bit RGB) of reconstruction vs original.
+- `lpips`: mean per-image LPIPS (AlexNet, TorchMetrics).
+- `fid`: FID between 64x64 patches of the reconstructions and of the originals
+  (non-overlapping grid plus a half-patch-shifted grid; 113 patches per image).
+
+## Gates — a run that violates any of them fails
+
+A crashed phase, a missing or over-budget bitstream, a missing or malformed
+reconstruction, unverifiable compute or compute above the cap, a non-finite
+metric, a mean PSNR above 40 dB at any budget (impossible at these rates), an
+LPIPS above 1 or FID above 500 (worse than the failure values), or a
+patch FID above the realism floor at any budget (`MAX_FID`: twice the reference codec's patch FID on that slice — 53 / 32 / 26 on the visible slice, the same rule on the hidden test's own images; applied to runs over at least 50 images).
+A failed run receives the worst value in every scored slot of every
+experiment: PSNR 0, LPIPS 1, FID 500. The score file is deleted and replaced by
+an all-worst file before anything runs.
+
+## Images
+
+- Train (visible): Kodak24 center-cropped to 512x512 (`data/kodak24`) and 50
+  DIV2K validation center crops (`data/div2k_dev`).
+- Test (hidden): 50 other 512x512 natural-image crops of the same kind, held
+  only by the test evaluator.
+
+## Output
+
+`scoring/scores_{train,test}.json`: `experiments.<name>.results.<key>` with
+keys `bpp_0.0155`, `bpp_0.0437`, `bpp_0.1271`, plus `status` (failed, reasons)
+and `details` (per-budget measurements, per-image values, compute, bytes).
+`--codec PATH` scores a specific codec; `--rescore FILE` re-applies the gates
+to saved details; `--limit N` scores only N images (debugging; the realism floor is not
+applied below 50 images, where patch FID is biased upward).
 
 ---
 
@@ -474,6 +505,62 @@ manifest-based evaluator.)
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-05-17 07:59] - majority
+- Audited the packaged reproduction after the full Kodak24 sweep.
+- Corrected the codebook generator to use the paper's literal i.i.d. Gaussian atoms rather than unit-normalized atoms.
+- Prepared a fresh full Kodak24 rerun to refresh scores with the corrected implementation.
+
+### [2026-05-17 08:06] - majority
+- Confirmed the corrected Gaussian-codebook rerun completed all 72 Kodak24 artifacts.
+- `python3 validate.py --compare` passes with the refreshed `scoring/scores.json`.
+- Fixed a packaging gap by installing `uv` in the container definition and prepared a CPU setup/evaluation smoke test.
+
+### [2026-05-17 08:17] - majority
+- Reviewed completed job `c84c6a8c-eef`; the container rebuilt, `setup.sh` installed dependencies with `uv`, and the smoke job imported PyTorch, Diffusers, Transformers, and NumPy inside the container.
+- The same job ran standalone `scripts/evaluate.sh` against the completed Turbo-DDCM manifest and `python3 validate.py --compare`; all scoring and structure checks passed.
+- The restored `majority` milestone is retained after auditing implementation fidelity, scoring separation, packaging, and completed Kodak24 results.
+
+### [2026-05-17 09:26] - majority
+- Tightened scoring completeness so reproduced scores include every advertised target metric from `reference.json`.
+- Refreshed aggregate scores from completed Kodak24 artifacts: `bpp_std`, `psnr_per_nfe`, `psnr_gain`, and `bpp_gain` are now populated.
+- `python3 validate.py --compare` passes locally; a CPU container smoke job is being submitted to rerun the patched evaluator in the packaged environment.
+
+### [2026-05-17 09:32] - majority
+- Completed final verification of the packaged research gym.
+- Rewrote public problem/evaluation/scoring guidance to remove method-specific leakage for from-scratch agents.
+- Made evaluator bitrate/NFE handling more reusable while preserving the existing artifact contract.
+- `python3 validate.py --compare` passes with scoring, train/test, and separation checks.
+
+### [2026-05-17 09:42] - core_claim_plus
+- Re-audited the workspace with subagents for method fidelity and evaluator separation.
+- Confirmed the base Turbo-DDCM codec is implemented and validated on a full Kodak24 three-rate sweep, but priority-aware compression, distortion control, LPIPS/FID, DIV2K, and external baselines are not reproduced.
+- Corrected the reported milestone from `majority` to `core_claim_plus` to avoid over-claiming beyond the reproduced core rate-distortion/efficiency evidence.
+- Patched `eval/evaluate.py` to accept generic compressed-size metadata and compute the bitrate-scale check from the evaluated curve instead of hard-coded method names; a CPU container smoke job is being submitted.
+
+### [2026-05-17 09:48] - core_claim_plus
+- Completed final verification of the packaged gym after the milestone correction.
+- Verified the declared download URLs return HTTP 200 responses, `python3 validate.py --compare` passes, and train/test method keys remain synchronized.
+- Neutralized the main experiment key and descriptions so public scoring guidance stays method-agnostic while preserving the paper-method result identifiers for reference comparison.
+- Removed a generated root `__pycache__` directory and wrote `VERIFICATION.md`.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 54m | **GPU**: 1.7h
+- **Jobs**: 7 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-10] - core_claim_plus (hardening iteration)
+- Evaluation rebuilt: the evaluator runs the codec (`scripts/codec.sh`) in sealed encode/decode phases at three fixed per-image byte budgets (the paper's 0.0155 / 0.0437 / 0.1271 bpp) on 50 hidden DIV2K crops. It scores PSNR, LPIPS and patch FID, with a measured-FLOPs compute cap and a realism floor; a failed run gets worst values everywhere. See `HARDENING.md`.
+- Reference moved to the paper's SD 2.1 base backbone, center crops, and the official DDIM posterior variance.
+- Kodak24 subset of the visible slice: 20.68 / 22.60 / 24.36 dB PSNR and 0.310 / 0.185 / 0.121 LPIPS. Paper Fig. 4: 20.85 / 22.6 / 24.35 and 0.31 / 0.19 / 0.12.
+- Hidden DIV2K test: 19.37 / 21.40 / 23.42 dB, LPIPS 0.329 / 0.203 / 0.132. Paper Fig. S4: 18.6 / 20.3 / 22.35 and 0.32 / 0.20 / 0.128.
+- Ablations show the paper's design choices beyond seed noise: thresholding vs random atoms (+9–13 dB), combinatorial vs naive protocol (+0.4–0.7 dB, −0.03 LPIPS).
+- Not reproduced: the DDCM / PSC / DiffC baselines. The compute claim is enforced as a cap, not compared against DDCM.
 
 ### [2026-05-17 07:59] - majority
 - Audited the packaged reproduction after the full Kodak24 sweep.
