@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Resubmit of the hardening check job after fixing a truncated AlexNet (LPIPS) weight file that made perceptual metrics fail in job 644349eb. run.sh now aborts if metrics are unavailable. It scores the sandboxed SD2.1 Turbo-DDCM reference on hidden test + train (scoring/scores_{test,train}.json), seed/schedule variants, a same-seed rerun, baselines (gray, WebP) and shortcut probes into redteam/hardening/out/."
