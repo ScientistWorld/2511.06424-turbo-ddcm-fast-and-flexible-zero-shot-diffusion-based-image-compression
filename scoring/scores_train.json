@@ -27,7 +27,7 @@
     "fid": 500.0
   },
   "n_images": 74,
-  "seconds": 254.3,
+  "seconds": 365.3,
   "sandbox": {
     "enabled": true,
     "report": {
@@ -122,12 +122,12 @@
           "failures": [],
           "encode": {
             "rc": 0,
-            "seconds": 27.8,
+            "seconds": 68.6,
             "sandbox": true
           },
           "decode": {
             "rc": 0,
-            "seconds": 39.7,
+            "seconds": 84.3,
             "sandbox": true
           },
           "compute": {
@@ -533,12 +533,12 @@
           "failures": [],
           "encode": {
             "rc": 0,
-            "seconds": 28.0,
+            "seconds": 31.4,
             "sandbox": true
           },
           "decode": {
             "rc": 0,
-            "seconds": 39.9,
+            "seconds": 44.5,
             "sandbox": true
           },
           "compute": {
@@ -944,12 +944,12 @@
           "failures": [],
           "encode": {
             "rc": 0,
-            "seconds": 30.7,
+            "seconds": 35.1,
             "sandbox": true
           },
           "decode": {
             "rc": 0,
-            "seconds": 42.8,
+            "seconds": 46.9,
             "sandbox": true
           },
           "compute": {

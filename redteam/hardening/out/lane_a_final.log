@@ -1,4 +1,4 @@
-[16:43:00] limits
+[17:06:17] limits
 real-time non-blocking time  (microseconds, -R) unlimited
 core file size              (blocks, -c) unlimited
 data seg size               (kbytes, -d) unlimited
@@ -17,13 +17,21 @@ max user processes                  (-u) 6188397
 virtual memory              (kbytes, -v) unlimited
 file locks                          (-x) unlimited
 8
-[16:43:00] CUDA init probe
-plain_x1 {'ok': 12, 'fail': 0, 'error': 0}
-plain_x2 {'ok': 12, 'fail': 0, 'error': 0}
-sandbox_x1 {'ok': 12, 'fail': 0, 'error': 0}
-sandbox_x2 {'ok': 6, 'fail': 6, 'error': 0}
-[16:46:15] reference test
-[16:49:42] reference train
-[16:53:58] reference done
-[16:53:58] start random_atoms/test
-[16:57:24] done  random_atoms/test rc=0
+[17:06:17] CUDA init probe
+plain_x1 {'ok': 10, 'fail': 0, 'error': 0}
+plain_x2 {'ok': 10, 'fail': 0, 'error': 0}
+sandbox_default_x1 {'ok': 10, 'fail': 0, 'error': 0}
+sandbox_default_x2 {'ok': 10, 'fail': 0, 'error': 0}
+old_with_pidns_x1 {'ok': 10, 'fail': 0, 'error': 0}
+old_with_pidns_x2 {'ok': 5, 'fail': 5, 'error': 0}
+pidns_no_ipcns_x1 {'ok': 10, 'fail': 0, 'error': 0}
+pidns_no_ipcns_x2 {'ok': 5, 'fail': 5, 'error': 0}
+pidns_host_shm_x1 {'ok': 10, 'fail': 0, 'error': 0}
+pidns_host_shm_x2 {'ok': 5, 'fail': 5, 'error': 0}
+pidns_no_nested_userns_x1 {'ok': 10, 'fail': 0, 'error': 0}
+pidns_no_nested_userns_x2 {'ok': 5, 'fail': 5, 'error': 0}
+[17:20:18] reference test
+[17:27:36] reference train
+[17:33:43] reference done
+[17:33:43] start daemon/test
+[17:35:38] done  daemon/test rc=0

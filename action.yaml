@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final single-lane job: node limits + CUDA-init probe (12 fresh processes each: plain/sandboxed x serial/paired) to diagnose transient CUDA error 304 seen in job 0b220a40; smoke test; reference end to end on hidden test + train (scoring/scores_{test,train}.json); random_atoms probe. naive_protocol/mmse_tail/best_of_2 completed in 0b220a40."
+notes: "Final check of the revised sandbox (no PID namespace; leftover processes killed via child subreaper): CUDA-init probe over sandbox variants (plain / new default / old with pid ns / pid ns without ipc ns / pid ns with host shm / pid ns without nested userns; serial and paired), smoke, reference end to end on hidden test + train (scoring/scores_{test,train}.json), and the new daemon shortcut probe."
