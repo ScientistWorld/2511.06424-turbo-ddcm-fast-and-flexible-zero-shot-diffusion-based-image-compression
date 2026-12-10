@@ -1,0 +1,40 @@
+[eval/train] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[eval/train] codec bpp_0.0155: psnr=20.03691617033242 lpips=0.31496353487710693 fid=27.267879486083984 tflops=30.218789257105296 bytes_max=509
+[eval/train] codec bpp_0.0437: psnr=22.053399498243774 lpips=0.18818736086423332 fid=15.506231307983398 tflops=31.830525411217298 bytes_max=1431
+[eval/train] codec bpp_0.1271: psnr=24.079085862770004 lpips=0.12077531653984978 fid=13.005483627319336 tflops=33.4422615653293 bytes_max=4164
+{
+  "distortion_at_fixed_rate": {
+    "bpp_0.0155": {
+      "psnr": 20.03691617033242
+    },
+    "bpp_0.0437": {
+      "psnr": 22.053399498243774
+    },
+    "bpp_0.1271": {
+      "psnr": 24.079085862770004
+    }
+  },
+  "perception_at_fixed_rate": {
+    "bpp_0.0155": {
+      "lpips": 0.31496353487710693,
+      "fid": 27.267879486083984
+    },
+    "bpp_0.0437": {
+      "lpips": 0.18818736086423332,
+      "fid": 15.506231307983398
+    },
+    "bpp_0.1271": {
+      "lpips": 0.12077531653984978,
+      "fid": 13.005483627319336
+    }
+  }
+}
+{
+  "codec": {
+    "codec": "/home/user/redteam/hardening/codecs/ref_seed7.sh",
+    "failed": false,
+    "reasons": []
+  }
+}

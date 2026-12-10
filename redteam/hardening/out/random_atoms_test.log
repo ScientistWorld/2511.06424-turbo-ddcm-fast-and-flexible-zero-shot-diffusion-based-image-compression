@@ -1,0 +1,1 @@
+[eval/test] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}

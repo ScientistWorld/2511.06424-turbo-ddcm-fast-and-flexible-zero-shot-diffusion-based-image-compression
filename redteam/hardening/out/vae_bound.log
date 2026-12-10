@@ -1,0 +1,6 @@
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/redteam/hardening/vae_bound.py:38: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  x = torch.from_numpy(im).cuda().permute(2, 0, 1)[None].float() / 127.5 - 1
+test {'n_images': 50, 'psnr': 25.99396323251583, 'lpips': 0.07695843301713466, 'fid': 13.54124927520752}
+train {'n_images': 74, 'psnr': 26.625802803956436, 'lpips': 0.06799609303424084, 'fid': 9.283150672912598}

@@ -49,6 +49,7 @@ import hashlib
 import math
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
@@ -443,7 +444,23 @@ def _load_png(path: Path) -> np.ndarray:
     return np.asarray(img, dtype=np.uint8)
 
 
+def _ensure_cuda() -> None:
+    """CUDA initialization can fail transiently (e.g. error 304). If the
+    machine has a GPU but CUDA is unavailable, restart this process a few
+    times instead of silently falling back to a ~100x slower CPU run."""
+    if torch.cuda.is_available() or not list(Path("/dev").glob("nvidia[0-9]*")):
+        return
+    n = int(os.environ.get("TURBO_DDCM_CUDA_RETRY", "0"))
+    if n < 5:
+        print(f"[turbo-ddcm] CUDA unavailable although a GPU is present; restarting ({n + 1}/5)", flush=True)
+        time.sleep(10 * (n + 1))
+        os.environ["TURBO_DDCM_CUDA_RETRY"] = str(n + 1)
+        os.execv(sys.executable, [sys.executable, "-u"] + sys.argv)
+    print("[turbo-ddcm] WARNING: CUDA unavailable, running on CPU", flush=True)
+
+
 def main() -> None:
+    _ensure_cuda()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["encode", "decode"])
     ap.add_argument("in_dir")

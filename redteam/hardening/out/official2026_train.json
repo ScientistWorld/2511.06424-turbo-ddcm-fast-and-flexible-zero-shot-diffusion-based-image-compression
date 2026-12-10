@@ -1,0 +1,1357 @@
+{
+  "slice": "train",
+  "operating_points": {
+    "bpp_0.0155": {
+      "max_bytes": 509,
+      "bpp": 0.015533447265625
+    },
+    "bpp_0.0437": {
+      "max_bytes": 1431,
+      "bpp": 0.043670654296875
+    },
+    "bpp_0.1271": {
+      "max_bytes": 4164,
+      "bpp": 0.1270751953125
+    }
+  },
+  "compute_cap_tflops_per_image": 42.0,
+  "max_fid": {
+    "bpp_0.0155": 53.0,
+    "bpp_0.0437": 32.0,
+    "bpp_0.1271": 26.0
+  },
+  "max_plausible_mean_psnr": 40.0,
+  "worst_values": {
+    "psnr": 0.0,
+    "lpips": 1.0,
+    "fid": 500.0
+  },
+  "n_images": 74,
+  "seconds": 292.1,
+  "sandbox": {
+    "enabled": true,
+    "report": {
+      "sealed": [
+        "/",
+        "/etc/hosts",
+        "/etc/localtime",
+        "/home/user",
+        "/etc/resolv.conf",
+        "/etc/passwd",
+        "/etc/group",
+        "/home/user",
+        "/home/user/shared/hf_cache"
+      ],
+      "unsealed": [],
+      "errors": [],
+      "problems": []
+    }
+  },
+  "experiments": {
+    "distortion_at_fixed_rate": {
+      "description": "Mean PSNR of decoder reconstructions on visible 512x512 natural images at three fixed per-image byte budgets, under a fixed round-trip compute cap",
+      "weight": 0.5,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean per-image PSNR (dB, 8-bit RGB) of the decoded image against the original."
+        }
+      },
+      "slice": "train",
+      "results": {
+        "bpp_0.0155": {
+          "psnr": 0.0
+        },
+        "bpp_0.0437": {
+          "psnr": 0.0
+        },
+        "bpp_0.1271": {
+          "psnr": 0.0
+        }
+      }
+    },
+    "perception_at_fixed_rate": {
+      "description": "Perceptual distance and realism of decoder reconstructions on the same images and budgets",
+      "weight": 0.5,
+      "primary_metric": "lpips",
+      "metrics": {
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean per-image LPIPS (AlexNet) between reconstruction and original."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "FID between 64x64 patches of reconstructions and originals (non-overlapping grid plus half-shifted grid)."
+        }
+      },
+      "slice": "train",
+      "results": {
+        "bpp_0.0155": {
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "bpp_0.0437": {
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "bpp_0.1271": {
+          "lpips": 1.0,
+          "fid": 500.0
+        }
+      }
+    }
+  },
+  "status": {
+    "codec": {
+      "codec": "/home/user/redteam/hardening/codecs/official2026.sh",
+      "failed": true,
+      "reasons": [
+        "bpp_0.0155: patch FID 89.4 above the realism floor of 53.0"
+      ]
+    }
+  },
+  "details": {
+    "": {
+      "codec": "/home/user/redteam/hardening/codecs/official2026.sh",
+      "operating_points": {
+        "bpp_0.0155": {
+          "max_bytes": 509,
+          "n_images": 74,
+          "failures": [],
+          "encode": {
+            "rc": 0,
+            "seconds": 31.2,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 0,
+            "seconds": 50.2,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 917884697702400,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 1318305707323392,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 30.218789257105296,
+          "bytes_max": 509,
+          "bytes_mean": 509.0,
+          "bpp_mean": 0.015533447265625,
+          "missing_bitstreams": 0,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 0,
+          "per_image": {
+            "img017": {
+              "psnr": 19.5495,
+              "lpips": 0.45302,
+              "bytes": 509
+            },
+            "img003": {
+              "psnr": 23.4128,
+              "lpips": 0.51739,
+              "bytes": 509
+            },
+            "img014": {
+              "psnr": 23.6247,
+              "lpips": 0.34795,
+              "bytes": 509
+            },
+            "img062": {
+              "psnr": 22.4676,
+              "lpips": 0.45817,
+              "bytes": 509
+            },
+            "img011": {
+              "psnr": 15.4894,
+              "lpips": 0.7799,
+              "bytes": 509
+            },
+            "img072": {
+              "psnr": 21.1586,
+              "lpips": 0.38036,
+              "bytes": 509
+            },
+            "img041": {
+              "psnr": 19.9218,
+              "lpips": 0.51887,
+              "bytes": 509
+            },
+            "img061": {
+              "psnr": 14.1242,
+              "lpips": 0.74858,
+              "bytes": 509
+            },
+            "img053": {
+              "psnr": 20.8588,
+              "lpips": 0.35811,
+              "bytes": 509
+            },
+            "img038": {
+              "psnr": 21.9019,
+              "lpips": 0.47464,
+              "bytes": 509
+            },
+            "img050": {
+              "psnr": 19.2919,
+              "lpips": 0.55189,
+              "bytes": 509
+            },
+            "img033": {
+              "psnr": 23.0026,
+              "lpips": 0.36888,
+              "bytes": 509
+            },
+            "img071": {
+              "psnr": 16.9976,
+              "lpips": 0.63703,
+              "bytes": 509
+            },
+            "img007": {
+              "psnr": 17.6137,
+              "lpips": 0.66574,
+              "bytes": 509
+            },
+            "img001": {
+              "psnr": 21.363,
+              "lpips": 0.51601,
+              "bytes": 509
+            },
+            "img042": {
+              "psnr": 23.7378,
+              "lpips": 0.36344,
+              "bytes": 509
+            },
+            "img026": {
+              "psnr": 20.2204,
+              "lpips": 0.59466,
+              "bytes": 509
+            },
+            "img002": {
+              "psnr": 19.2856,
+              "lpips": 0.71682,
+              "bytes": 509
+            },
+            "img005": {
+              "psnr": 18.6813,
+              "lpips": 0.49356,
+              "bytes": 509
+            },
+            "img036": {
+              "psnr": 20.1744,
+              "lpips": 0.34087,
+              "bytes": 509
+            },
+            "img046": {
+              "psnr": 19.7786,
+              "lpips": 0.41913,
+              "bytes": 509
+            },
+            "img058": {
+              "psnr": 20.9421,
+              "lpips": 0.53651,
+              "bytes": 509
+            },
+            "img019": {
+              "psnr": 20.9093,
+              "lpips": 0.29067,
+              "bytes": 509
+            },
+            "img064": {
+              "psnr": 18.748,
+              "lpips": 0.66841,
+              "bytes": 509
+            },
+            "img067": {
+              "psnr": 21.8962,
+              "lpips": 0.50872,
+              "bytes": 509
+            },
+            "img016": {
+              "psnr": 21.8194,
+              "lpips": 0.28963,
+              "bytes": 509
+            },
+            "img029": {
+              "psnr": 19.4052,
+              "lpips": 0.42995,
+              "bytes": 509
+            },
+            "img013": {
+              "psnr": 17.9932,
+              "lpips": 0.63509,
+              "bytes": 509
+            },
+            "img015": {
+              "psnr": 21.2267,
+              "lpips": 0.63902,
+              "bytes": 509
+            },
+            "img004": {
+              "psnr": 20.4698,
+              "lpips": 0.32005,
+              "bytes": 509
+            },
+            "img054": {
+              "psnr": 17.297,
+              "lpips": 0.48025,
+              "bytes": 509
+            },
+            "img031": {
+              "psnr": 16.1952,
+              "lpips": 0.58553,
+              "bytes": 509
+            },
+            "img065": {
+              "psnr": 20.6773,
+              "lpips": 0.62845,
+              "bytes": 509
+            },
+            "img051": {
+              "psnr": 17.1456,
+              "lpips": 0.79536,
+              "bytes": 509
+            },
+            "img024": {
+              "psnr": 20.7072,
+              "lpips": 0.67721,
+              "bytes": 509
+            },
+            "img047": {
+              "psnr": 20.4029,
+              "lpips": 0.62829,
+              "bytes": 509
+            },
+            "img066": {
+              "psnr": 16.6199,
+              "lpips": 0.65106,
+              "bytes": 509
+            },
+            "img018": {
+              "psnr": 19.5671,
+              "lpips": 0.34746,
+              "bytes": 509
+            },
+            "img073": {
+              "psnr": 21.1796,
+              "lpips": 0.46371,
+              "bytes": 509
+            },
+            "img045": {
+              "psnr": 21.4405,
+              "lpips": 0.68463,
+              "bytes": 509
+            },
+            "img063": {
+              "psnr": 17.2252,
+              "lpips": 0.67481,
+              "bytes": 509
+            },
+            "img023": {
+              "psnr": 15.9486,
+              "lpips": 0.62689,
+              "bytes": 509
+            },
+            "img069": {
+              "psnr": 18.4606,
+              "lpips": 0.68222,
+              "bytes": 509
+            },
+            "img068": {
+              "psnr": 17.6263,
+              "lpips": 0.62173,
+              "bytes": 509
+            },
+            "img056": {
+              "psnr": 18.3779,
+              "lpips": 0.43428,
+              "bytes": 509
+            },
+            "img032": {
+              "psnr": 19.0887,
+              "lpips": 0.61833,
+              "bytes": 509
+            },
+            "img049": {
+              "psnr": 15.9357,
+              "lpips": 0.68191,
+              "bytes": 509
+            },
+            "img027": {
+              "psnr": 15.3187,
+              "lpips": 0.53745,
+              "bytes": 509
+            },
+            "img020": {
+              "psnr": 13.8801,
+              "lpips": 0.73717,
+              "bytes": 509
+            },
+            "img000": {
+              "psnr": 15.7206,
+              "lpips": 0.5558,
+              "bytes": 509
+            },
+            "img044": {
+              "psnr": 22.3791,
+              "lpips": 0.4239,
+              "bytes": 509
+            },
+            "img043": {
+              "psnr": 13.1016,
+              "lpips": 0.32836,
+              "bytes": 509
+            },
+            "img070": {
+              "psnr": 18.3972,
+              "lpips": 0.443,
+              "bytes": 509
+            },
+            "img039": {
+              "psnr": 16.2091,
+              "lpips": 0.62722,
+              "bytes": 509
+            },
+            "img040": {
+              "psnr": 18.6822,
+              "lpips": 0.63744,
+              "bytes": 509
+            },
+            "img021": {
+              "psnr": 18.7248,
+              "lpips": 0.48682,
+              "bytes": 509
+            },
+            "img057": {
+              "psnr": 22.5909,
+              "lpips": 0.31328,
+              "bytes": 509
+            },
+            "img055": {
+              "psnr": 21.5359,
+              "lpips": 0.52549,
+              "bytes": 509
+            },
+            "img052": {
+              "psnr": 17.4265,
+              "lpips": 0.70803,
+              "bytes": 509
+            },
+            "img030": {
+              "psnr": 16.951,
+              "lpips": 0.54599,
+              "bytes": 509
+            },
+            "img008": {
+              "psnr": 16.1926,
+              "lpips": 0.77298,
+              "bytes": 509
+            },
+            "img012": {
+              "psnr": 25.294,
+              "lpips": 0.36571,
+              "bytes": 509
+            },
+            "img060": {
+              "psnr": 23.7273,
+              "lpips": 0.43852,
+              "bytes": 509
+            },
+            "img010": {
+              "psnr": 18.3591,
+              "lpips": 0.76104,
+              "bytes": 509
+            },
+            "img006": {
+              "psnr": 17.4903,
+              "lpips": 0.77494,
+              "bytes": 509
+            },
+            "img037": {
+              "psnr": 21.4267,
+              "lpips": 0.50484,
+              "bytes": 509
+            },
+            "img035": {
+              "psnr": 20.6157,
+              "lpips": 0.31151,
+              "bytes": 509
+            },
+            "img028": {
+              "psnr": 25.032,
+              "lpips": 0.17097,
+              "bytes": 509
+            },
+            "img048": {
+              "psnr": 21.5053,
+              "lpips": 0.14608,
+              "bytes": 509
+            },
+            "img059": {
+              "psnr": 13.5583,
+              "lpips": 0.66073,
+              "bytes": 509
+            },
+            "img022": {
+              "psnr": 15.2705,
+              "lpips": 0.72636,
+              "bytes": 509
+            },
+            "img034": {
+              "psnr": 15.7423,
+              "lpips": 0.58696,
+              "bytes": 509
+            },
+            "img009": {
+              "psnr": 13.6341,
+              "lpips": 0.79873,
+              "bytes": 509
+            },
+            "img025": {
+              "psnr": 19.1151,
+              "lpips": 0.43446,
+              "bytes": 509
+            }
+          },
+          "psnr": 19.160035125047962,
+          "lpips": 0.5355266497747319,
+          "fid": 89.40894317626953
+        },
+        "bpp_0.0437": {
+          "max_bytes": 1431,
+          "n_images": 74,
+          "failures": [],
+          "encode": {
+            "rc": 0,
+            "seconds": 31.6,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 0,
+            "seconds": 46.4,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 1037073716211712,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 1318385164218368,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 31.830525411217298,
+          "bytes_max": 1431,
+          "bytes_mean": 1431.0,
+          "bpp_mean": 0.043670654296875,
+          "missing_bitstreams": 0,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 0,
+          "per_image": {
+            "img017": {
+              "psnr": 21.6392,
+              "lpips": 0.24546,
+              "bytes": 1431
+            },
+            "img003": {
+              "psnr": 26.1208,
+              "lpips": 0.23161,
+              "bytes": 1431
+            },
+            "img014": {
+              "psnr": 28.4575,
+              "lpips": 0.10346,
+              "bytes": 1431
+            },
+            "img062": {
+              "psnr": 26.5715,
+              "lpips": 0.19923,
+              "bytes": 1431
+            },
+            "img011": {
+              "psnr": 17.3487,
+              "lpips": 0.39263,
+              "bytes": 1431
+            },
+            "img072": {
+              "psnr": 22.4676,
+              "lpips": 0.22655,
+              "bytes": 1431
+            },
+            "img041": {
+              "psnr": 24.8497,
+              "lpips": 0.15463,
+              "bytes": 1431
+            },
+            "img061": {
+              "psnr": 17.5819,
+              "lpips": 0.25573,
+              "bytes": 1431
+            },
+            "img053": {
+              "psnr": 25.574,
+              "lpips": 0.11088,
+              "bytes": 1431
+            },
+            "img038": {
+              "psnr": 25.3985,
+              "lpips": 0.17813,
+              "bytes": 1431
+            },
+            "img050": {
+              "psnr": 21.7163,
+              "lpips": 0.26827,
+              "bytes": 1431
+            },
+            "img033": {
+              "psnr": 26.0176,
+              "lpips": 0.18091,
+              "bytes": 1431
+            },
+            "img071": {
+              "psnr": 18.1311,
+              "lpips": 0.44025,
+              "bytes": 1431
+            },
+            "img007": {
+              "psnr": 19.8873,
+              "lpips": 0.43914,
+              "bytes": 1431
+            },
+            "img001": {
+              "psnr": 25.1253,
+              "lpips": 0.22646,
+              "bytes": 1431
+            },
+            "img042": {
+              "psnr": 25.6602,
+              "lpips": 0.18367,
+              "bytes": 1431
+            },
+            "img026": {
+              "psnr": 23.0313,
+              "lpips": 0.32775,
+              "bytes": 1431
+            },
+            "img002": {
+              "psnr": 20.8687,
+              "lpips": 0.38734,
+              "bytes": 1431
+            },
+            "img005": {
+              "psnr": 23.2223,
+              "lpips": 0.16735,
+              "bytes": 1431
+            },
+            "img036": {
+              "psnr": 25.4421,
+              "lpips": 0.09569,
+              "bytes": 1431
+            },
+            "img046": {
+              "psnr": 21.9985,
+              "lpips": 0.21454,
+              "bytes": 1431
+            },
+            "img058": {
+              "psnr": 23.6488,
+              "lpips": 0.28779,
+              "bytes": 1431
+            },
+            "img019": {
+              "psnr": 25.2959,
+              "lpips": 0.11586,
+              "bytes": 1431
+            },
+            "img064": {
+              "psnr": 21.0954,
+              "lpips": 0.34666,
+              "bytes": 1431
+            },
+            "img067": {
+              "psnr": 25.6235,
+              "lpips": 0.29935,
+              "bytes": 1431
+            },
+            "img016": {
+              "psnr": 26.2168,
+              "lpips": 0.14133,
+              "bytes": 1431
+            },
+            "img029": {
+              "psnr": 26.537,
+              "lpips": 0.1128,
+              "bytes": 1431
+            },
+            "img013": {
+              "psnr": 21.9719,
+              "lpips": 0.22358,
+              "bytes": 1431
+            },
+            "img015": {
+              "psnr": 23.0478,
+              "lpips": 0.33008,
+              "bytes": 1431
+            },
+            "img004": {
+              "psnr": 23.0269,
+              "lpips": 0.12951,
+              "bytes": 1431
+            },
+            "img054": {
+              "psnr": 19.033,
+              "lpips": 0.24805,
+              "bytes": 1431
+            },
+            "img031": {
+              "psnr": 18.1767,
+              "lpips": 0.34125,
+              "bytes": 1431
+            },
+            "img065": {
+              "psnr": 23.7568,
+              "lpips": 0.37688,
+              "bytes": 1431
+            },
+            "img051": {
+              "psnr": 18.3841,
+              "lpips": 0.33001,
+              "bytes": 1431
+            },
+            "img024": {
+              "psnr": 22.3588,
+              "lpips": 0.4598,
+              "bytes": 1431
+            },
+            "img047": {
+              "psnr": 25.517,
+              "lpips": 0.23548,
+              "bytes": 1431
+            },
+            "img066": {
+              "psnr": 19.9932,
+              "lpips": 0.28482,
+              "bytes": 1431
+            },
+            "img018": {
+              "psnr": 22.9192,
+              "lpips": 0.11227,
+              "bytes": 1431
+            },
+            "img073": {
+              "psnr": 24.1482,
+              "lpips": 0.24393,
+              "bytes": 1431
+            },
+            "img045": {
+              "psnr": 24.0152,
+              "lpips": 0.3393,
+              "bytes": 1431
+            },
+            "img063": {
+              "psnr": 19.4577,
+              "lpips": 0.43463,
+              "bytes": 1431
+            },
+            "img023": {
+              "psnr": 18.7883,
+              "lpips": 0.37149,
+              "bytes": 1431
+            },
+            "img069": {
+              "psnr": 20.8172,
+              "lpips": 0.42035,
+              "bytes": 1431
+            },
+            "img068": {
+              "psnr": 21.1117,
+              "lpips": 0.30181,
+              "bytes": 1431
+            },
+            "img056": {
+              "psnr": 26.2794,
+              "lpips": 0.08575,
+              "bytes": 1431
+            },
+            "img032": {
+              "psnr": 21.4767,
+              "lpips": 0.37538,
+              "bytes": 1431
+            },
+            "img049": {
+              "psnr": 18.0042,
+              "lpips": 0.39202,
+              "bytes": 1431
+            },
+            "img027": {
+              "psnr": 18.532,
+              "lpips": 0.2473,
+              "bytes": 1431
+            },
+            "img020": {
+              "psnr": 16.8918,
+              "lpips": 0.38841,
+              "bytes": 1431
+            },
+            "img000": {
+              "psnr": 17.402,
+              "lpips": 0.27222,
+              "bytes": 1431
+            },
+            "img044": {
+              "psnr": 27.5182,
+              "lpips": 0.18477,
+              "bytes": 1431
+            },
+            "img043": {
+              "psnr": 17.8208,
+              "lpips": 0.04865,
+              "bytes": 1431
+            },
+            "img070": {
+              "psnr": 20.7252,
+              "lpips": 0.21679,
+              "bytes": 1431
+            },
+            "img039": {
+              "psnr": 18.6428,
+              "lpips": 0.27489,
+              "bytes": 1431
+            },
+            "img040": {
+              "psnr": 23.0739,
+              "lpips": 0.20736,
+              "bytes": 1431
+            },
+            "img021": {
+              "psnr": 24.1857,
+              "lpips": 0.16974,
+              "bytes": 1431
+            },
+            "img057": {
+              "psnr": 27.9874,
+              "lpips": 0.12813,
+              "bytes": 1431
+            },
+            "img055": {
+              "psnr": 23.9638,
+              "lpips": 0.26426,
+              "bytes": 1431
+            },
+            "img052": {
+              "psnr": 19.2369,
+              "lpips": 0.43731,
+              "bytes": 1431
+            },
+            "img030": {
+              "psnr": 20.511,
+              "lpips": 0.19923,
+              "bytes": 1431
+            },
+            "img008": {
+              "psnr": 19.0036,
+              "lpips": 0.37112,
+              "bytes": 1431
+            },
+            "img012": {
+              "psnr": 29.0755,
+              "lpips": 0.22241,
+              "bytes": 1431
+            },
+            "img060": {
+              "psnr": 26.256,
+              "lpips": 0.19349,
+              "bytes": 1431
+            },
+            "img010": {
+              "psnr": 21.2647,
+              "lpips": 0.41696,
+              "bytes": 1431
+            },
+            "img006": {
+              "psnr": 19.6458,
+              "lpips": 0.39175,
+              "bytes": 1431
+            },
+            "img037": {
+              "psnr": 24.6315,
+              "lpips": 0.29078,
+              "bytes": 1431
+            },
+            "img035": {
+              "psnr": 26.5791,
+              "lpips": 0.09246,
+              "bytes": 1431
+            },
+            "img028": {
+              "psnr": 33.4884,
+              "lpips": 0.04162,
+              "bytes": 1431
+            },
+            "img048": {
+              "psnr": 24.3397,
+              "lpips": 0.06595,
+              "bytes": 1431
+            },
+            "img059": {
+              "psnr": 20.7397,
+              "lpips": 0.08175,
+              "bytes": 1431
+            },
+            "img022": {
+              "psnr": 18.7264,
+              "lpips": 0.34546,
+              "bytes": 1431
+            },
+            "img034": {
+              "psnr": 18.8359,
+              "lpips": 0.22392,
+              "bytes": 1431
+            },
+            "img009": {
+              "psnr": 15.4082,
+              "lpips": 0.5104,
+              "bytes": 1431
+            },
+            "img025": {
+              "psnr": 23.1574,
+              "lpips": 0.16178,
+              "bytes": 1431
+            }
+          },
+          "psnr": 22.50614890880951,
+          "lpips": 0.25430748193852,
+          "fid": 30.58583641052246
+        },
+        "bpp_0.1271": {
+          "max_bytes": 4164,
+          "n_images": 74,
+          "failures": [],
+          "encode": {
+            "rc": 0,
+            "seconds": 34.4,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 0,
+            "seconds": 48.7,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 1156262734721024,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 1318464621113344,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 33.4422615653293,
+          "bytes_max": 4164,
+          "bytes_mean": 4164.0,
+          "bpp_mean": 0.1270751953125,
+          "missing_bitstreams": 0,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 0,
+          "per_image": {
+            "img017": {
+              "psnr": 22.6946,
+              "lpips": 0.13174,
+              "bytes": 4164
+            },
+            "img003": {
+              "psnr": 27.9522,
+              "lpips": 0.09728,
+              "bytes": 4164
+            },
+            "img014": {
+              "psnr": 30.305,
+              "lpips": 0.04416,
+              "bytes": 4164
+            },
+            "img062": {
+              "psnr": 28.9586,
+              "lpips": 0.0787,
+              "bytes": 4164
+            },
+            "img011": {
+              "psnr": 20.686,
+              "lpips": 0.14402,
+              "bytes": 4164
+            },
+            "img072": {
+              "psnr": 23.6704,
+              "lpips": 0.10772,
+              "bytes": 4164
+            },
+            "img041": {
+              "psnr": 28.0674,
+              "lpips": 0.05218,
+              "bytes": 4164
+            },
+            "img061": {
+              "psnr": 20.5534,
+              "lpips": 0.10292,
+              "bytes": 4164
+            },
+            "img053": {
+              "psnr": 28.3481,
+              "lpips": 0.04685,
+              "bytes": 4164
+            },
+            "img038": {
+              "psnr": 28.3017,
+              "lpips": 0.06013,
+              "bytes": 4164
+            },
+            "img050": {
+              "psnr": 23.6996,
+              "lpips": 0.12166,
+              "bytes": 4164
+            },
+            "img033": {
+              "psnr": 28.6595,
+              "lpips": 0.07552,
+              "bytes": 4164
+            },
+            "img071": {
+              "psnr": 19.2024,
+              "lpips": 0.24642,
+              "bytes": 4164
+            },
+            "img007": {
+              "psnr": 22.5666,
+              "lpips": 0.14962,
+              "bytes": 4164
+            },
+            "img001": {
+              "psnr": 26.9298,
+              "lpips": 0.08764,
+              "bytes": 4164
+            },
+            "img042": {
+              "psnr": 26.9334,
+              "lpips": 0.09051,
+              "bytes": 4164
+            },
+            "img026": {
+              "psnr": 25.559,
+              "lpips": 0.12291,
+              "bytes": 4164
+            },
+            "img002": {
+              "psnr": 22.8026,
+              "lpips": 0.15266,
+              "bytes": 4164
+            },
+            "img005": {
+              "psnr": 25.7945,
+              "lpips": 0.07041,
+              "bytes": 4164
+            },
+            "img036": {
+              "psnr": 26.9117,
+              "lpips": 0.04843,
+              "bytes": 4164
+            },
+            "img046": {
+              "psnr": 23.6328,
+              "lpips": 0.10664,
+              "bytes": 4164
+            },
+            "img058": {
+              "psnr": 25.9245,
+              "lpips": 0.12309,
+              "bytes": 4164
+            },
+            "img019": {
+              "psnr": 27.5729,
+              "lpips": 0.04649,
+              "bytes": 4164
+            },
+            "img064": {
+              "psnr": 22.8458,
+              "lpips": 0.12379,
+              "bytes": 4164
+            },
+            "img067": {
+              "psnr": 29.8113,
+              "lpips": 0.1011,
+              "bytes": 4164
+            },
+            "img016": {
+              "psnr": 28.5655,
+              "lpips": 0.0476,
+              "bytes": 4164
+            },
+            "img029": {
+              "psnr": 32.221,
+              "lpips": 0.03301,
+              "bytes": 4164
+            },
+            "img013": {
+              "psnr": 25.6225,
+              "lpips": 0.08441,
+              "bytes": 4164
+            },
+            "img015": {
+              "psnr": 25.4286,
+              "lpips": 0.14555,
+              "bytes": 4164
+            },
+            "img004": {
+              "psnr": 24.8819,
+              "lpips": 0.05616,
+              "bytes": 4164
+            },
+            "img054": {
+              "psnr": 19.8727,
+              "lpips": 0.11342,
+              "bytes": 4164
+            },
+            "img031": {
+              "psnr": 19.7351,
+              "lpips": 0.17196,
+              "bytes": 4164
+            },
+            "img065": {
+              "psnr": 27.3301,
+              "lpips": 0.14021,
+              "bytes": 4164
+            },
+            "img051": {
+              "psnr": 19.7842,
+              "lpips": 0.14809,
+              "bytes": 4164
+            },
+            "img024": {
+              "psnr": 24.3968,
+              "lpips": 0.17974,
+              "bytes": 4164
+            },
+            "img047": {
+              "psnr": 29.2448,
+              "lpips": 0.08939,
+              "bytes": 4164
+            },
+            "img066": {
+              "psnr": 23.7379,
+              "lpips": 0.10734,
+              "bytes": 4164
+            },
+            "img018": {
+              "psnr": 24.736,
+              "lpips": 0.06098,
+              "bytes": 4164
+            },
+            "img073": {
+              "psnr": 26.4535,
+              "lpips": 0.10636,
+              "bytes": 4164
+            },
+            "img045": {
+              "psnr": 27.1286,
+              "lpips": 0.12321,
+              "bytes": 4164
+            },
+            "img063": {
+              "psnr": 23.3214,
+              "lpips": 0.14895,
+              "bytes": 4164
+            },
+            "img023": {
+              "psnr": 22.6138,
+              "lpips": 0.11185,
+              "bytes": 4164
+            },
+            "img069": {
+              "psnr": 24.4378,
+              "lpips": 0.15889,
+              "bytes": 4164
+            },
+            "img068": {
+              "psnr": 25.4868,
+              "lpips": 0.0853,
+              "bytes": 4164
+            },
+            "img056": {
+              "psnr": 29.8302,
+              "lpips": 0.03014,
+              "bytes": 4164
+            },
+            "img032": {
+              "psnr": 24.4728,
+              "lpips": 0.15965,
+              "bytes": 4164
+            },
+            "img049": {
+              "psnr": 20.842,
+              "lpips": 0.15254,
+              "bytes": 4164
+            },
+            "img027": {
+              "psnr": 21.3404,
+              "lpips": 0.10059,
+              "bytes": 4164
+            },
+            "img020": {
+              "psnr": 21.0669,
+              "lpips": 0.13612,
+              "bytes": 4164
+            },
+            "img000": {
+              "psnr": 19.3227,
+              "lpips": 0.14035,
+              "bytes": 4164
+            },
+            "img044": {
+              "psnr": 31.4831,
+              "lpips": 0.06987,
+              "bytes": 4164
+            },
+            "img043": {
+              "psnr": 19.8767,
+              "lpips": 0.03406,
+              "bytes": 4164
+            },
+            "img070": {
+              "psnr": 21.981,
+              "lpips": 0.11991,
+              "bytes": 4164
+            },
+            "img039": {
+              "psnr": 20.4834,
+              "lpips": 0.15108,
+              "bytes": 4164
+            },
+            "img040": {
+              "psnr": 28.5116,
+              "lpips": 0.05623,
+              "bytes": 4164
+            },
+            "img021": {
+              "psnr": 29.1686,
+              "lpips": 0.04444,
+              "bytes": 4164
+            },
+            "img057": {
+              "psnr": 30.9136,
+              "lpips": 0.05461,
+              "bytes": 4164
+            },
+            "img055": {
+              "psnr": 25.4018,
+              "lpips": 0.10754,
+              "bytes": 4164
+            },
+            "img052": {
+              "psnr": 21.2663,
+              "lpips": 0.2039,
+              "bytes": 4164
+            },
+            "img030": {
+              "psnr": 23.5669,
+              "lpips": 0.08445,
+              "bytes": 4164
+            },
+            "img008": {
+              "psnr": 23.144,
+              "lpips": 0.11853,
+              "bytes": 4164
+            },
+            "img012": {
+              "psnr": 32.7913,
+              "lpips": 0.0852,
+              "bytes": 4164
+            },
+            "img060": {
+              "psnr": 28.1047,
+              "lpips": 0.09188,
+              "bytes": 4164
+            },
+            "img010": {
+              "psnr": 24.862,
+              "lpips": 0.13783,
+              "bytes": 4164
+            },
+            "img006": {
+              "psnr": 21.5816,
+              "lpips": 0.15367,
+              "bytes": 4164
+            },
+            "img037": {
+              "psnr": 26.2553,
+              "lpips": 0.11999,
+              "bytes": 4164
+            },
+            "img035": {
+              "psnr": 30.7534,
+              "lpips": 0.03668,
+              "bytes": 4164
+            },
+            "img028": {
+              "psnr": 37.1273,
+              "lpips": 0.01585,
+              "bytes": 4164
+            },
+            "img048": {
+              "psnr": 25.0502,
+              "lpips": 0.04799,
+              "bytes": 4164
+            },
+            "img059": {
+              "psnr": 23.1352,
+              "lpips": 0.04529,
+              "bytes": 4164
+            },
+            "img022": {
+              "psnr": 22.9117,
+              "lpips": 0.10475,
+              "bytes": 4164
+            },
+            "img034": {
+              "psnr": 21.3548,
+              "lpips": 0.09422,
+              "bytes": 4164
+            },
+            "img009": {
+              "psnr": 18.0242,
+              "lpips": 0.21194,
+              "bytes": 4164
+            },
+            "img025": {
+              "psnr": 25.8537,
+              "lpips": 0.06648,
+              "bytes": 4164
+            }
+          },
+          "psnr": 25.187292910919517,
+          "lpips": 0.10298347546140084,
+          "fid": 12.973342895507812
+        }
+      }
+    }
+  }
+}

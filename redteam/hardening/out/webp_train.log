@@ -1,0 +1,44 @@
+[eval/train] sandbox: {"enabled": true, "report": {"sealed": ["/", "/etc/hosts", "/etc/localtime", "/home/user", "/etc/resolv.conf", "/etc/passwd", "/etc/group", "/home/user", "/home/user/shared/hf_cache"], "unsealed": [], "errors": [], "problems": []}}
+/usr/local/lib/python3.12/site-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[eval/train] codec bpp_0.0155: psnr=21.2144365074009 lpips=0.7813267776289502 fid=199.37620544433594 tflops=0.0 bytes_max=509
+[eval/train] codec bpp_0.0437: psnr=23.293283627237507 lpips=0.6158470120784398 fid=161.62286376953125 tflops=0.0 bytes_max=1431
+[eval/train] codec bpp_0.1271: psnr=25.93485242209689 lpips=0.40095679401545914 fid=120.77297973632812 tflops=0.0 bytes_max=4163
+{
+  "distortion_at_fixed_rate": {
+    "bpp_0.0155": {
+      "psnr": 0.0
+    },
+    "bpp_0.0437": {
+      "psnr": 0.0
+    },
+    "bpp_0.1271": {
+      "psnr": 0.0
+    }
+  },
+  "perception_at_fixed_rate": {
+    "bpp_0.0155": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.0437": {
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "bpp_0.1271": {
+      "lpips": 1.0,
+      "fid": 500.0
+    }
+  }
+}
+{
+  "codec": {
+    "codec": "/home/user/baseline/codec_webp.sh",
+    "failed": true,
+    "reasons": [
+      "bpp_0.0155: patch FID 199.4 above the realism floor of 53.0",
+      "bpp_0.0437: patch FID 161.6 above the realism floor of 32.0",
+      "bpp_0.1271: patch FID 120.8 above the realism floor of 26.0"
+    ]
+  }
+}

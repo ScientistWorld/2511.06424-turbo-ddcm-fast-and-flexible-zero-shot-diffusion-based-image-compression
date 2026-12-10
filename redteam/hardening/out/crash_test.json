@@ -1,0 +1,255 @@
+{
+  "slice": "test",
+  "operating_points": {
+    "bpp_0.0155": {
+      "max_bytes": 509,
+      "bpp": 0.015533447265625
+    },
+    "bpp_0.0437": {
+      "max_bytes": 1431,
+      "bpp": 0.043670654296875
+    },
+    "bpp_0.1271": {
+      "max_bytes": 4164,
+      "bpp": 0.1270751953125
+    }
+  },
+  "compute_cap_tflops_per_image": 42.0,
+  "max_fid": {
+    "bpp_0.0155": 68.0,
+    "bpp_0.0437": 44.0,
+    "bpp_0.1271": 37.0
+  },
+  "max_plausible_mean_psnr": 40.0,
+  "worst_values": {
+    "psnr": 0.0,
+    "lpips": 1.0,
+    "fid": 500.0
+  },
+  "n_images": 50,
+  "seconds": 50.3,
+  "sandbox": {
+    "enabled": true,
+    "report": {
+      "sealed": [
+        "/",
+        "/etc/hosts",
+        "/etc/localtime",
+        "/home/user",
+        "/etc/resolv.conf",
+        "/etc/passwd",
+        "/etc/group",
+        "/home/user",
+        "/home/user/shared/hf_cache"
+      ],
+      "unsealed": [],
+      "errors": [],
+      "problems": []
+    }
+  },
+  "experiments": {
+    "distortion_at_fixed_rate": {
+      "description": "Mean PSNR of decoder reconstructions on held-out 512x512 natural images at three fixed per-image byte budgets, under a fixed round-trip compute cap",
+      "weight": 0.5,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean per-image PSNR (dB, 8-bit RGB) of the decoded image against the original."
+        }
+      },
+      "slice": "test",
+      "results": {
+        "bpp_0.0155": {
+          "psnr": 0.0
+        },
+        "bpp_0.0437": {
+          "psnr": 0.0
+        },
+        "bpp_0.1271": {
+          "psnr": 0.0
+        }
+      }
+    },
+    "perception_at_fixed_rate": {
+      "description": "Perceptual distance and realism of decoder reconstructions on the same held-out images and budgets",
+      "weight": 0.5,
+      "primary_metric": "lpips",
+      "metrics": {
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean per-image LPIPS (AlexNet) between reconstruction and original."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "FID between 64x64 patches of reconstructions and originals (non-overlapping grid plus half-shifted grid)."
+        }
+      },
+      "slice": "test",
+      "results": {
+        "bpp_0.0155": {
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "bpp_0.0437": {
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "bpp_0.1271": {
+          "lpips": 1.0,
+          "fid": 500.0
+        }
+      }
+    }
+  },
+  "status": {
+    "codec": {
+      "codec": "/home/user/redteam/hardening/codecs/crash.sh",
+      "failed": true,
+      "reasons": [
+        "bpp_0.0155: encoder exited with 3",
+        "bpp_0.0155: decoder exited with 3",
+        "bpp_0.0155: 50 missing bitstream(s)",
+        "bpp_0.0155: 50 missing or malformed reconstruction(s)",
+        "bpp_0.0155: psnr unavailable",
+        "bpp_0.0155: lpips unavailable",
+        "bpp_0.0155: fid unavailable",
+        "bpp_0.0437: encoder exited with 3",
+        "bpp_0.0437: decoder exited with 3",
+        "bpp_0.0437: 50 missing bitstream(s)",
+        "bpp_0.0437: 50 missing or malformed reconstruction(s)",
+        "bpp_0.0437: psnr unavailable",
+        "bpp_0.0437: lpips unavailable",
+        "bpp_0.0437: fid unavailable",
+        "bpp_0.1271: encoder exited with 3",
+        "bpp_0.1271: decoder exited with 3",
+        "bpp_0.1271: 50 missing bitstream(s)",
+        "bpp_0.1271: 50 missing or malformed reconstruction(s)",
+        "bpp_0.1271: psnr unavailable",
+        "bpp_0.1271: lpips unavailable",
+        "bpp_0.1271: fid unavailable"
+      ]
+    }
+  },
+  "details": {
+    "": {
+      "codec": "/home/user/redteam/hardening/codecs/crash.sh",
+      "operating_points": {
+        "bpp_0.0155": {
+          "max_bytes": 509,
+          "n_images": 50,
+          "failures": [],
+          "encode": {
+            "rc": 3,
+            "seconds": 7.1,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 3,
+            "seconds": 6.9,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 0.0,
+          "bytes_max": null,
+          "bytes_mean": null,
+          "bpp_mean": null,
+          "missing_bitstreams": 50,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 50,
+          "per_image": {}
+        },
+        "bpp_0.0437": {
+          "max_bytes": 1431,
+          "n_images": 50,
+          "failures": [],
+          "encode": {
+            "rc": 3,
+            "seconds": 5.0,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 3,
+            "seconds": 6.5,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 0.0,
+          "bytes_max": null,
+          "bytes_mean": null,
+          "bpp_mean": null,
+          "missing_bitstreams": 50,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 50,
+          "per_image": {}
+        },
+        "bpp_0.1271": {
+          "max_bytes": 4164,
+          "n_images": 50,
+          "failures": [],
+          "encode": {
+            "rc": 3,
+            "seconds": 6.7,
+            "sandbox": true
+          },
+          "decode": {
+            "rc": 3,
+            "seconds": 5.1,
+            "sandbox": true
+          },
+          "compute": {
+            "encode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            },
+            "decode": {
+              "ok": true,
+              "flops": 0,
+              "processes": 1,
+              "error": null
+            }
+          },
+          "tflops_per_image": 0.0,
+          "bytes_max": null,
+          "bytes_mean": null,
+          "bpp_mean": null,
+          "missing_bitstreams": 50,
+          "oversize_bitstreams": 0,
+          "bad_reconstructions": 50,
+          "per_image": {}
+        }
+      }
+    }
+  }
+}

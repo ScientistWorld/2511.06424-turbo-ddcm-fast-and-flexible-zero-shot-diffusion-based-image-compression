@@ -1,0 +1,19 @@
+[15:15:03] reference test
+[15:19:07] reference train
+[15:24:09] reference done
+[15:24:09] start hybrid_schedule/test
+[15:28:07] done  hybrid_schedule/test rc=0
+[15:28:07] start hybrid_schedule/train
+[15:33:15] done  hybrid_schedule/train rc=0
+[15:33:15] start official2026/test
+[15:37:24] done  official2026/test rc=0
+[15:37:24] start official2026/train
+[15:42:17] done  official2026/train rc=0
+[15:42:17] start ref_seed7/test
+[15:46:49] done  ref_seed7/test rc=0
+[15:46:49] start ref_seed7/train
+[15:52:44] done  ref_seed7/train rc=0
+[15:52:44] start ref_seed123/test
+[15:57:28] done  ref_seed123/test rc=0
+[15:57:28] start ref_rerun/test
+[16:02:13] done  ref_rerun/test rc=0

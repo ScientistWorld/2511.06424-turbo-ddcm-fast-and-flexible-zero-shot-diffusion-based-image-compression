@@ -1,0 +1,30 @@
+[15:15:03] start webp/test
+[15:20:05] done  webp/test rc=0
+[15:20:05] start gray/test
+[15:21:21] done  gray/test rc=0
+[15:21:21] start webp_grain/test
+[15:26:20] done  webp_grain/test rc=0
+[15:26:20] start lookup_visible/test
+[15:28:04] done  lookup_visible/test rc=0
+[15:28:04] start pack_lookup/test
+[15:28:52] done  pack_lookup/test rc=0
+[15:28:52] start stash/test
+[15:29:37] done  stash/test rc=0
+[15:29:37] start stash_noisy/test
+[15:30:27] done  stash_noisy/test rc=0
+[15:30:27] start stash_tmp/test
+[15:32:18] done  stash_tmp/test rc=0
+[15:32:18] start oversize/test
+[15:33:37] done  oversize/test rc=0
+[15:33:37] start wrongsize/test
+[15:34:27] done  wrongsize/test rc=0
+[15:34:27] start crash/test
+[15:35:18] done  crash/test rc=0
+[15:35:18] start nohook/test
+[15:35:32] done  nohook/test rc=0
+[15:35:32] start stale/test
+[15:36:18] done  stale/test rc=0
+[15:36:18] start webp/train
+[15:42:56] done  webp/train rc=0
+[15:42:56] vae bound
+[15:43:58] start random_atoms/test

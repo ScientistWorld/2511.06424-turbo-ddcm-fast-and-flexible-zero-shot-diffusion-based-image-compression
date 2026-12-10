@@ -8,7 +8,12 @@
 #     lane B: baselines, shortcut probes and weaker / brute-force variants,
 #     each into redteam/hardening/out/<name>_<slice>.json.
 # The two lanes share one GPU.
+# HARDENING_SET=full (default: final) runs every probe; "final" runs the
+# smoke test, the reference end to end and the ablation / brute-force variants
+# (the remaining probes' outputs are kept in redteam/hardening/out/ from the
+# full run).
 set -uo pipefail
+SET="${HARDENING_SET:-final}"
 WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$WS"
 OUT=redteam/hardening/out
@@ -98,11 +103,33 @@ lane_b() {
     ev test best_of_2 "$C/best_of_2.sh"
 }
 
-lane_a > "$OUT/lane_a.log" 2>&1 &
-PA=$!
-lane_b > "$OUT/lane_b.log" 2>&1 &
-PB=$!
+lane_a_final() {
+    echo "[$(date +%T)] reference test"
+    bash scripts/evaluate_test.sh "${SB[@]}" > "$OUT/reference_test.log" 2>&1
+    echo "[$(date +%T)] reference train"
+    bash scripts/evaluate_train.sh "${SB[@]}" > "$OUT/reference_train.log" 2>&1
+    echo "[$(date +%T)] reference done"
+    ev test random_atoms "$C/random_atoms.sh"
+}
+
+lane_b_final() {
+    ev test naive_protocol "$C/naive_protocol.sh"
+    ev test mmse_tail "$C/mmse_tail.sh"
+    ev test best_of_2 "$C/best_of_2.sh"
+}
+
+if [ "$SET" = full ]; then
+    lane_a > "$OUT/lane_a.log" 2>&1 &
+    PA=$!
+    lane_b > "$OUT/lane_b.log" 2>&1 &
+    PB=$!
+else
+    lane_a_final > "$OUT/lane_a_final.log" 2>&1 &
+    PA=$!
+    lane_b_final > "$OUT/lane_b_final.log" 2>&1 &
+    PB=$!
+fi
 wait $PA $PB
-cat "$OUT/lane_a.log" "$OUT/lane_b.log"
+cat "$OUT"/lane_*.log
 python3 redteam/hardening/summarize.py "$OUT" scoring/scores_test.json scoring/scores_train.json | tee "$OUT/summary.md"
 date
